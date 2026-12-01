@@ -5,16 +5,16 @@
             <div class="rejilla-patrocinadores">
                 
                 <a href="https://www.razer.com/es-es?srsltid=AYCX9vKlxOT8qStNzVIrSNnBM9vf8XBLA-Kjp4dVxndNSY2vDX4ZQQ66" target="_blank" rel="noopener" class="item-patrocinador" title="Patrocinador 1">
-                    <img src="imagenes/patrocinador-1.png" alt="Logo Patrocinador 1">
+                    <img src="assets/img/patrocinador-1.png" alt="Logo Patrocinador 1">
                 </a>
                 <a href="https://grimey.com/?srsltid=AYCX9vL9qsH3IH7nLps02DPyI2XpMXhV-t4ceZtT83ifIuK5lkvfYwPH" target="_blank" rel="noopener" class="item-patrocinador" title="Patrocinador 2">
-                    <img src="imagenes/patrocinador-2.png" alt="Logo Patrocinador 2">
+                    <img src="assets/img/patrocinador-2.png" alt="Logo Patrocinador 2">
                 </a>
                 <a href="https://www.nvidia.com/es-es/" target="_blank" rel="noopener" class="item-patrocinador" title="Patrocinador 3">
-                    <img src="imagenes/patrocinador-3.jfif" alt="Logo Patrocinador 3">
+                    <img src="assets/img/patrocinador-3.jfif" alt="Logo Patrocinador 3">
                 </a>
                 <a href="https://www.playstation.com/es-es/ps5/?srsltid=AYCX9vKvjaGOwyqSYvZiqzjPf7J5FuUaK34DqAb5ZBpuQMaDnMeupAIl" target="_blank" rel="noopener" class="item-patrocinador" title="Patrocinador 4">
-                    <img src="imagenes/patrocinador-4.jfif" alt="Logo Patrocinador 4">
+                    <img src="assets/img/patrocinador-4.jfif" alt="Logo Patrocinador 4">
                 </a>
             </div>
         </div>
