@@ -23,10 +23,14 @@ define('MAPA_RUTA_URL', 'https://www.google.com/maps/dir/?api=1&destination=' . 
 // =========================================================================
 // 3. BASES DE DATOS MYSQL SEPARADAS POR DOMINIOS
 // =========================================================================
-define('DB_HOST', getenv('GW_DB_HOST') ?: 'localhost');
-define('DB_CHARSET', 'utf8mb4');
-define('DB_USER', getenv('GW_DB_USER') ?: 'antonyh');
-define('DB_PASS', getenv('GW_DB_PASS') ?: '1234'); // En producción, definir mediante variable de entorno GW_DB_PASS
+if (file_exists(__DIR__ . '/config.local.php')) {
+    require_once __DIR__ . '/config.local.php';
+}
+
+defined('DB_HOST')    || define('DB_HOST', getenv('GW_DB_HOST') ?: 'localhost');
+defined('DB_CHARSET') || define('DB_CHARSET', 'utf8mb4');
+defined('DB_USER')    || define('DB_USER', getenv('GW_DB_USER') ?: 'antonyh');
+defined('DB_PASS')    || define('DB_PASS', getenv('GW_DB_PASS') ?: '1234'); // En producción, definir mediante variable de entorno GW_DB_PASS
 
 define('DB_NAME_USUARIOS', 'gw_usuarios');
 define('DB_NAME_PROGRAMA', 'gw_programa');
