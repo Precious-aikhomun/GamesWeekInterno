@@ -1,44 +1,58 @@
 <?php
+declare(strict_types=1);
+
 // includes/db.php
 require_once __DIR__ . '/config.php';
 
-// Alinear la zona horaria de PHP con la del evento (Madrid)
 date_default_timezone_set(defined('SITE_TIMEZONE') ? SITE_TIMEZONE : 'Europe/Madrid');
 
-// 1. Inicializar sesión segura para compartir autenticación entre vistas y api/*.php
-if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (isset($_SERVER['SERVER_PORT']) && (int) $_SERVER['SERVER_PORT'] === 443);
+// =========================================================================
+// 1. GESTIÓN DE SESIÓN SEGURA
+// =========================================================================
 
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path'     => '/',
-        'secure'   => $isHttps,
-        'httponly' => true,
-        'samesite' => 'Lax',
-    ]);
-    session_start();
+if (!function_exists('iniciarSesionSegura')) {
+    function iniciarSesionSegura(): void
+    {
+        if (session_status() !== PHP_SESSION_NONE || headers_sent()) {
+            return;
+        }
+
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (isset($_SERVER['SERVER_PORT']) && (int) $_SERVER['SERVER_PORT'] === 443);
+
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path'     => '/',
+            'secure'   => $isHttps,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+
+        session_start();
+    }
 }
 
+iniciarSesionSegura();
+
+// =========================================================================
+// 2. UTILIDADES HTTP Y RESPUESTAS JSON
+// =========================================================================
+
 if (!function_exists('isApiRequest')) {
-    /**
-     * Detecta si la petición actual va dirigida a un endpoint bajo /api/ o espera JSON.
-     */
     function isApiRequest(): bool
     {
-        $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
-        $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
+        $script      = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+        $accept      = $_SERVER['HTTP_ACCEPT'] ?? '';
+        $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
 
-        return strpos($script, '/api/') !== false
-            || strpos($accept, 'application/json') !== false;
+        return str_contains($script, '/api/')
+            || str_contains($accept, 'application/json')
+            || str_contains($contentType, 'application/json');
     }
 }
 
 if (!function_exists('jsonResponse')) {
-    /**
-     * Envía una respuesta JSON UTF-8 y finaliza la ejecución.
-     */
-    function jsonResponse(array $payload, int $statusCode = 200): void
+    function jsonResponse(array $payload, int $statusCode = 200): never
     {
         if (!headers_sent()) {
             http_response_code($statusCode);
@@ -52,37 +66,32 @@ if (!function_exists('jsonResponse')) {
 }
 
 if (!function_exists('jsonError')) {
-    /**
-     * Envía una respuesta de error estándar en formato JSON y finaliza.
-     */
-    function jsonError(string $message, int $statusCode = 400, array $extra = []): void
+    function jsonError(string $message, int $statusCode = 400, array $extra = []): never
     {
-        jsonResponse(array_merge(['success' => false, 'error' => $message], $extra), $statusCode);
+        jsonResponse(['success' => false, 'error' => $message, ...$extra], $statusCode);
     }
 }
 
 if (!function_exists('requireHttpMethod')) {
-    /**
-     * Valida el método HTTP esperado en un endpoint de API.
-     */
     function requireHttpMethod(string $expectedMethod): void
     {
-        if (($_SERVER['REQUEST_METHOD'] ?? '') !== $expectedMethod) {
-            jsonError("Método no permitido. Usa {$expectedMethod}.", 405);
+        $expected = strtoupper($expectedMethod);
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== $expected) {
+            if (!headers_sent()) {
+                header("Allow: {$expected}");
+            }
+            jsonError("Método no permitido. Usa {$expected}.", 405);
         }
     }
 }
 
 if (!function_exists('getRequestData')) {
-    /**
-     * Obtiene el payload de entrada desde JSON (php://input) o $_POST.
-     */
     function getRequestData(): array
     {
         $rawInput = file_get_contents('php://input');
         if ($rawInput !== false && $rawInput !== '') {
             $decoded = json_decode($rawInput, true);
-            if (is_array($decoded)) {
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
                 return $decoded;
             }
         }
@@ -91,10 +100,11 @@ if (!function_exists('getRequestData')) {
     }
 }
 
+// =========================================================================
+// 3. AUTENTICACIÓN Y CONTROL DE ACCESO
+// =========================================================================
+
 if (!function_exists('clearUserSession')) {
-    /**
-     * Limpia variables, cookie y almacenamiento de la sesión actual.
-     */
     function clearUserSession(): void
     {
         $_SESSION = [];
@@ -118,42 +128,41 @@ if (!function_exists('clearUserSession')) {
 }
 
 if (!function_exists('requireAuthenticatedUserId')) {
-    /**
-     * Exige que exista una sesión iniciada y devuelve el ID de usuario autenticado.
-     */
     function requireAuthenticatedUserId(string $message = 'Debes iniciar sesión para realizar esta acción.'): int
     {
         $usuarioId = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_INT);
-        if (!$usuarioId || $usuarioId <= 0) {
+        if ($usuarioId === false || $usuarioId <= 0) {
             jsonError($message, 401, ['requiere_autenticacion' => true]);
         }
 
-        return (int) $usuarioId;
+        return $usuarioId;
     }
 }
 
+// =========================================================================
+// 4. LÓGICA COMPARTIDA DE DOMINIO (LISTA DE ESPERA)
+// =========================================================================
+
 if (!function_exists('promoverSiguienteListaEspera')) {
-    /**
-     * Promueve al siguiente inscrito en lista de espera si existe plaza confirmada disponible.
-     * Debe invocarse dentro de una transacción con la fila de actividades bloqueada FOR UPDATE.
-     */
     function promoverSiguienteListaEspera(PDO $pdo, int $actividadId, ?int $aforoMaximo): bool
     {
+        $dbOperaciones      = DB_NAME_OPERACIONES;
+        $tablaInscripciones = "`{$dbOperaciones}`.inscripciones";
+
         if ($aforoMaximo !== null) {
             $stmtAforo = $pdo->prepare(
-                "SELECT COUNT(*) FROM inscripciones WHERE actividad_id = ? AND estado = 'confirmada'"
+                "SELECT COUNT(*) FROM {$tablaInscripciones} WHERE actividad_id = ? AND estado = 'confirmada'"
             );
             $stmtAforo->execute([$actividadId]);
-            $confirmadas = (int) $stmtAforo->fetchColumn();
 
-            if ($confirmadas >= $aforoMaximo) {
+            if ((int) $stmtAforo->fetchColumn() >= $aforoMaximo) {
                 return false;
             }
         }
 
         $stmtSiguiente = $pdo->prepare(
             "SELECT id
-             FROM inscripciones
+             FROM {$tablaInscripciones}
              WHERE actividad_id = ? AND estado = 'lista_espera'
              ORDER BY fecha_inscripcion ASC, id ASC
              LIMIT 1
@@ -167,7 +176,7 @@ if (!function_exists('promoverSiguienteListaEspera')) {
         }
 
         $stmtPromover = $pdo->prepare(
-            "UPDATE inscripciones SET estado = 'confirmada' WHERE id = ?"
+            "UPDATE {$tablaInscripciones} SET estado = 'confirmada' WHERE id = ?"
         );
         $stmtPromover->execute([(int) $siguienteEnCola['id']]);
 
@@ -175,17 +184,18 @@ if (!function_exists('promoverSiguienteListaEspera')) {
     }
 }
 
-if (!function_exists('db')) {
-    /**
-     * Devuelve la conexión PDO a MySQL (Singleton por petición).
-     */
-    function db(): PDO
-    {
-        static $pdo = null;
+// =========================================================================
+// 5. POOL DE CONEXIONES PDO POR DOMINIO (SINGLETON)
+// =========================================================================
 
-        if ($pdo === null) {
+if (!function_exists('db')) {
+    function db(string $dbName = DB_NAME_PROGRAMA): PDO
+    {
+        static $connections = [];
+
+        if (!isset($connections[$dbName])) {
             $charset = defined('DB_CHARSET') ? DB_CHARSET : 'utf8mb4';
-            $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=' . $charset;
+            $dsn     = 'mysql:host=' . DB_HOST . ';dbname=' . $dbName . ';charset=' . $charset;
 
             $options = [
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
@@ -194,22 +204,44 @@ if (!function_exists('db')) {
             ];
 
             try {
-                $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+                $connections[$dbName] = new PDO($dsn, DB_USER, DB_PASS, $options);
             } catch (PDOException $e) {
+                error_log("[DB Error - {$dbName}] " . $e->getMessage());
+
                 if (isApiRequest()) {
                     jsonError('Error de conexión con la base de datos.', 500);
                 }
                 if (!headers_sent()) {
                     http_response_code(500);
                 }
-                echo 'Error de conexión con la base de datos.';
-                exit;
+                exit('Error de conexión con la base de datos.');
             }
         }
 
-        return $pdo;
+        return $connections[$dbName];
     }
 }
 
-// 2. Exponer $pdo globalmente para compatibilidad con api/*.php y vistas
-$pdo = db();
+if (!function_exists('dbUsuarios')) {
+    function dbUsuarios(): PDO
+    {
+        return db(DB_NAME_USUARIOS);
+    }
+}
+
+if (!function_exists('dbPrograma')) {
+    function dbPrograma(): PDO
+    {
+        return db(DB_NAME_PROGRAMA);
+    }
+}
+
+if (!function_exists('dbOperaciones')) {
+    function dbOperaciones(): PDO
+    {
+        return db(DB_NAME_OPERACIONES);
+    }
+}
+
+// Conexión por defecto para las vistas públicas del programa
+$pdo = dbPrograma();

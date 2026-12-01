@@ -1,29 +1,41 @@
 <?php
+declare(strict_types=1);
+
 // api/inscripcion.php
 require_once __DIR__ . '/../includes/db.php';
 
 requireHttpMethod('POST');
 
-$usuarioId = requireAuthenticatedUserId(
-    'Debes iniciar sesión o registrarte para inscribirte en una actividad.'
-);
+const MAX_INTENTOS_CODIGO_ACCESO = 5;
 
-$data         = getRequestData();
-$actividadId  = filter_var($data['actividad_id'] ?? null, FILTER_VALIDATE_INT);
-$nickname     = trim((string) ($data['nickname'] ?? ''));
-$nombreEquipo = trim((string) ($data['nombre_equipo'] ?? ''));
+/**
+ * Valida y normaliza los datos de entrada de la solicitud de inscripción.
+ *
+ * @return array{actividad_id: int, nickname: string, nombre_equipo: string}
+ */
+function validarDatosInscripcion(array $data): array
+{
+    $actividadId  = filter_var($data['actividad_id'] ?? null, FILTER_VALIDATE_INT);
+    $nickname     = trim((string) ($data['nickname'] ?? ''));
+    $nombreEquipo = trim((string) ($data['nombre_equipo'] ?? ''));
 
-if (!$actividadId || $actividadId <= 0) {
-    jsonError('El campo actividad_id es obligatorio.', 400);
-}
-$actividadId = (int) $actividadId;
+    if ($actividadId === false || $actividadId <= 0) {
+        jsonError('El campo actividad_id es obligatorio.', 400);
+    }
 
-if ($nickname !== '' && mb_strlen($nickname) > 50) {
-    jsonError('El nickname no puede superar los 50 caracteres.', 400);
-}
+    if ($nickname !== '' && mb_strlen($nickname) > 50) {
+        jsonError('El nickname no puede superar los 50 caracteres.', 400);
+    }
 
-if ($nombreEquipo !== '' && mb_strlen($nombreEquipo) > 100) {
-    jsonError('El nombre del equipo no puede superar los 100 caracteres.', 400);
+    if ($nombreEquipo !== '' && mb_strlen($nombreEquipo) > 100) {
+        jsonError('El nombre del equipo no puede superar los 100 caracteres.', 400);
+    }
+
+    return [
+        'actividad_id'  => $actividadId,
+        'nickname'      => $nickname,
+        'nombre_equipo' => $nombreEquipo,
+    ];
 }
 
 /**
@@ -34,25 +46,178 @@ function generarCodigoAcceso(int $actividadId): string
     return sprintf('GW-%02d-%s', $actividadId, strtoupper(bin2hex(random_bytes(3))));
 }
 
-try {
-    $pdo->beginTransaction();
+/**
+ * Comprueba si una excepción PDO corresponde a una colisión en la clave única codigo_acceso.
+ */
+function esColisionCodigoAcceso(PDOException $e): bool
+{
+    $esDuplicado = $e->getCode() === '23000' || (int) ($e->errorInfo[1] ?? 0) === 1062;
+    return $esDuplicado && str_contains($e->getMessage(), 'codigo_acceso');
+}
 
-    // 1. Verificar que el usuario de la sesión existe en BD
-    $stmtUser = $pdo->prepare('SELECT id, fecha_nacimiento, nickname FROM usuarios WHERE id = ?');
-    $stmtUser->execute([$usuarioId]);
-    $usuario = $stmtUser->fetch();
+/**
+ * Valida los requisitos específicos de torneos (edad mínima PEGI y nickname obligatorio).
+ */
+function validarElegibilidadTorneo(
+    PDO $pdoOperaciones,
+    array $actividad,
+    array $usuario,
+    string $nicknameSolicitado
+): ?string {
+    $dbUsuarios     = DB_NAME_USUARIOS;
+    $nicknameActual = $usuario['nickname'] ?? null;
 
-    if (!$usuario) {
-        $pdo->rollBack();
-        clearUserSession();
+    if (!empty($actividad['pegi'])) {
+        if (empty($usuario['fecha_nacimiento'])) {
+            $pdoOperaciones->rollBack();
+            jsonError('Tu perfil no tiene fecha de nacimiento registrada para verificar la edad PEGI.', 400);
+        }
+
+        $nacimiento  = new DateTimeImmutable($usuario['fecha_nacimiento']);
+        $fechaTorneo = new DateTimeImmutable($actividad['fecha_inicio']);
+        $edad        = $nacimiento->diff($fechaTorneo)->y;
+
+        if ($edad < (int) $actividad['pegi']) {
+            $pdoOperaciones->rollBack();
+            jsonError(
+                "No cumples la edad mínima requerida (PEGI {$actividad['pegi']}) para participar en {$actividad['videojuego_nombre']}.",
+                403
+            );
+        }
+    }
+
+    if ($nicknameSolicitado !== '' && $nicknameSolicitado !== $nicknameActual) {
+        $stmtNick = $pdoOperaciones->prepare("UPDATE `{$dbUsuarios}`.usuarios SET nickname = ? WHERE id = ?");
+        $stmtNick->execute([$nicknameSolicitado, (int) $usuario['id']]);
+        $nicknameActual = $nicknameSolicitado;
+    }
+
+    if (empty($nicknameActual)) {
+        $pdoOperaciones->rollBack();
         jsonError(
-            'La sesión ha caducado o el usuario no existe. Inicia sesión de nuevo.',
-            401,
-            ['requiere_autenticacion' => true]
+            'Para apuntarte a un torneo necesitas indicar tu Nickname / Gamer Tag.',
+            422,
+            ['requiere_nickname' => true]
         );
     }
 
-    // 2. Bloquear fila de la actividad para serializar control de aforo
+    return $nicknameActual;
+}
+
+/**
+ * Calcula si la inscripción entra como confirmada o en lista de espera y su posición.
+ *
+ * @return array{estado: string, posicion: ?int}
+ */
+function determinarEstadoYPosicionAforo(PDO $pdoOperaciones, int $actividadId, ?int $aforoMaximo): array
+{
+    if ($aforoMaximo === null) {
+        return ['estado' => 'confirmada', 'posicion' => null];
+    }
+
+    $dbOperaciones = DB_NAME_OPERACIONES;
+
+    $stmtAforo = $pdoOperaciones->prepare(
+        "SELECT COUNT(*) FROM `{$dbOperaciones}`.inscripciones WHERE actividad_id = ? AND estado = 'confirmada'"
+    );
+    $stmtAforo->execute([$actividadId]);
+    $plazasOcupadas = (int) $stmtAforo->fetchColumn();
+
+    if ($plazasOcupadas < $aforoMaximo) {
+        return ['estado' => 'confirmada', 'posicion' => null];
+    }
+
+    $stmtEspera = $pdoOperaciones->prepare(
+        "SELECT COUNT(*) FROM `{$dbOperaciones}`.inscripciones WHERE actividad_id = ? AND estado = 'lista_espera'"
+    );
+    $stmtEspera->execute([$actividadId]);
+    $posicionListaEspera = ((int) $stmtEspera->fetchColumn()) + 1;
+
+    return [
+        'estado'   => 'lista_espera',
+        'posicion' => $posicionListaEspera,
+    ];
+}
+
+/**
+ * Reactiva una inscripción cancelada o crea una nueva garantizando unicidad de codigo_acceso.
+ *
+ * @return array{id: int, codigo_acceso: string}
+ */
+function persistirInscripcion(
+    PDO $pdoOperaciones,
+    int $usuarioId,
+    int $actividadId,
+    ?string $equipoFinal,
+    string $estadoInscripcion,
+    ?int $inscripcionPreviaId
+): array {
+    $dbOperaciones = DB_NAME_OPERACIONES;
+
+    for ($intento = 0; $intento < MAX_INTENTOS_CODIGO_ACCESO; $intento++) {
+        $codigoAcceso = generarCodigoAcceso($actividadId);
+
+        try {
+            if ($inscripcionPreviaId !== null) {
+                $stmtReactivar = $pdoOperaciones->prepare(
+                    "UPDATE `{$dbOperaciones}`.inscripciones
+                     SET nombre_equipo = ?, fecha_inscripcion = CURRENT_TIMESTAMP, estado = ?, codigo_acceso = ?
+                     WHERE id = ?"
+                );
+                $stmtReactivar->execute([
+                    $equipoFinal,
+                    $estadoInscripcion,
+                    $codigoAcceso,
+                    $inscripcionPreviaId,
+                ]);
+
+                return [
+                    'id'            => $inscripcionPreviaId,
+                    'codigo_acceso' => $codigoAcceso,
+                ];
+            }
+
+            $stmtInsert = $pdoOperaciones->prepare(
+                "INSERT INTO `{$dbOperaciones}`.inscripciones (usuario_id, actividad_id, nombre_equipo, estado, codigo_acceso)
+                 VALUES (?, ?, ?, ?, ?)"
+            );
+            $stmtInsert->execute([
+                $usuarioId,
+                $actividadId,
+                $equipoFinal,
+                $estadoInscripcion,
+                $codigoAcceso,
+            ]);
+
+            return [
+                'id'            => (int) $pdoOperaciones->lastInsertId(),
+                'codigo_acceso' => $codigoAcceso,
+            ];
+        } catch (PDOException $e) {
+            if (esColisionCodigoAcceso($e) && $intento < MAX_INTENTOS_CODIGO_ACCESO - 1) {
+                continue;
+            }
+            throw $e;
+        }
+    }
+
+    throw new RuntimeException('No se pudo generar un código de acceso único tras varios intentos.');
+}
+
+/**
+ * Orquesta la transacción completa de inscripción respetando el orden de bloqueo
+ * (actividades -> usuarios -> inscripciones) para evitar interbloqueos.
+ */
+function ejecutarInscripcionActividad(PDO $pdoOperaciones, int $usuarioId, array $datos): array
+{
+    $dbUsuarios    = DB_NAME_USUARIOS;
+    $dbPrograma    = DB_NAME_PROGRAMA;
+    $dbOperaciones = DB_NAME_OPERACIONES;
+    $actividadId   = $datos['actividad_id'];
+
+    $pdoOperaciones->beginTransaction();
+
+    // 1. Bloquear la actividad en gw_programa para serializar el control de aforo
     $sqlActividad = "
         SELECT
             a.id,
@@ -65,166 +230,118 @@ try {
             td.formato,
             v.nombre AS videojuego_nombre,
             v.pegi
-        FROM actividades a
-        LEFT JOIN torneos_detalle td ON a.id = td.actividad_id
-        LEFT JOIN videojuegos v ON td.videojuego_id = v.id
+        FROM `{$dbPrograma}`.actividades a
+        LEFT JOIN `{$dbOperaciones}`.torneos_detalle td ON a.id = td.actividad_id
+        LEFT JOIN `{$dbPrograma}`.videojuegos v ON td.videojuego_id = v.id
         WHERE a.id = ?
         FOR UPDATE
     ";
-    $stmtAct = $pdo->prepare($sqlActividad);
+    $stmtAct = $pdoOperaciones->prepare($sqlActividad);
     $stmtAct->execute([$actividadId]);
     $actividad = $stmtAct->fetch();
 
     if (!$actividad) {
-        $pdo->rollBack();
+        $pdoOperaciones->rollBack();
         jsonError('La actividad indicada no existe.', 404);
     }
 
     if ((int) $actividad['requiere_inscripcion'] === 0) {
-        $pdo->rollBack();
+        $pdoOperaciones->rollBack();
         jsonError('Esta actividad es de acceso libre y no requiere inscripción previa.', 400);
     }
 
     if (new DateTimeImmutable($actividad['fecha_fin']) < new DateTimeImmutable()) {
-        $pdo->rollBack();
+        $pdoOperaciones->rollBack();
         jsonError('Esta actividad ya ha finalizado.', 400);
+    }
+
+    // 2. Verificar existencia del usuario en gw_usuarios
+    $stmtUser = $pdoOperaciones->prepare(
+        "SELECT id, fecha_nacimiento, nickname FROM `{$dbUsuarios}`.usuarios WHERE id = ? FOR UPDATE"
+    );
+    $stmtUser->execute([$usuarioId]);
+    $usuario = $stmtUser->fetch();
+
+    if (!$usuario) {
+        $pdoOperaciones->rollBack();
+        clearUserSession();
+        jsonError(
+            'La sesión ha caducado o el usuario no existe. Inicia sesión de nuevo.',
+            401,
+            ['requiere_autenticacion' => true]
+        );
     }
 
     // 3. Validaciones específicas de torneos (PEGI + Nickname)
     $nicknameActual = $usuario['nickname'];
-
     if ($actividad['tipo'] === 'torneo') {
-        if (!empty($actividad['pegi'])) {
-            $nacimiento  = new DateTimeImmutable($usuario['fecha_nacimiento']);
-            $fechaTorneo = new DateTimeImmutable($actividad['fecha_inicio']);
-            $edad        = $nacimiento->diff($fechaTorneo)->y;
-
-            if ($edad < (int) $actividad['pegi']) {
-                $pdo->rollBack();
-                jsonError(
-                    "No cumples la edad mínima requerida (PEGI {$actividad['pegi']}) para participar en {$actividad['videojuego_nombre']}.",
-                    403
-                );
-            }
-        }
-
-        if ($nickname !== '' && $nickname !== $nicknameActual) {
-            $stmtNick = $pdo->prepare('UPDATE usuarios SET nickname = ? WHERE id = ?');
-            $stmtNick->execute([$nickname, $usuarioId]);
-            $nicknameActual = $nickname;
-        }
-
-        if (empty($nicknameActual)) {
-            $pdo->rollBack();
-            jsonError(
-                'Para apuntarte a un torneo necesitas indicar tu Nickname / Gamer Tag.',
-                422,
-                ['requiere_nickname' => true]
-            );
-        }
+        $nicknameActual = validarElegibilidadTorneo($pdoOperaciones, $actividad, $usuario, $datos['nickname']);
     }
 
-    // 4. Comprobar inscripción previa (activa o cancelada)
-    $stmtPrev = $pdo->prepare(
-        'SELECT id, estado FROM inscripciones WHERE usuario_id = ? AND actividad_id = ? FOR UPDATE'
+    // 4. Comprobar inscripción previa en gw_operaciones
+    $stmtPrev = $pdoOperaciones->prepare(
+        "SELECT id, estado
+         FROM `{$dbOperaciones}`.inscripciones
+         WHERE usuario_id = ? AND actividad_id = ?
+         ORDER BY (estado = 'cancelada') ASC, id DESC
+         LIMIT 1
+         FOR UPDATE"
     );
     $stmtPrev->execute([$usuarioId, $actividadId]);
     $inscripcionPrevia = $stmtPrev->fetch();
 
     if ($inscripcionPrevia && $inscripcionPrevia['estado'] !== 'cancelada') {
-        $pdo->rollBack();
+        $pdoOperaciones->rollBack();
         jsonError('Ya tienes una inscripción activa en esta actividad.', 409);
     }
 
-    // 5. Calcular disponibilidad de aforo (usa idx_inscripciones_act_estado_fecha)
-    $estadoInscripcion   = 'confirmada';
-    $posicionListaEspera = null;
+    // 5. Determinar plaza confirmada o lista de espera
+    $aforoMaximo = $actividad['aforo_maximo'] !== null ? (int) $actividad['aforo_maximo'] : null;
+    $asignacion  = determinarEstadoYPosicionAforo($pdoOperaciones, $actividadId, $aforoMaximo);
+    $equipoFinal = ($actividad['tipo'] === 'torneo' && $datos['nombre_equipo'] !== '')
+        ? $datos['nombre_equipo']
+        : null;
 
-    if ($actividad['aforo_maximo'] !== null) {
-        $stmtAforo = $pdo->prepare(
-            "SELECT COUNT(*) FROM inscripciones WHERE actividad_id = ? AND estado = 'confirmada'"
-        );
-        $stmtAforo->execute([$actividadId]);
-        $plazasOcupadas = (int) $stmtAforo->fetchColumn();
+    // 6. Guardar o reactivar la inscripción
+    $registro = persistirInscripcion(
+        $pdoOperaciones,
+        $usuarioId,
+        $actividadId,
+        $equipoFinal,
+        $asignacion['estado'],
+        $inscripcionPrevia ? (int) $inscripcionPrevia['id'] : null
+    );
 
-        if ($plazasOcupadas >= (int) $actividad['aforo_maximo']) {
-            $estadoInscripcion = 'lista_espera';
-            $stmtEspera = $pdo->prepare(
-                "SELECT COUNT(*) FROM inscripciones WHERE actividad_id = ? AND estado = 'lista_espera'"
-            );
-            $stmtEspera->execute([$actividadId]);
-            $posicionListaEspera = ((int) $stmtEspera->fetchColumn()) + 1;
-        }
-    }
+    $pdoOperaciones->commit();
 
-    $equipoFinal = ($actividad['tipo'] === 'torneo' && $nombreEquipo !== '') ? $nombreEquipo : null;
-
-    // 6. Reactivar fila cancelada o insertar nueva inscripción con reintento ante colisión de codigo_acceso
-    $codigoAcceso  = null;
-    $inscripcionId = null;
-
-    for ($intento = 0; $intento < 5; $intento++) {
-        $codigoAcceso = generarCodigoAcceso($actividadId);
-
-        try {
-            if ($inscripcionPrevia) {
-                $stmtReactivar = $pdo->prepare(
-                    'UPDATE inscripciones
-                     SET nombre_equipo = ?, fecha_inscripcion = CURRENT_TIMESTAMP, estado = ?, codigo_acceso = ?
-                     WHERE id = ?'
-                );
-                $stmtReactivar->execute([
-                    $equipoFinal,
-                    $estadoInscripcion,
-                    $codigoAcceso,
-                    (int) $inscripcionPrevia['id'],
-                ]);
-                $inscripcionId = (int) $inscripcionPrevia['id'];
-            } else {
-                $stmtInsert = $pdo->prepare(
-                    'INSERT INTO inscripciones (usuario_id, actividad_id, nombre_equipo, estado, codigo_acceso)
-                     VALUES (?, ?, ?, ?, ?)'
-                );
-                $stmtInsert->execute([
-                    $usuarioId,
-                    $actividadId,
-                    $equipoFinal,
-                    $estadoInscripcion,
-                    $codigoAcceso,
-                ]);
-                $inscripcionId = (int) $pdo->lastInsertId();
-            }
-            break;
-        } catch (PDOException $e) {
-            $esDuplicado = $e->getCode() === '23000' || (int) ($e->errorInfo[1] ?? 0) === 1062;
-            if ($esDuplicado && strpos($e->getMessage(), 'codigo_acceso') !== false && $intento < 4) {
-                continue;
-            }
-            throw $e;
-        }
-    }
-
-    $pdo->commit();
-
-    $mensaje = $estadoInscripcion === 'confirmada'
+    $mensaje = $asignacion['estado'] === 'confirmada'
         ? 'Inscripción confirmada correctamente.'
-        : "El aforo está completo. Has quedado apuntado en lista de espera (posición #{$posicionListaEspera}).";
+        : "El aforo está completo. Has quedado apuntado en lista de espera (posición #{$asignacion['posicion']}).";
 
-    jsonResponse([
+    return [
         'success'               => true,
         'mensaje'               => $mensaje,
-        'inscripcion_id'        => $inscripcionId,
+        'inscripcion_id'        => $registro['id'],
         'actividad_id'          => $actividadId,
-        'codigo_acceso'         => $codigoAcceso,
-        'estado'                => $estadoInscripcion,
-        'posicion_lista_espera' => $posicionListaEspera,
+        'codigo_acceso'         => $registro['codigo_acceso'],
+        'estado'                => $asignacion['estado'],
+        'posicion_lista_espera' => $asignacion['posicion'],
         'actividad'             => $actividad['titulo'],
         'nickname'              => $nicknameActual,
-    ], 201);
+    ];
+}
 
-} catch (Exception $e) {
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
+$usuarioId      = requireAuthenticatedUserId('Debes iniciar sesión o registrarte para inscribirte en una actividad.');
+$pdoOperaciones = dbOperaciones();
+$datos          = validarDatosInscripcion(getRequestData());
+
+try {
+    $respuesta = ejecutarInscripcionActividad($pdoOperaciones, $usuarioId, $datos);
+    jsonResponse($respuesta, 201);
+} catch (Throwable $e) {
+    if ($pdoOperaciones->inTransaction()) {
+        $pdoOperaciones->rollBack();
     }
+    error_log('[api/inscripcion.php] ' . $e->getMessage());
     jsonError('Error interno al procesar la inscripción.', 500);
 }

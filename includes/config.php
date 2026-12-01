@@ -1,18 +1,34 @@
 <?php
-// Configuración general del sitio
-define('SITE_TITLE', 'Game Week 2027 · CCC Madrid');
-define('EVENT_START', '2027-01-18T12:00:00+01:00'); // inicio del evento (cuenta regresiva)
+declare(strict_types=1);
 
-// Sede del evento (sección "Cómo llegar")
+// includes/config.php
+
+// =========================================================================
+// 1. CONFIGURACIÓN GENERAL DEL EVENTO
+// =========================================================================
+define('SITE_TITLE', 'Game Week 2027 · CCC Madrid');
+define('SITE_TIMEZONE', 'Europe/Madrid');
+define('EVENT_START', '2027-01-18T12:00:00+01:00');
+
+// =========================================================================
+// 2. SEDE Y GEOLOCALIZACIÓN (SECCIÓN "CÓMO LLEGAR")
+// =========================================================================
 define('SEDE_NOMBRE', 'Centro de Formación Profesional CCC');
 define('SEDE_CALLE', 'Calle de San Sotero, 3, San Blas-Canillejas');
 define('SEDE_CIUDAD', '28037 Madrid, España');
-define('SEDE_BUSQUEDA', 'Calle de San Sotero 3, 28037 Madrid, España'); // texto que entiende Google Maps
+define('SEDE_BUSQUEDA', 'Calle de San Sotero 3, 28037 Madrid, España');
 define('MAPA_EMBED_URL', 'https://www.google.com/maps?q=' . rawurlencode(SEDE_BUSQUEDA) . '&hl=es&z=16&output=embed');
 define('MAPA_RUTA_URL', 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode(SEDE_BUSQUEDA));
 
-// Base de datos MySQL (ajustar en el servidor)
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'gamesweek');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+// =========================================================================
+// 3. BASES DE DATOS MYSQL SEPARADAS POR DOMINIOS
+// =========================================================================
+define('DB_HOST', getenv('GW_DB_HOST') ?: 'localhost');
+define('DB_CHARSET', 'utf8mb4');
+define('DB_USER', getenv('GW_DB_USER') ?: 'antonyh');
+define('DB_PASS', getenv('GW_DB_PASS') ?: '1234'); // En producción, definir mediante variable de entorno GW_DB_PASS
+
+define('DB_NAME_USUARIOS', 'gw_usuarios');
+define('DB_NAME_PROGRAMA', 'gw_programa');
+define('DB_NAME_OPERACIONES', 'gw_operaciones');
+define('DB_NAME', DB_NAME_PROGRAMA); // Alias de compatibilidad para las vistas de portada
