@@ -12,7 +12,7 @@
 
 .ponentes-heading {
   margin: 0 0 48px 0;
-  font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  font-family: "Barlow Condensed", Arial, sans-serif;
   font-weight: 800;
   font-size: clamp(36px, 5vw, 56px);
   line-height: 0.95;
@@ -75,14 +75,14 @@
   justify-content: center;
   background: linear-gradient(135deg, #252730 0%, #17181e 100%);
   color: var(--teal);
-  font-family: "Barlow Condensed", sans-serif;
+  font-family: "Barlow Condensed", Arial, sans-serif;
   font-size: 2.2rem;
   font-weight: 800;
   letter-spacing: 1px;
 }
 
 .ponente-nombre {
-  font-family: "Barlow Condensed", sans-serif;
+  font-family: "Barlow Condensed", Arial, sans-serif;
   font-size: 23px;
   font-weight: 700;
   text-transform: uppercase;

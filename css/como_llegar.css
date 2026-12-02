@@ -18,7 +18,7 @@
 
 .llegar-sede {
   margin: 0;
-  font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  font-family: "Barlow Condensed", Arial, sans-serif;
   text-transform: uppercase;
   font-size: clamp(26px, 3vw, 36px);
   line-height: 1;
