@@ -24,7 +24,7 @@
         <div class="contenedor-pie barra-inferior">
             <p>&copy; <?php echo date("Y"); ?> Evento Gaming &amp; Dev. Todos los derechos reservados.</p>
             <div class="enlaces-legales">
-                <a href="#">Aviso Legal</a>
+                <a href="legal/avisoLegal.php">Aviso Legal</a>
                 <span>·</span>
                 <a href="#">Política de Privacidad</a>
             </div>
