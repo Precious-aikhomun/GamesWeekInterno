@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/como_llegar.css">
   <link rel="stylesheet" href="css/modals.css">
   <link rel="stylesheet" href="css/footer.css">
+  <link rel="stylesheet" href="css/cookies.css">
 </head>
 <body>
   <?php include 'includes/header.php'; ?>
@@ -26,11 +27,13 @@
   <?php include 'sections/torneos.php'; ?>
   <?php include 'includes/footer.php'; ?>
   <?php include 'includes/modals.php'; ?>
+  <?php include 'includes/cookies.php'; ?>
 
   <script src="js/header.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/api.js" defer></script>
   <script src="js/auth.js" defer></script>
+  <script src="js/cookies.js" defer></script>
   <script src="js/inscripcion-modal.js" defer></script>
   <script src="js/mis-inscripciones.js" defer></script>
   <script src="js/perfil.js" defer></script>

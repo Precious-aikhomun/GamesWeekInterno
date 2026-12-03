@@ -29,10 +29,20 @@ if (file_exists(__DIR__ . '/config.local.php')) {
 
 defined('DB_HOST')    || define('DB_HOST', getenv('GW_DB_HOST') ?: 'localhost');
 defined('DB_CHARSET') || define('DB_CHARSET', 'utf8mb4');
-defined('DB_USER')    || define('DB_USER', getenv('GW_DB_USER') ?: 'antonyh');
-defined('DB_PASS')    || define('DB_PASS', getenv('GW_DB_PASS') ?: '1234'); // En producción, definir mediante variable de entorno GW_DB_PASS
+defined('DB_USER')    || define('DB_USER', getenv('GW_DB_USER') ?: 'antony');
+defined('DB_PASS')    || define('DB_PASS', getenv('GW_DB_PASS') ?: '1234'); 
 
 define('DB_NAME_USUARIOS', 'gw_usuarios');
 define('DB_NAME_PROGRAMA', 'gw_programa');
 define('DB_NAME_OPERACIONES', 'gw_operaciones');
 define('DB_NAME', DB_NAME_PROGRAMA); // Alias de compatibilidad para las vistas de portada
+if (!isset($baseUrl)) {
+    $docRoot = rtrim(str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+    $appRoot = rtrim(str_replace('\\', '/', realpath(__DIR__ . '/..')), '/');
+
+    if ($docRoot !== '' && strpos($appRoot, $docRoot) === 0) {
+        $baseUrl = substr($appRoot, strlen($docRoot));
+    } else {
+        $baseUrl = '';
+    }
+}
