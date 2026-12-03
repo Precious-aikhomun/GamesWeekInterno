@@ -52,3 +52,13 @@ define('DB_NAME_USUARIOS', 'gw_usuarios');
 define('DB_NAME_PROGRAMA', 'gw_programa');
 define('DB_NAME_OPERACIONES', 'gw_operaciones');
 define('DB_NAME', DB_NAME_PROGRAMA); // Alias de compatibilidad para las vistas de portada
+if (!isset($baseUrl)) {
+    $docRoot = rtrim(str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+    $appRoot = rtrim(str_replace('\\', '/', realpath(__DIR__ . '/..')), '/');
+
+    if ($docRoot !== '' && strpos($appRoot, $docRoot) === 0) {
+        $baseUrl = substr($appRoot, strlen($docRoot));
+    } else {
+        $baseUrl = '';
+    }
+}
