@@ -1,17 +1,20 @@
 :root {
-    --color-negro: #000001;
-    --color-rojo: #D2423E;
-    --color-blanco: #FDFDFD;
-    --color-amarillo: #F4B63C;
-    --color-superficie-oscura: #0d0d10;
-    --color-texto-secundario: #a1a1aa;
+    --color-negro: var(--bg-deep, #000001);
+    --color-rojo: var(--red, #d2433f);
+    --color-blanco: var(--text, #fff);
+    --color-amarillo: var(--yellow, #f5b83d);
+    --color-superficie-oscura: var(--surface-inset, #101116);
+    --color-texto-secundario: var(--muted, #a9abb3);
 }
 
 .pie-evento {
-    background-color: var(--color-negro);
+    background:
+        radial-gradient(640px 200px at 50% 0%, rgba(210, 67, 63, 0.12), transparent 72%),
+        linear-gradient(180deg, rgba(16, 17, 23, 0.92) 0%, #090a0d 100%);
     color: var(--color-blanco);
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    border-top: 3px solid var(--color-rojo);
+    font-family: var(--font-body, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     margin-top: 4rem;
 }
 
