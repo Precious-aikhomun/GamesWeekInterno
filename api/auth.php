@@ -4,6 +4,15 @@ declare(strict_types=1);
 // api/auth.php
 require_once __DIR__ . '/../includes/db.php';
 
+const PASSWORD_MIN_LENGTH = 8;
+
+// Límite de intentos (tabla gw_usuarios.intentos_acceso)
+const LOGIN_VENTANA_MINUTOS    = 15;
+const LOGIN_MAX_FALLOS_CUENTA  = 5;   // fallos por IP + correo dentro de la ventana
+const LOGIN_MAX_FALLOS_IP      = 30;  // fallos por IP (margen para redes compartidas, p. ej. un aula)
+const REGISTRO_VENTANA_MINUTOS = 60;
+const REGISTRO_MAX_POR_IP      = 20;  // registros por IP dentro de la ventana
+
 /**
  * Obtiene los datos públicos del usuario autenticado (gw_usuarios).
  */
@@ -90,6 +99,81 @@ function validarCamposPerfil(array $data): array
 }
 
 /**
+ * IP del cliente. Se usa REMOTE_ADDR a propósito: X-Forwarded-For lo controla el
+ * cliente y permitiría saltarse el límite. Si la web va detrás de un proxy inverso,
+ * configúralo a nivel de servidor (p. ej. mod_remoteip) para que REMOTE_ADDR sea la real.
+ */
+function obtenerIpCliente(): string
+{
+    return substr((string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'), 0, 45);
+}
+
+function hashEmailIntento(string $email): string
+{
+    return hash('sha256', $email);
+}
+
+/**
+ * Devuelve cuántos segundos faltan para poder reintentar (0 = permitido).
+ * Si $emailHash es null, cuenta todos los intentos de esa IP.
+ */
+function segundosHastaReintento(
+    PDO $pdo,
+    string $tipo,
+    string $ip,
+    ?string $emailHash,
+    int $maxIntentos,
+    int $ventanaMinutos
+): int {
+    $sql = 'SELECT COUNT(*) AS total,
+                   TIMESTAMPDIFF(SECOND, NOW(), MIN(fecha) + INTERVAL ' . $ventanaMinutos . ' MINUTE) AS restante
+            FROM intentos_acceso
+            WHERE tipo = ? AND ip = ? AND fecha >= NOW() - INTERVAL ' . $ventanaMinutos . ' MINUTE';
+    $params = [$tipo, $ip];
+
+    if ($emailHash !== null) {
+        $sql     .= ' AND email_hash = ?';
+        $params[] = $emailHash;
+    }
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $fila = $stmt->fetch();
+
+    if ((int) $fila['total'] < $maxIntentos) {
+        return 0;
+    }
+
+    return max(1, (int) $fila['restante']);
+}
+
+function registrarIntento(PDO $pdo, string $tipo, string $ip, ?string $emailHash): void
+{
+    $pdo->prepare('INSERT INTO intentos_acceso (tipo, ip, email_hash) VALUES (?, ?, ?)')
+        ->execute([$tipo, $ip, $emailHash]);
+
+    // Limpieza ocasional de registros antiguos (sin necesidad de cron)
+    if (random_int(1, 50) === 1) {
+        $pdo->exec('DELETE FROM intentos_acceso WHERE fecha < NOW() - INTERVAL 1 DAY');
+    }
+}
+
+function limpiarIntentosFallidos(PDO $pdo, string $tipo, string $ip, string $emailHash): void
+{
+    $pdo->prepare('DELETE FROM intentos_acceso WHERE tipo = ? AND ip = ? AND email_hash = ?')
+        ->execute([$tipo, $ip, $emailHash]);
+}
+
+function responderDemasiadosIntentos(int $segundos): never
+{
+    header('Retry-After: ' . $segundos);
+    $minutos = (int) ceil($segundos / 60);
+    $texto   = $minutos <= 1 ? 'un minuto' : "{$minutos} minutos";
+
+    jsonError("Demasiados intentos. Inténtalo de nuevo en {$texto}.", 429, ['retry_after' => $segundos]);
+}
+
+/**
  * 1. GET action=status: consulta el estado de la sesión actual.
  */
 function manejarEstadoSesion(PDO $pdoUsuarios): never
@@ -140,13 +224,30 @@ function manejarLogin(PDO $pdoUsuarios, array $data): never
         jsonError('Correo electrónico o contraseña incorrectos.', 401);
     }
 
+    // Límite de intentos: se comprueba ANTES de verificar la contraseña, para que un
+    // atacante bloqueado no pueda seguir probando claves. Se cuentan también los fallos
+    // con correos inexistentes, así el bloqueo no revela qué cuentas existen.
+    $ip        = obtenerIpCliente();
+    $emailHash = hashEmailIntento($email);
+
+    $espera = max(
+        segundosHastaReintento($pdoUsuarios, 'login', $ip, $emailHash, LOGIN_MAX_FALLOS_CUENTA, LOGIN_VENTANA_MINUTOS),
+        segundosHastaReintento($pdoUsuarios, 'login', $ip, null, LOGIN_MAX_FALLOS_IP, LOGIN_VENTANA_MINUTOS)
+    );
+    if ($espera > 0) {
+        responderDemasiadosIntentos($espera);
+    }
+
     $stmt = $pdoUsuarios->prepare('SELECT id, password_hash FROM usuarios WHERE email = ?');
     $stmt->execute([$email]);
     $userRow = $stmt->fetch();
 
     if (!$userRow || !password_verify($password, $userRow['password_hash'])) {
+        registrarIntento($pdoUsuarios, 'login', $ip, $emailHash);
         jsonError('Correo electrónico o contraseña incorrectos.', 401);
     }
+
+    limpiarIntentosFallidos($pdoUsuarios, 'login', $ip, $emailHash);
 
     session_regenerate_id(true);
     $usuarioId              = (int) $userRow['id'];
@@ -174,9 +275,17 @@ function manejarRegistro(PDO $pdoUsuarios, array $data): never
         jsonError('Introduce una contraseña para crear tu cuenta.', 400);
     }
 
-    if (mb_strlen($password) < 6 || strlen($password) > 255) {
-        jsonError('La contraseña debe tener entre 6 y 255 caracteres.', 400);
+    if (mb_strlen($password) < PASSWORD_MIN_LENGTH || strlen($password) > 255) {
+        jsonError('La contraseña debe tener entre ' . PASSWORD_MIN_LENGTH . ' y 255 caracteres.', 400);
     }
+
+    // Límite de altas por IP para frenar la creación masiva de cuentas
+    $ip     = obtenerIpCliente();
+    $espera = segundosHastaReintento($pdoUsuarios, 'registro', $ip, null, REGISTRO_MAX_POR_IP, REGISTRO_VENTANA_MINUTOS);
+    if ($espera > 0) {
+        responderDemasiadosIntentos($espera);
+    }
+    registrarIntento($pdoUsuarios, 'registro', $ip, null);
 
     $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
@@ -277,8 +386,8 @@ function manejarActualizarPerfil(PDO $pdoUsuarios, array $data): never
         if ($passwordActual === '' || strlen($passwordActual) > 255 || !password_verify($passwordActual, $userRow['password_hash'])) {
             jsonError('La contraseña actual no es correcta.', 401);
         }
-        if (mb_strlen($passwordNueva) < 6 || strlen($passwordNueva) > 255) {
-            jsonError('La nueva contraseña debe tener entre 6 y 255 caracteres.', 400);
+        if (mb_strlen($passwordNueva) < PASSWORD_MIN_LENGTH || strlen($passwordNueva) > 255) {
+            jsonError('La nueva contraseña debe tener entre ' . PASSWORD_MIN_LENGTH . ' y 255 caracteres.', 400);
         }
         $camposSet[] = 'password_hash = ?';
         $valores[]   = password_hash($passwordNueva, PASSWORD_DEFAULT);

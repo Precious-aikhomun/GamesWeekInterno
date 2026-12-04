@@ -1,3 +1,6 @@
+<?php
+$escBaseUrl = htmlspecialchars($baseUrl ?? '', ENT_QUOTES, 'UTF-8');
+?>
 <!-- includes/header.php -->
 <header class="site-header">
   <div class="header-inner">
@@ -12,7 +15,7 @@
     <nav class="site-nav" id="menu-principal">
       <ul class="menu">
         <li class="has-sub">
-          <a href="#actividades">Actividades</a>
+          <a href="<?= $escBaseUrl ?>/Index.php#actividades">Actividades</a>
           <button class="sub-toggle" type="button" aria-label="Mostrar subapartados" aria-expanded="false">▼</button>
           <ul class="submenu">
             <li><a href="<?= $baseUrl ?>/Index.php#torneos">Torneos</a></li>

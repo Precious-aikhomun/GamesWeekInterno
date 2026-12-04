@@ -24,11 +24,11 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "Barlow", system-ui, sans-serif;
+  font-family: "Barlow", system-ui, Arial, sans-serif;
   overflow-x: hidden;
 }
 .d {
-  font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  font-family: "Barlow Condensed", Arial, sans-serif;
   text-transform: uppercase;
 }
 .brand {
@@ -63,7 +63,7 @@ nav {
   flex-wrap: wrap;
 }
 nav a {
-  font-family: "Barlow Condensed", sans-serif;
+  font-family: "Barlow Condensed", Arial, sans-serif;
   text-transform: uppercase;
   font-weight: 700;
   letter-spacing: 1px;
@@ -177,7 +177,7 @@ h1 span {
   background: var(--red);
   color: #fff;
   text-decoration: none;
-  font-family: "Barlow Condensed", sans-serif;
+  font-family: "Barlow Condensed", Arial, sans-serif;
   text-transform: uppercase;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -190,7 +190,7 @@ h1 span {
 }
 .lnk {
   color: var(--yellow);
-  font-family: "Barlow Condensed", sans-serif;
+  font-family: "Barlow Condensed", Arial, sans-serif;
   text-transform: uppercase;
   font-weight: 700;
   letter-spacing: 1.5px;
