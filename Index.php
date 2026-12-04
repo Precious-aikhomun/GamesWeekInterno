@@ -4,16 +4,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= SITE_TITLE ?></title>
-<<<<<<< HEAD
-=======
-    <!-- 1. Google Fonts (Chakra Petch) sin bloquear el renderizado -->
+  <title><?= htmlspecialchars(SITE_TITLE ?? 'Inicio', ENT_QUOTES, 'UTF-8') ?></title>
+
+  <!-- 1. Google Fonts (Chakra Petch) sin bloquear el renderizado -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap">
+  </noscript>
 
   <!-- 2. CSS críticos (solo los que se ven arriba al abrir la web) -->
->>>>>>> 0920ddad441bb5bafd4577269dc7c4c9f5fb3067
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/header.css">
 
@@ -24,18 +25,22 @@
   <link rel="stylesheet" href="css/modals.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="css/footer.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="css/cookies.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/programa.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/programa.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="css/torneos.css" media="print" onload="this.media='all'">
 </head>
 <body>
-  <?php include 'includes/header.php'; ?>
-  <?php include 'sections/inicio.php'; ?>
-  <?php include 'sections/actividades.php'; ?>
-  <?php include 'sections/ponentes.php'; ?>
-  <?php include 'sections/como-llegar.php'; ?>
-  <?php include 'includes/footer.php'; ?>
-  <?php include 'includes/modals.php'; ?>
-  <?php include 'includes/cookies.php'; ?>
+  <?php include __DIR__ . '/includes/header.php'; ?>
+
+  <main>
+    <?php include __DIR__ . '/sections/inicio.php'; ?>
+    <?php include __DIR__ . '/sections/actividades.php'; ?>
+    <?php include __DIR__ . '/sections/ponentes.php'; ?>
+    <?php include __DIR__ . '/sections/como-llegar.php'; ?>
+  </main>
+
+  <?php include __DIR__ . '/includes/footer.php'; ?>
+  <?php include __DIR__ . '/includes/modals.php'; ?>
+  <?php include __DIR__ . '/includes/cookies.php'; ?>
 
   <script src="js/header.js" defer></script>
   <script src="js/main.js" defer></script>
