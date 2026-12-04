@@ -1,0 +1,266 @@
+/* css/actividades.css */
+.act-section {
+    --act-bg: var(--bg-dark, #0b0c10);
+    --act-surface: var(--bg-card, #13161f);
+    --act-accent: var(--color-primary, #d9383a);
+    --act-accent-hover: #b92b2d;
+    --act-cyan: var(--color-secondary, #2dd4bf);
+    --act-text: #f5f5f7;
+    --act-muted: #a1a1aa;
+    --act-border: rgba(255, 255, 255, 0.09);
+  
+    padding: 5rem 1.5rem;
+    background-color: var(--act-bg);
+    color: var(--act-text);
+    font-family: 'Chakra Petch', sans-serif;
+    border-top: 1px solid var(--act-border);
+  }
+  
+  .act-container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  .act-eyebrow {
+    margin: 0 0 0.5rem;
+    color: var(--act-cyan);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  
+  .act-title {
+    margin: 0 0 0.75rem;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 600;
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  
+  .act-subtitle {
+    margin: 0 0 2rem;
+    max-width: 680px;
+    color: var(--act-muted);
+    line-height: 1.5;
+  }
+  
+  .act-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-bottom: 2rem;
+  }
+  
+  .act-chip {
+    padding: 0.55rem 1.15rem;
+    background: #151821;
+    color: #d4d4d8;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  
+  .act-chip:hover {
+    border-color: var(--act-accent);
+    color: #ffffff;
+  }
+  
+  .act-chip.is-active {
+    background: var(--act-accent);
+    border-color: var(--act-accent);
+    color: #ffffff;
+  }
+  
+  .act-estado {
+    color: var(--act-muted);
+    font-size: 0.95rem;
+  }
+  
+  .act-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+  }
+  
+  .act-grid[hidden] {
+    display: none;
+  }
+  
+  .act-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.1rem;
+    padding: 1.4rem;
+    background: var(--act-surface);
+    border: 1px solid var(--act-border);
+    border-radius: 10px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  
+  .act-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(217, 56, 58, 0.6);
+  }
+  
+  .act-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+  
+  .act-badge {
+    padding: 0.22rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    background: rgba(217, 56, 58, 0.18);
+    color: #ff6b6d;
+    border: 1px solid rgba(217, 56, 58, 0.4);
+  }
+  
+  .act-tematica {
+    font-size: 0.78rem;
+    color: var(--act-cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  
+  .act-codigo {
+    display: inline-block;
+    margin-bottom: 0.3rem;
+    font-size: 0.78rem;
+    color: var(--act-muted);
+    text-transform: uppercase;
+  }
+  
+  .act-card-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    color: #ffffff;
+  }
+  
+  .act-card-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--act-muted);
+  }
+  
+  .act-card-extra {
+    margin: 0.75rem 0 0;
+    padding: 0.45rem 0.65rem;
+    background: rgba(45, 212, 191, 0.08);
+    border-left: 2px solid var(--act-cyan);
+    font-size: 0.82rem;
+    color: #e4e4e7;
+  }
+  
+  .act-card-footer {
+    border-top: 1px solid var(--act-border);
+    padding-top: 0.85rem;
+  }
+  
+  .act-meta {
+    list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.84rem;
+    color: #d4d4d8;
+  }
+  
+  .act-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  
+  .act-plazas {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--act-cyan);
+  }
+  
+  .act-plazas.is-full {
+    color: #f87171;
+  }
+  
+  .act-btn {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    background: var(--act-accent);
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    transition: background-color 0.2s ease;
+  }
+  
+  .act-btn:hover {
+    background: var(--act-accent-hover);
+  }
+  
+  .act-partidas-list {
+    list-style: none;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  
+  .act-partida-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.65rem;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 5px;
+    font-size: 0.8rem;
+  }
+  
+  .act-partida-ronda {
+    color: var(--act-cyan);
+    font-weight: 600;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  
+  .act-partida-duelo {
+    color: #e4e4e7;
+    text-align: right;
+  }
+  
+  .act-partida-empty {
+    font-size: 0.82rem;
+    color: var(--act-muted);
+    font-style: italic;
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .act-card,
+    .act-chip,
+    .act-btn {
+      transition: none;
+    }
+  }

@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/header.css">
+  <link rel="stylesheet" href="css/actividades.css">
   <link rel="stylesheet" href="css/programa.css">
   <link rel="stylesheet" href="css/torneos.css">
   <link rel="stylesheet" href="css/ponentes.css">
@@ -20,9 +21,9 @@
   <?php include 'includes/header.php'; ?>
   <?php include 'sections/inicio.php'; ?>
   <?php include 'sections/actividades.php'; ?>
+  <?php include 'sections/torneos.php'; ?>
   <?php include 'sections/programa.php'; ?>
   <?php include 'sections/ponentes.php'; ?>
-  <?php include 'sections/torneos.php'; ?>
   <?php include 'sections/como-llegar.php'; ?>
   <?php include 'includes/footer.php'; ?>
   <?php include 'includes/modals.php'; ?>
@@ -34,6 +35,7 @@
   <script src="js/inscripcion-modal.js" defer></script>
   <script src="js/mis-inscripciones.js" defer></script>
   <script src="js/perfil.js" defer></script>
+  <script src="js/actividades.js" defer></script>
   <script src="js/programa.js" defer></script>
   <script src="js/torneos.js" defer></script>
 </body>
