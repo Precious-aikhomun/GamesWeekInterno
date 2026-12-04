@@ -39,16 +39,25 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `fecha_registro` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Volcado de datos para la tabla `usuarios`
+-- Estructura de tabla para la tabla `intentos_acceso`
+-- (límite de intentos de login y de registro; ver api/auth.php)
 --
 
-INSERT INTO `usuarios` (`id`, `nombre`, `apellidos`, `email`, `password_hash`, `telefono`, `fecha_nacimiento`, `nickname`, `fecha_registro`) VALUES
-(1, 'Admin', 'CCC Madrid', 'admin@gameweek.es', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '600111222', '1995-03-15', 'AdminGW', '2026-11-27 13:29:01'),
-(2, 'Laura', 'Gómez Martín', 'laura.gomez@alumno.es', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '600333444', '2004-07-22', 'LauGamer', '2026-11-27 13:29:01'),
-(3, 'David', 'Ruiz Sánchez', 'david.ruiz@alumno.es', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', NULL, '2009-11-10', 'DaviPro', '2026-11-27 13:29:01');
+CREATE TABLE IF NOT EXISTS `intentos_acceso` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `tipo` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `ip` varchar(45) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email_hash` char(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `fecha` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_intentos_ip` (`tipo`,`ip`,`fecha`),
+  KEY `idx_intentos_ip_email` (`tipo`,`ip`,`email_hash`,`fecha`),
+  KEY `idx_intentos_fecha` (`fecha`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

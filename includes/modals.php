@@ -82,7 +82,7 @@
       <div class="gw-field">
         <label for="reg-password">Contraseña *</label>
         <div class="password-wrap">
-          <input type="password" id="reg-password" name="password" minlength="6" autocomplete="new-password" required placeholder="Mínimo 6 caracteres">
+          <input type="password" id="reg-password" name="password" minlength="8" autocomplete="new-password" required placeholder="Mínimo 8 caracteres">
           <button type="button" class="btn-toggle-pass" data-toggle-pass="reg-password">Ver</button>
         </div>
       </div>
@@ -225,7 +225,7 @@
         </div>
         <div class="gw-field">
           <label for="perfil-pass-nueva">Nueva contraseña</label>
-          <input type="password" id="perfil-pass-nueva" name="password_nueva" minlength="6" autocomplete="new-password" placeholder="Mín. 6 caracteres">
+          <input type="password" id="perfil-pass-nueva" name="password_nueva" minlength="8" autocomplete="new-password" placeholder="Mín. 8 caracteres">
         </div>
       </div>
 

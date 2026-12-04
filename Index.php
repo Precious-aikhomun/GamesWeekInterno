@@ -20,9 +20,7 @@
   <?php include 'includes/header.php'; ?>
   <?php include 'sections/inicio.php'; ?>
   <?php include 'sections/actividades.php'; ?>
-  <?php include 'sections/programa.php'; ?>
   <?php include 'sections/ponentes.php'; ?>
-  <?php include 'sections/torneos.php'; ?>
   <?php include 'sections/como-llegar.php'; ?>
   <?php include 'includes/footer.php'; ?>
   <?php include 'includes/modals.php'; ?>
