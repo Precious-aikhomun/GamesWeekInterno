@@ -5,18 +5,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= SITE_TITLE ?></title>
+    <!-- 1. Google Fonts (Chakra Petch) sin bloquear el renderizado -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+
+  <!-- 2. CSS críticos (solo los que se ven arriba al abrir la web) -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/header.css">
-  <link rel="stylesheet" href="css/actividades.css">
-  <link rel="stylesheet" href="css/programa.css">
-  <link rel="stylesheet" href="css/torneos.css">
-  <link rel="stylesheet" href="css/ponentes.css">
-  <link rel="stylesheet" href="css/como_llegar.css">
-  <link rel="stylesheet" href="css/modals.css">
-  <link rel="stylesheet" href="css/footer.css">
-  <link rel="stylesheet" href="css/cookies.css">
+
+  <!-- 3. CSS de secciones inferiores y modales (carga diferida) -->
+  <link rel="stylesheet" href="css/actividades.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/ponentes.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/como_llegar.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/modals.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/footer.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/cookies.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/programa.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/torneos.css" media="print" onload="this.media='all'">
 </head>
 <body>
   <?php include 'includes/header.php'; ?>
