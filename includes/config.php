@@ -29,24 +29,8 @@ if (file_exists(__DIR__ . '/config.local.php')) {
 
 defined('DB_HOST')    || define('DB_HOST', getenv('GW_DB_HOST') ?: 'localhost');
 defined('DB_CHARSET') || define('DB_CHARSET', 'utf8mb4');
-
-// Usuario y contraseña NO tienen valor por defecto: deben venir de
-// includes/config.local.php (ignorado por git) o de variables de entorno.
-// Si faltan, la aplicación se detiene en lugar de arrancar con credenciales inseguras.
-foreach (['DB_USER' => 'GW_DB_USER', 'DB_PASS' => 'GW_DB_PASS'] as $constante => $variableEntorno) {
-    if (defined($constante)) {
-        continue;
-    }
-
-    $valor = getenv($variableEntorno);
-    if ($valor === false || $valor === '') {
-        error_log("[config] Falta {$constante}: defínela en includes/config.local.php o en la variable de entorno {$variableEntorno}.");
-        http_response_code(500);
-        exit('Error de configuración del servidor.');
-    }
-
-    define($constante, $valor);
-}
+defined('DB_USER')    || define('DB_USER', getenv('GW_DB_USER') ?: 'antony');
+defined('DB_PASS')    || define('DB_PASS', getenv('GW_DB_PASS') ?: '1234'); 
 
 define('DB_NAME_USUARIOS', 'gw_usuarios');
 define('DB_NAME_PROGRAMA', 'gw_programa');

@@ -10,29 +10,23 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/header.css">
   <link rel="stylesheet" href="css/torneos.css">
-  <link rel="stylesheet" href="css/actividades.css">
-
-  <!-- CSS de secciones inferiores y modales (carga diferida) -->
-  <link rel="stylesheet" href="css/programa.css" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="css/ponentes.css" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="css/como_llegar.css" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="css/modals.css" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="css/footer.css" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="css/cookies.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="css/ponentes.css">
+  <link rel="stylesheet" href="css/como_llegar.css">
+  <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/footer.css">
+  <link rel="stylesheet" href="css/cookies.css">
 </head>
 <body>
-  <?php include __DIR__ . '/includes/header.php'; ?>
-
-  <main>
-    <?php include __DIR__ . '/sections/inicio.php'; ?>
-    <?php include __DIR__ . '/sections/actividades.php'; ?>
-    <?php include __DIR__ . '/sections/ponentes.php'; ?>
-    <?php include __DIR__ . '/sections/como-llegar.php'; ?>
-  </main>
-
-  <?php include __DIR__ . '/includes/footer.php'; ?>
-  <?php include __DIR__ . '/includes/modals.php'; ?>
-  <?php include __DIR__ . '/includes/cookies.php'; ?>
+  <?php include 'includes/header.php'; ?>
+  <?php include 'sections/inicio.php'; ?>
+  <?php include 'sections/actividades.php'; ?>
+  <?php include 'sections/programa.php'; ?>
+  <?php include 'sections/ponentes.php'; ?>
+  <?php include 'sections/como-llegar.php'; ?>
+  <?php include 'sections/torneos.php'; ?>
+  <?php include 'includes/footer.php'; ?>
+  <?php include 'includes/modals.php'; ?>
+  <?php include 'includes/cookies.php'; ?>
 
   <script src="js/header.js" defer></script>
   <script src="js/main.js" defer></script>
