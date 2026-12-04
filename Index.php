@@ -22,11 +22,6 @@
   <?php include 'includes/header.php'; ?>
   <?php include 'sections/inicio.php'; ?>
   <?php include 'sections/actividades.php'; ?>
-<<<<<<< HEAD
-  <?php include 'sections/torneos.php'; ?>
-  <?php include 'sections/programa.php'; ?>
-=======
->>>>>>> af2712c360d708ac354ddf025cccdd12fb72ae11
   <?php include 'sections/ponentes.php'; ?>
   <?php include 'sections/como-llegar.php'; ?>
   <?php include 'includes/footer.php'; ?>
