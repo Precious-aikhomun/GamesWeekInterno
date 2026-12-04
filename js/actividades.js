@@ -32,7 +32,7 @@
 
   const state = {
     actividades: [],
-    filtroActivo: 'todas',
+    filtroActivo: 'torneos',
     abortController: null,
   };
 
