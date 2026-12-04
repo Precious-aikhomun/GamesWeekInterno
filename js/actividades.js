@@ -18,7 +18,14 @@
     '#actividades-novedades': 'novedades',
   });
 
+  const FILTROS_PREDICADOS = Object.freeze({
+    torneos: (act) => act.tipo === 'torneo',
+    dia_indie: (act) => normalizar(act.tematica) === 'dia indie',
+    novedades: (act) => normalizar(act.tematica) === 'novedades',
+  });
+
   const dom = {
+    seccion: document.getElementById('actividades'),
     grid: document.getElementById('actividades-grid'),
     estado: document.getElementById('actividades-estado'),
     filtros: document.getElementById('actividades-filtros'),
@@ -36,7 +43,13 @@
     abortController: null,
   };
 
-  const normalizar = (texto) => (texto || '').trim().toLowerCase();
+  function normalizar(texto) {
+    return (texto || '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
 
   function formatearHorario(inicio, fin) {
     if (!inicio || !fin || inicio.length < 16 || fin.length < 16) {
@@ -51,8 +64,11 @@
       return { label: 'Formato:', valor: act.torneo.formato };
     }
     if (Array.isArray(act.ponentes) && act.ponentes.length > 0) {
-      const nombres = act.ponentes.map((p) => `${p.nombre} ${p.apellidos}`).join(', ');
-      return { label: 'Ponentes:', valor: nombres };
+      const nombres = act.ponentes
+        .map((p) => `${p.nombre || ''} ${p.apellidos || ''}`.trim())
+        .filter(Boolean)
+        .join(', ');
+      return nombres ? { label: 'Ponentes:', valor: nombres } : null;
     }
     return null;
   }
@@ -60,7 +76,7 @@
   function obtenerTextoPlazas(act) {
     if (act.finalizada) return 'Finalizada';
     if (act.mi_inscripcion) return `Inscrito (${act.mi_inscripcion.estado})`;
-    if (!act.requiere_inscripcion || act.aforo_maximo === null) return 'Entrada libre';
+    if (!act.requiere_inscripcion || act.aforo_maximo == null) return 'Entrada libre';
     if (act.aforo_completo) return 'Aforo completo';
     return `${act.plazas_disponibles} / ${act.aforo_maximo} plazas`;
   }
@@ -82,7 +98,7 @@
     const esTorneo = act.tipo === 'torneo' && act.torneo?.videojuego;
     clon.querySelector('[data-field="kicker"]').textContent = esTorneo
       ? `${act.torneo.videojuego.nombre} · ${act.torneo.videojuego.plataforma}`
-      : `${act.tematica || 'General'} · ${act.codigo_programa || ''}`;
+      : [act.tematica || 'General', act.codigo_programa].filter(Boolean).join(' · ');
 
     clon.querySelector('[data-field="badge"]').textContent = esTorneo
       ? `PEGI ${act.torneo.videojuego.pegi}`
@@ -109,14 +125,60 @@
 
     const ctaEl = clon.querySelector('[data-field="cta"]');
     if (act.tipo === 'torneo') {
-      ctaEl.href = '#torneos';
+      ctaEl.href = '#programa';
+      ctaEl.dataset.programaFilter = 'torneo';
       ctaEl.textContent = 'Apuntarme';
-    } else if (act.tematica === 'Día Indie' || act.tematica === 'Novedades') {
+    } else if (normalizar(act.tematica) === 'dia indie' || normalizar(act.tematica) === 'novedades') {
       ctaEl.href = '#programa';
       ctaEl.dataset.programaFilter = act.tematica;
     }
 
     return clon;
+  }
+
+  function crearElementoRonda(nombreRonda, duelos) {
+    const roundDiv = document.createElement('div');
+    roundDiv.className = 'bracket-round';
+
+    const h4 = document.createElement('h4');
+    h4.textContent = nombreRonda;
+    roundDiv.appendChild(h4);
+
+    duelos.forEach((p) => {
+      const box = document.createElement('div');
+      box.className = 'match-box';
+      if (p.estado_partida === 'en_curso') {
+        box.classList.add('is-live');
+      }
+
+      const jugadores = [
+        { nombre: p.participante_1, puntos: p.puntos_1, id: p.inscripcion_1_id },
+        { nombre: p.participante_2, puntos: p.puntos_2, id: p.inscripcion_2_id },
+      ];
+
+      jugadores.forEach((jugador) => {
+        const row = document.createElement('div');
+        row.className = 'match-player';
+        if (!jugador.nombre) row.classList.add('is-empty');
+        if (p.ganador_inscripcion_id && p.ganador_inscripcion_id === jugador.id) {
+          row.classList.add('is-winner');
+        }
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = jugador.nombre || 'Por determinar';
+
+        const scoreSpan = document.createElement('span');
+        scoreSpan.className = 'match-score';
+        scoreSpan.textContent = jugador.nombre ? String(jugador.puntos ?? '-') : '-';
+
+        row.append(nameSpan, scoreSpan);
+        box.appendChild(row);
+      });
+
+      roundDiv.appendChild(box);
+    });
+
+    return roundDiv;
   }
 
   function crearTarjetaClasificacion(act) {
@@ -126,7 +188,9 @@
     clon.querySelector('[data-field="videojuego"]').textContent = act.torneo?.videojuego?.nombre || 'eSports';
     clon.querySelector('[data-field="formato"]').textContent = act.torneo?.formato || 'Eliminación directa';
     clon.querySelector('[data-field="titulo"]').textContent = act.titulo || '';
-    clon.querySelector('[data-field="plazas"]').textContent = `${act.plazas_ocupadas} / ${act.aforo_maximo} inscritos`;
+    clon.querySelector('[data-field="plazas"]').textContent = act.aforo_maximo != null
+      ? `${act.plazas_ocupadas ?? 0} / ${act.aforo_maximo} inscritos`
+      : `${act.plazas_ocupadas ?? 0} inscritos`;
 
     const contenedorEl = clon.querySelector('[data-field="partidas"]');
 
@@ -138,56 +202,20 @@
     } else {
       const rondas = new Map();
       partidas.forEach((p) => {
-        if (!rondas.has(p.ronda)) rondas.set(p.ronda, []);
-        rondas.get(p.ronda).push(p);
+        const claveRonda = p.ronda || 'Ronda';
+        if (!rondas.has(claveRonda)) rondas.set(claveRonda, []);
+        rondas.get(claveRonda).push(p);
       });
 
       rondas.forEach((duelos, nombreRonda) => {
-        const roundDiv = document.createElement('div');
-        roundDiv.className = 'bracket-round';
-
-        const h4 = document.createElement('h4');
-        h4.textContent = nombreRonda;
-        roundDiv.appendChild(h4);
-
-        duelos.forEach((p) => {
-          const box = document.createElement('div');
-          box.className = 'match-box';
-          if (p.estado_partida === 'en_curso') box.classList.add('is-live');
-
-          [
-            { nombre: p.participante_1, puntos: p.puntos_1, id: p.inscripcion_1_id },
-            { nombre: p.participante_2, puntos: p.puntos_2, id: p.inscripcion_2_id },
-          ].forEach((jugador) => {
-            const row = document.createElement('div');
-            row.className = 'match-player';
-            if (!jugador.nombre) row.classList.add('is-empty');
-            if (p.ganador_inscripcion_id && p.ganador_inscripcion_id === jugador.id) {
-              row.classList.add('is-winner');
-            }
-
-            const nameSpan = document.createElement('span');
-            nameSpan.textContent = jugador.nombre || 'Por determinar';
-
-            const scoreSpan = document.createElement('span');
-            scoreSpan.className = 'match-score';
-            scoreSpan.textContent = jugador.nombre ? String(jugador.puntos) : '-';
-
-            row.append(nameSpan, scoreSpan);
-            box.appendChild(row);
-          });
-
-          roundDiv.appendChild(box);
-        });
-
-        contenedorEl.appendChild(roundDiv);
+        contenedorEl.appendChild(crearElementoRonda(nombreRonda, duelos));
       });
     }
 
     const ctaEl = clon.querySelector('[data-field="cta"]');
-    ctaEl.addEventListener('click', () => {
-      const tabBtn = document.querySelector(`#clasificacion-tabs [data-actividad-id="${act.id}"]`);
-      tabBtn?.click();
+    ctaEl.addEventListener('click', (event) => {
+      event.preventDefault();
+      navegarAFiltro('torneos');
     });
 
     return clon;
@@ -195,15 +223,11 @@
 
   function renderizar() {
     const esClasificacion = state.filtroActivo === 'clasificacion';
-    const items = esClasificacion
-      ? state.actividades.filter((a) => a.tipo === 'torneo')
-      : state.actividades.filter((a) => {
-          if (state.filtroActivo === 'todas') return true;
-          if (state.filtroActivo === 'torneos') return a.tipo === 'torneo';
-          if (state.filtroActivo === 'dia_indie') return normalizar(a.tematica) === 'día indie';
-          if (state.filtroActivo === 'novedades') return normalizar(a.tematica) === 'novedades';
-          return true;
-        });
+    const predicado = esClasificacion
+      ? FILTROS_PREDICADOS.torneos
+      : (FILTROS_PREDICADOS[state.filtroActivo] || FILTROS_PREDICADOS.torneos);
+
+    const items = state.actividades.filter(predicado);
 
     if (items.length === 0) {
       mostrarEstado(
@@ -241,11 +265,15 @@
     }
   }
 
+  function navegarAFiltro(filtro) {
+    seleccionarFiltro(filtro);
+    dom.seccion.scrollIntoView({ behavior: 'smooth' });
+  }
+
   function sincronizarConHash() {
     const filtroDesdeHash = MAPA_HASH_FILTRO[window.location.hash];
     if (filtroDesdeHash) {
-      seleccionarFiltro(filtroDesdeHash);
-      document.getElementById('actividades')?.scrollIntoView({ behavior: 'smooth' });
+      navegarAFiltro(filtroDesdeHash);
     }
   }
 
@@ -259,10 +287,14 @@
         signal: state.abortController.signal,
       });
 
-      if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+      if (!respuesta.ok) {
+        throw new Error(`HTTP ${respuesta.status}`);
+      }
 
       const datos = await respuesta.json();
-      if (!datos.success) throw new Error(datos.error || 'Respuesta inválida');
+      if (!datos.success) {
+        throw new Error(datos.error || 'Respuesta inválida de la API');
+      }
 
       state.actividades = Array.isArray(datos.actividades) ? datos.actividades : [];
       renderizar();
@@ -276,6 +308,15 @@
   dom.filtros.addEventListener('click', (event) => {
     const boton = event.target.closest('.act-pill');
     if (boton) seleccionarFiltro(boton.dataset.filtro);
+  });
+
+  document.addEventListener('click', (event) => {
+    const enlace = event.target.closest('a[href*="#actividades-"]');
+    if (!enlace) return;
+    const filtro = MAPA_HASH_FILTRO[enlace.hash];
+    if (filtro) {
+      navegarAFiltro(filtro);
+    }
   });
 
   window.addEventListener('hashchange', sincronizarConHash);

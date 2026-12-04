@@ -22,7 +22,7 @@
   padding: 9px 20px;
   border-radius: 999px;
   cursor: pointer;
-  transition: 0.2s;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .act-pill:hover {
@@ -30,10 +30,19 @@
   color: var(--teal);
 }
 
+.act-pill:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
 .act-pill.is-active {
   background: var(--red);
   border-color: var(--red);
   color: var(--text);
+}
+
+.act-grid[hidden] {
+  display: none;
 }
 
 .act-badge {
@@ -78,4 +87,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act-pill {
+    transition: none;
+  }
 }
