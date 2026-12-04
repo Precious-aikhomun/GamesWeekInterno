@@ -1,0 +1,68 @@
+.banner-cookies {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    max-width: 960px;
+    margin: 0 auto;
+    background-color: #111111;
+    color: #fdfdfd;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 3px solid #D2433F;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    z-index: 9999;
+}
+
+.banner-cookies[hidden] {
+    display: none;
+}
+
+.banner-cookies__contenido {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.banner-cookies__texto {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    flex: 1 1 300px;
+}
+
+.banner-cookies__texto a {
+    color: #D2433F;
+    text-decoration: underline;
+}
+
+.banner-cookies__botones {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.btn-cookie {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.btn-cookie:hover {
+    opacity: 0.88;
+}
+
+.btn-cookie--primario {
+    background-color: #D2433F;
+    color: #ffffff;
+}
+
+.btn-cookie--secundario {
+    background-color: #2a2a2a;
+    color: #fdfdfd;
+}
