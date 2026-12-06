@@ -10,14 +10,6 @@ requireHttpMethod('GET');
 const TIPOS_ACTIVIDAD_VALIDOS = ['charla', 'taller', 'torneo', 'actividad_libre'];
 
 /**
- * Genera una cadena de placeholders preparados ("?,?,?") para cláusulas IN.
- */
-function crearPlaceholders(int $cantidad): string
-{
-    return implode(',', array_fill(0, $cantidad, '?'));
-}
-
-/**
  * Decodifica una columna JSON de forma segura devolviendo un array o null.
  */
 function decodificarJsonArray(?string $json): ?array
@@ -146,7 +138,7 @@ function obtenerEstadisticasOcupacion(PDO $pdoOperaciones, array $ids): array
     }
 
     $dbOperaciones = DB_NAME_OPERACIONES;
-    $placeholders  = crearPlaceholders(count($ids));
+    $placeholders  = dbPlaceholders(count($ids));
     $sql = "
         SELECT actividad_id, estado, COUNT(*) AS total
         FROM `{$dbOperaciones}`.inscripciones
@@ -176,7 +168,7 @@ function obtenerPonentesPorActividad(PDO $pdoPrograma, array $ids): array
     }
 
     $dbPrograma   = DB_NAME_PROGRAMA;
-    $placeholders = crearPlaceholders(count($ids));
+    $placeholders = dbPlaceholders(count($ids));
     $sql = "
         SELECT
             ap.actividad_id,
@@ -223,7 +215,7 @@ function obtenerPartidasPorTorneo(PDO $pdoOperaciones, array $torneoIds): array
 
     $dbOperaciones = DB_NAME_OPERACIONES;
     $dbUsuarios    = DB_NAME_USUARIOS;
-    $placeholders  = crearPlaceholders(count($torneoIds));
+    $placeholders  = dbPlaceholders(count($torneoIds));
 
     $sql = "
         SELECT
@@ -285,7 +277,7 @@ function obtenerInscripcionesUsuario(PDO $pdoOperaciones, int $usuarioId, array 
     }
 
     $dbOperaciones = DB_NAME_OPERACIONES;
-    $placeholders  = crearPlaceholders(count($ids));
+    $placeholders  = dbPlaceholders(count($ids));
     $sql = "
         SELECT id, actividad_id, estado, codigo_acceso, nombre_equipo
         FROM `{$dbOperaciones}`.inscripciones
@@ -363,11 +355,7 @@ function formatearActividad(
         'plazas_disponibles'   => $plazasDisponibles,
         'lista_espera_count'   => $listaEspera,
         'aforo_completo'       => $aforoCompleto,
-        'sala'                 => $fila['sala_id'] !== null ? [
-            'id'        => (int) $fila['sala_id'],
-            'nombre'    => $fila['sala_nombre'],
-            'ubicacion' => $fila['sala_ubicacion'],
-        ] : null,
+        'sala'                 => mapSalaDto($fila),
         'torneo'               => $torneo,
         'ponentes'             => $ponentes,
         'datos_extra'          => decodificarJsonArray($fila['datos_extra']),

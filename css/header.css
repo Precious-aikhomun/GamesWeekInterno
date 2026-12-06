@@ -1,13 +1,5 @@
 /* css/header.css */
 
-/* Alias unificados hacia la paleta principal de style.css */
-:root {
-  --negro: var(--bg-deep, #000001);
-  --rojo: var(--red, #d2433f);
-  --blanco: var(--text, #fff);
-  --amarillo: var(--yellow, #f5b83d);
-}
-
 /* Scroll suave y espacio para que el header no tape los títulos */
 html {
   scroll-behavior: smooth;
@@ -59,7 +51,7 @@ html {
 .site-header .menu a {
   display: block;
   padding: 14px 20px;
-  color: var(--blanco);
+  color: var(--text, #fff);
   text-decoration: none;
   background: transparent;
   border: none;
@@ -73,7 +65,7 @@ html {
 }
 
 .site-header .menu a:hover {
-  color: var(--rojo);
+  color: var(--red, #d2433f);
   background: transparent;
 }
 
@@ -89,7 +81,7 @@ html {
   top: 64px;
   left: 0;
   right: 0;
-  background: var(--negro);
+  background: var(--bg-deep, #000001);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   padding-bottom: 12px;
 }
@@ -106,7 +98,7 @@ html {
 .nav-toggle {
   background: none;
   border: none;
-  color: var(--blanco);
+  color: var(--text, #fff);
   font-size: 28px;
   cursor: pointer;
   padding: 4px 8px;
@@ -129,7 +121,7 @@ html {
   border: var(--cta-crystal-border, 1px solid rgba(255, 196, 194, 0.35));
   border-radius: var(--radius-pill, 999px);
   background: var(--cta-crystal-bg, linear-gradient(135deg, rgba(224, 82, 78, 0.92), rgba(190, 52, 48, 0.88)));
-  color: var(--blanco);
+  color: var(--text, #fff);
   font-family: var(--font-body, "Barlow", sans-serif);
   font-size: 15px;
   font-weight: 600;
@@ -158,7 +150,7 @@ html {
   border-radius: var(--radius-pill, 999px);
   border: 1.5px solid rgba(61, 224, 200, 0.55);
   background: rgba(28, 29, 34, 0.95);
-  color: var(--blanco);
+  color: var(--text, #fff);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -175,8 +167,8 @@ html {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--rojo);
-  color: var(--blanco);
+  background: var(--red, #d2433f);
+  color: var(--text, #fff);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -236,7 +228,7 @@ html {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: var(--blanco);
+  color: var(--text, #fff);
 }
 
 .user-dropdown-email {
@@ -256,7 +248,7 @@ html {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--blanco);
+  color: var(--text, #fff);
   font-size: 14px;
   font-weight: 500;
   text-align: left;
@@ -287,8 +279,8 @@ html {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: var(--rojo);
-  color: var(--blanco);
+  background: var(--red, #d2433f);
+  color: var(--text, #fff);
   font-size: 11px;
   font-weight: 700;
   display: inline-flex;
@@ -303,7 +295,7 @@ html {
 /* Anillo amarillo al navegar con teclado */
 .site-header a:focus-visible,
 .site-header button:focus-visible {
-  outline: 2px solid var(--amarillo);
+  outline: 2px solid var(--yellow, #f5b83d);
   outline-offset: 2px;
 }
 
@@ -342,7 +334,7 @@ html {
     display: block;
     background: none;
     border: none;
-    color: var(--blanco);
+    color: var(--text, #fff);
     font-size: 10px;
     cursor: pointer;
     padding: 6px 4px 6px 0;
@@ -358,7 +350,7 @@ html {
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-top: 2px solid var(--rojo);
+    border-top: 2px solid var(--red, #d2433f);
     border-radius: 0 0 10px 10px;
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
   }

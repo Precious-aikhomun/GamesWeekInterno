@@ -8,14 +8,6 @@ require_once __DIR__ . '/../includes/db.php';
 requireHttpMethod('GET');
 
 /**
- * Genera una cadena de placeholders preparados ("?,?,?") para cláusulas IN.
- */
-function crearPlaceholders(int $cantidad): string
-{
-    return implode(',', array_fill(0, $cantidad, '?'));
-}
-
-/**
  * Verifica que el usuario autenticado sigue existiendo en gw_usuarios.
  */
 function verificarUsuarioExiste(PDO $pdo, int $usuarioId): void
@@ -88,7 +80,7 @@ function obtenerCheckinsPorInscripcion(PDO $pdoOperaciones, array $inscripcionId
     }
 
     $dbOperaciones = DB_NAME_OPERACIONES;
-    $placeholders  = crearPlaceholders(count($inscripcionIds));
+    $placeholders  = dbPlaceholders(count($inscripcionIds));
 
     $stmt = $pdoOperaciones->prepare(
         "SELECT inscripcion_id, MIN(hora_entrada) AS hora_checkin
@@ -128,8 +120,8 @@ function calcularPosicionesListaEspera(PDO $pdoOperaciones, array $filas): array
 
     $dbOperaciones   = DB_NAME_OPERACIONES;
     $actIds          = array_keys($waitlistActIds);
-    $actPlaceholders = crearPlaceholders(count($actIds));
-    $idPlaceholders  = crearPlaceholders(count($waitlistIds));
+    $actPlaceholders = dbPlaceholders(count($actIds));
+    $idPlaceholders  = dbPlaceholders(count($waitlistIds));
 
     $stmt = $pdoOperaciones->prepare(
         "SELECT ranked.id, ranked.posicion
@@ -178,11 +170,7 @@ function formatearInscripcion(
         'fecha_inicio'          => $fila['fecha_inicio'],
         'fecha_fin'             => $fila['fecha_fin'],
         'finalizada'            => $finalizada,
-        'sala'                  => $fila['sala_id'] !== null ? [
-            'id'        => (int) $fila['sala_id'],
-            'nombre'    => $fila['sala_nombre'],
-            'ubicacion' => $fila['sala_ubicacion'],
-        ] : null,
+        'sala'                  => mapSalaDto($fila),
         'torneo'                => $fila['tipo'] === 'torneo' ? [
             'videojuego' => $fila['videojuego_nombre'],
             'formato'    => $fila['torneo_formato'],

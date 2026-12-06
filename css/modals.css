@@ -456,6 +456,18 @@ body.modal-open {
   color: var(--muted);
 }
 
+.gw-field--spaced {
+  margin-top: 12px;
+}
+
+.gw-alert--spaced {
+  margin-bottom: 12px;
+}
+
+.is-waitlist-label {
+  color: var(--yellow);
+}
+
 .gw-toast {
   position: fixed;
   right: 24px;

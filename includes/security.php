@@ -74,7 +74,7 @@ if (!function_exists('enviarCabecerasSeguridad')) {
         }
 
         header(
-            "Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; "
             . "img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src https://www.google.com; "
             . "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
         );

@@ -135,7 +135,7 @@ if (!defined('GW_APP')) {
           <small id="insc-nickname-hint">Obligatorio para participar en torneos y mostrarse en tu perfil.</small>
         </div>
 
-        <div class="gw-field is-hidden" id="insc-equipo-group" style="margin-top: 12px;">
+        <div class="gw-field gw-field--spaced is-hidden" id="insc-equipo-group">
           <label for="insc-equipo">Nombre del equipo (opcional)</label>
           <input type="text" id="insc-equipo" name="nombre_equipo" maxlength="100" placeholder="Ej. CCC Legends">
           <small>Indica el nombre de tu equipo si compites con escuadra.</small>
@@ -175,7 +175,7 @@ if (!defined('GW_APP')) {
       </label>
     </div>
 
-    <div class="gw-alert is-hidden" id="mis-insc-feedback" role="status" aria-live="polite" style="margin-bottom: 12px;"></div>
+    <div class="gw-alert gw-alert--spaced is-hidden" id="mis-insc-feedback" role="status" aria-live="polite"></div>
 
     <div class="mis-insc-list" id="mis-inscripciones-list"></div>
   </div>

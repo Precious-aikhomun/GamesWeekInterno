@@ -45,14 +45,6 @@ function obtenerUsuarioPublico(PDO $pdoUsuarios, int $usuarioId): ?array
 }
 
 /**
- * Comprueba si una excepción PDO corresponde a una restricción UNIQUE violada.
- */
-function esErrorClaveDuplicada(PDOException $e): bool
-{
-    return $e->getCode() === '23000' || (int) ($e->errorInfo[1] ?? 0) === 1062;
-}
-
-/**
  * Valida y normaliza los campos comunes de perfil entre registro y actualización.
  */
 function validarCamposPerfil(array $data): array
@@ -423,7 +415,7 @@ function manejarRegistro(PDO $pdoUsuarios, array $data): never
             $perfil['nickname'],
         ]);
     } catch (PDOException $e) {
-        if (esErrorClaveDuplicada($e)) {
+        if (isDuplicateKeyException($e)) {
             jsonError('Ya existe una cuenta registrada con ese correo electrónico.', 409);
         }
         throw $e;
@@ -569,7 +561,7 @@ function manejarActualizarPerfil(PDO $pdoUsuarios, array $data): never
         $stmtUpdate = $pdoUsuarios->prepare($sqlUpdate);
         $stmtUpdate->execute($valores);
     } catch (PDOException $e) {
-        if (esErrorClaveDuplicada($e)) {
+        if (isDuplicateKeyException($e)) {
             registrarIntento($pdoUsuarios, 'perfil', $ip, $userKey);
             jsonError('Ya existe otra cuenta registrada con ese correo electrónico.', 409);
         }
@@ -640,7 +632,7 @@ function manejarEliminarCuenta(PDO $pdoUsuarios, array $data): never
 
     $aforosPorAct = [];
     if ($actIdsAfectadas !== []) {
-        $placeholders = implode(',', array_fill(0, count($actIdsAfectadas), '?'));
+        $placeholders = dbPlaceholders(count($actIdsAfectadas));
         $stmtLockActs = $pdoUsuarios->prepare(
             "SELECT id, aforo_maximo FROM `{$dbPrograma}`.actividades WHERE id IN ({$placeholders}) ORDER BY id ASC FOR UPDATE"
         );

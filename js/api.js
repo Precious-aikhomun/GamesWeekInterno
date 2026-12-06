@@ -73,13 +73,29 @@
     return data;
   }
 
-  function handleSessionExpired() {
+  var TIPO_LABELS = {
+    charla: 'Charla',
+    taller: 'Taller',
+    torneo: 'Torneo',
+    actividad_libre: 'Zona Libre',
+  };
+
+  function getTipoLabel(tipo) {
+    return TIPO_LABELS[tipo] || tipo || '';
+  }
+
+  function clearLocalSessionState() {
     AppState.usuario = null;
     AppState.misInscripciones = [];
+    AppState.pendingActivityId = null;
     updateInscripcionesBadge();
     if (window.GW && typeof window.GW.updateHeaderAuth === 'function') {
       window.GW.updateHeaderAuth();
     }
+  }
+
+  function handleSessionExpired() {
+    clearLocalSessionState();
   }
 
   function apiGet(url) {
@@ -351,6 +367,8 @@
     closeAllModals: closeAllModals,
     showAlert: showAlert,
     hideAlert: hideAlert,
+    getTipoLabel: getTipoLabel,
+    clearLocalSessionState: clearLocalSessionState,
     handleSessionExpired: handleSessionExpired,
     getTodayLocalIso: getTodayLocalIso,
     isValidEmail: isValidEmail,

@@ -21,16 +21,6 @@
   var currentActividad = null;
   var modalSessionSeq = 0;
 
-  function tipoLabel(tipo) {
-    var map = {
-      charla: 'Charla',
-      taller: 'Taller',
-      torneo: 'Torneo',
-      actividad_libre: 'Acceso libre',
-    };
-    return map[tipo] || tipo;
-  }
-
   function findOverlappingActivities(actividad) {
     var start = GW.parseDateTime(actividad.fecha_inicio);
     var end = GW.parseDateTime(actividad.fecha_fin);
@@ -53,7 +43,7 @@
       badges += '<span class="badge-tag">' + GW.escapeHtml(actividad.codigo_programa) + '</span>';
     }
     badges += '<span class="badge-tag ' + (actividad.tipo === 'torneo' ? 'is-torneo' : '') + '">'
-      + GW.escapeHtml(tipoLabel(actividad.tipo)) + '</span>';
+      + GW.escapeHtml(GW.getTipoLabel(actividad.tipo)) + '</span>';
 
     if (actividad.torneo && actividad.torneo.videojuego && actividad.torneo.videojuego.pegi) {
       badges += '<span class="badge-tag is-pegi">PEGI ' + GW.escapeHtml(actividad.torneo.videojuego.pegi) + '</span>';
@@ -67,7 +57,7 @@
     if (actividad.aforo_maximo === null) {
       plazasHtml = '<strong>Plazas:</strong> Aforo ilimitado';
     } else if (actividad.aforo_completo) {
-      plazasHtml = '<strong style="color: var(--yellow);">Estado:</strong> Aforo completo — entrarás en lista de espera ('
+      plazasHtml = '<strong class="is-waitlist-label">Estado:</strong> Aforo completo — entrarás en lista de espera ('
         + GW.escapeHtml(actividad.lista_espera_count) + ' en cola)';
     } else {
       plazasHtml = '<strong>Plazas disponibles:</strong> '

@@ -53,8 +53,7 @@ function generarCodigoAcceso(int $actividadId): string
  */
 function esColisionCodigoAcceso(PDOException $e): bool
 {
-    $esDuplicado = $e->getCode() === '23000' || (int) ($e->errorInfo[1] ?? 0) === 1062;
-    return $esDuplicado && str_contains($e->getMessage(), 'codigo_acceso');
+    return isDuplicateKeyException($e) && str_contains($e->getMessage(), 'codigo_acceso');
 }
 
 /**

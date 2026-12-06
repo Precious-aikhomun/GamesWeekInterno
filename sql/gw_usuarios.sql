@@ -21,6 +21,9 @@ SET time_zone = "+00:00";
 -- Base de datos: `gw_usuarios`
 --
 
+CREATE DATABASE IF NOT EXISTS `gw_usuarios` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `gw_usuarios`;
+
 -- --------------------------------------------------------
 
 --

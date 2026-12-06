@@ -178,11 +178,10 @@
 
     timeSlots.sort();
 
-    var colTemplate = '76px repeat(' + activeRooms.length + ', minmax(210px, 1fr))';
     var html = '<div class="programa-day-block">'
       + '<h3 class="programa-day-heading">' + GW.escapeHtml(GW.formatDayHeading(dayKey)) + '</h3>'
       + '<div class="schedule-table-wrap">'
-      + '<div class="schedule-grid" style="grid-template-columns: ' + colTemplate + ';">'
+      + '<div class="schedule-grid" data-cols="' + activeRooms.length + '">'
       + '<div class="schedule-time-label">Hora</div>';
 
     activeRooms.forEach(function (room) {
@@ -199,7 +198,7 @@
         if (acts.length === 0) {
           html += '<div class="schedule-empty-cell" aria-hidden="true"></div>';
         } else {
-          html += '<div style="display:flex;flex-direction:column;gap:10px;">'
+          html += '<div class="schedule-slot-stack">'
             + acts.map(buildCardHtml).join('')
             + '</div>';
         }

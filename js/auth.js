@@ -267,10 +267,7 @@
       } finally {
         btnLogout.disabled = false;
       }
-      GW.AppState.usuario = null;
-      GW.AppState.misInscripciones = [];
-      GW.AppState.pendingActivityId = null;
-      updateHeaderAuth();
+      GW.clearLocalSessionState();
       GW.closeAllModals();
       await GW.loadActividades().catch(function () { return []; });
       GW.emit('gw:auth-changed', { usuario: null });

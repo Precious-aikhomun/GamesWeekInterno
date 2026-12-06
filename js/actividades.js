@@ -2,13 +2,6 @@
 (() => {
   'use strict';
 
-  const ETIQUETAS_TIPO = Object.freeze({
-    charla: 'Charla',
-    taller: 'Taller',
-    torneo: 'Torneo',
-    actividad_libre: 'Zona Libre',
-  });
-
   const MAPA_HASH_FILTRO = Object.freeze({
     '#actividades-torneos': 'torneos',
     '#actividades-clasificacion': 'clasificacion',
@@ -102,7 +95,7 @@
 
     clon.querySelector('[data-field="badge"]').textContent = esTorneo
       ? `PEGI ${act.torneo.videojuego.pegi}`
-      : (ETIQUETAS_TIPO[act.tipo] || act.tipo);
+      : (window.GW ? window.GW.getTipoLabel(act.tipo) : act.tipo);
 
     clon.querySelector('[data-field="titulo"]').textContent = act.titulo || '';
     clon.querySelector('[data-field="descripcion"]').textContent = act.descripcion || '';

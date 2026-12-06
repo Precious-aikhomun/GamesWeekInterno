@@ -47,10 +47,14 @@ if (!defined('DB_PASS') && $envDbPass !== false) {
     define('DB_PASS', $envDbPass);
 }
 
-define('DB_NAME_USUARIOS', 'gw_usuarios');
-define('DB_NAME_PROGRAMA', 'gw_programa');
-define('DB_NAME_OPERACIONES', 'gw_operaciones');
-define('DB_NAME', DB_NAME_PROGRAMA); // Alias de compatibilidad para las vistas de portada
+$envDbUsuarios    = getenv('GW_DB_USUARIOS');
+$envDbPrograma    = getenv('GW_DB_PROGRAMA');
+$envDbOperaciones = getenv('GW_DB_OPERACIONES');
+
+defined('DB_NAME_USUARIOS')    || define('DB_NAME_USUARIOS', ($envDbUsuarios !== false && $envDbUsuarios !== '') ? $envDbUsuarios : 'gw_usuarios');
+defined('DB_NAME_PROGRAMA')    || define('DB_NAME_PROGRAMA', ($envDbPrograma !== false && $envDbPrograma !== '') ? $envDbPrograma : 'gw_programa');
+defined('DB_NAME_OPERACIONES') || define('DB_NAME_OPERACIONES', ($envDbOperaciones !== false && $envDbOperaciones !== '') ? $envDbOperaciones : 'gw_operaciones');
+defined('DB_NAME')             || define('DB_NAME', DB_NAME_PROGRAMA); // Alias de compatibilidad para las vistas de portada
 if (!isset($baseUrl)) {
     $docRoot = rtrim(str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
     $appRoot = rtrim(str_replace('\\', '/', realpath(__DIR__ . '/..')), '/');

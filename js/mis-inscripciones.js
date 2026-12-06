@@ -58,7 +58,7 @@
         + '  <div>'
         + '    <div class="activity-badges">'
         + (item.codigo_programa ? '<span class="badge-tag">' + GW.escapeHtml(item.codigo_programa) + '</span>' : '')
-        + '      <span class="badge-tag">' + GW.escapeHtml(item.tipo) + '</span>'
+        + '      <span class="badge-tag">' + GW.escapeHtml(GW.getTipoLabel(item.tipo)) + '</span>'
         + '    </div>'
         + '    <h4>' + GW.escapeHtml(item.titulo) + '</h4>'
         + '  </div>'

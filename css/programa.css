@@ -142,6 +142,19 @@
   min-width: 820px;
 }
 
+.schedule-grid[data-cols="1"] { grid-template-columns: 76px minmax(210px, 1fr); }
+.schedule-grid[data-cols="2"] { grid-template-columns: 76px repeat(2, minmax(210px, 1fr)); }
+.schedule-grid[data-cols="3"] { grid-template-columns: 76px repeat(3, minmax(210px, 1fr)); }
+.schedule-grid[data-cols="4"] { grid-template-columns: 76px repeat(4, minmax(210px, 1fr)); }
+.schedule-grid[data-cols="5"] { grid-template-columns: 76px repeat(5, minmax(210px, 1fr)); }
+.schedule-grid[data-cols="6"] { grid-template-columns: 76px repeat(6, minmax(210px, 1fr)); }
+
+.schedule-slot-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .schedule-col-header {
   padding: 10px 12px;
   background: #191b22;

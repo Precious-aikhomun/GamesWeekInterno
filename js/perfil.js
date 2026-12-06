@@ -135,10 +135,7 @@
 
       try {
         var res = await GW.apiPost('api/auth.php?action=delete_account', { password: password });
-        GW.AppState.usuario = null;
-        GW.AppState.misInscripciones = [];
-        GW.AppState.pendingActivityId = null;
-        GW.updateHeaderAuth();
+        GW.clearLocalSessionState();
         GW.closeAllModals();
 
         var progFeedback = document.getElementById('programa-feedback');
