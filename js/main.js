@@ -8,9 +8,17 @@
   var hh = document.getElementById('hh');
   var mm = document.getElementById('mm');
   var ss = document.getElementById('ss');
+  var timerId = null;
 
   function pad(n) {
     return String(n).padStart(2, '0');
+  }
+
+  function stopTimer() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
   }
 
   function tick() {
@@ -19,8 +27,27 @@
     if (hh) hh.textContent = pad(Math.floor((s % 86400) / 3600));
     if (mm) mm.textContent = pad(Math.floor((s % 3600) / 60));
     if (ss) ss.textContent = pad(s % 60);
+
+    if (s <= 0) {
+      stopTimer();
+    }
   }
 
+  function startTimer() {
+    if (timerId !== null || document.hidden) return;
+    if (t - Date.now() <= 0) return;
+    timerId = setInterval(tick, 1000);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      stopTimer();
+    } else {
+      tick();
+      startTimer();
+    }
+  });
+
   tick();
-  setInterval(tick, 1000);
+  startTimer();
 })();

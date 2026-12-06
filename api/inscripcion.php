@@ -77,7 +77,8 @@ function validarElegibilidadTorneo(
 
         $nacimiento  = new DateTimeImmutable($usuario['fecha_nacimiento']);
         $fechaTorneo = new DateTimeImmutable($actividad['fecha_inicio']);
-        $edad        = $nacimiento->diff($fechaTorneo)->y;
+        $diff        = $nacimiento->diff($fechaTorneo);
+        $edad        = $diff->invert ? -1 : $diff->y;
 
         if ($edad < (int) $actividad['pegi']) {
             $pdoOperaciones->rollBack();
@@ -173,6 +174,11 @@ function persistirInscripcion(
                     $inscripcionPreviaId,
                 ]);
 
+                // Desvincular asistencias previas para no heredar check-ins antiguos en el mismo id
+                $pdoOperaciones->prepare(
+                    "UPDATE `{$dbOperaciones}`.asistencias SET inscripcion_id = NULL WHERE inscripcion_id = ?"
+                )->execute([$inscripcionPreviaId]);
+
                 return [
                     'id'            => $inscripcionPreviaId,
                     'codigo_acceso' => $codigoAcceso,
@@ -219,26 +225,13 @@ function ejecutarInscripcionActividad(PDO $pdoOperaciones, int $usuarioId, array
 
     $pdoOperaciones->beginTransaction();
 
-    // 1. Bloquear la actividad en gw_programa para serializar el control de aforo
-    $sqlActividad = "
-        SELECT
-            a.id,
-            a.titulo,
-            a.tipo,
-            a.fecha_inicio,
-            a.fecha_fin,
-            a.aforo_maximo,
-            a.requiere_inscripcion,
-            td.formato,
-            v.nombre AS videojuego_nombre,
-            v.pegi
-        FROM `{$dbPrograma}`.actividades a
-        LEFT JOIN `{$dbOperaciones}`.torneos_detalle td ON a.id = td.actividad_id
-        LEFT JOIN `{$dbPrograma}`.videojuegos v ON td.videojuego_id = v.id
-        WHERE a.id = ?
-        FOR UPDATE
-    ";
-    $stmtAct = $pdoOperaciones->prepare($sqlActividad);
+    // 1. Bloquear únicamente la actividad en gw_programa para serializar el control de aforo sin bloquear videojuegos
+    $stmtAct = $pdoOperaciones->prepare(
+        "SELECT id, titulo, tipo, fecha_inicio, fecha_fin, aforo_maximo, requiere_inscripcion
+         FROM `{$dbPrograma}`.actividades
+         WHERE id = ?
+         FOR UPDATE"
+    );
     $stmtAct->execute([$actividadId]);
     $actividad = $stmtAct->fetch();
 
@@ -252,9 +245,29 @@ function ejecutarInscripcionActividad(PDO $pdoOperaciones, int $usuarioId, array
         jsonError('Esta actividad es de acceso libre y no requiere inscripción previa.', 400);
     }
 
-    if (new DateTimeImmutable($actividad['fecha_fin']) < new DateTimeImmutable()) {
+    if ($actividad['aforo_maximo'] !== null && (int) $actividad['aforo_maximo'] <= 0) {
         $pdoOperaciones->rollBack();
-        jsonError('Esta actividad ya ha finalizado.', 400);
+        jsonError('Esta actividad no dispone de plazas habilitadas para inscripción.', 400);
+    }
+
+    if (new DateTimeImmutable($actividad['fecha_inicio']) <= new DateTimeImmutable()) {
+        $pdoOperaciones->rollBack();
+        jsonError('El plazo de inscripción ha cerrado porque la actividad ya ha comenzado o finalizado.', 400);
+    }
+
+    if ($actividad['tipo'] === 'torneo') {
+        $stmtTorneo = $pdoOperaciones->prepare(
+            "SELECT td.formato, v.nombre AS videojuego_nombre, v.pegi
+             FROM `{$dbOperaciones}`.torneos_detalle td
+             LEFT JOIN `{$dbPrograma}`.videojuegos v ON td.videojuego_id = v.id
+             WHERE td.actividad_id = ?
+             LIMIT 1"
+        );
+        $stmtTorneo->execute([$actividadId]);
+        $torneoInfo = $stmtTorneo->fetch();
+        $actividad['formato']           = $torneoInfo['formato'] ?? null;
+        $actividad['videojuego_nombre'] = $torneoInfo['videojuego_nombre'] ?? null;
+        $actividad['pegi']              = $torneoInfo['pegi'] ?? null;
     }
 
     // 2. Verificar existencia del usuario en gw_usuarios

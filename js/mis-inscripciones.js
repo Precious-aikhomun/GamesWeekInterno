@@ -93,11 +93,17 @@
       var lista = await GW.loadMisInscripciones(incluir);
       renderLista(lista);
     } catch (err) {
-      if (err.payload && err.payload.requiere_autenticacion) {
-        GW.AppState.usuario = null;
-        GW.updateHeaderAuth();
+      if (err.sessionExpired || (err.payload && err.payload.requiere_autenticacion)) {
+        GW.closeAllModals();
         GW.openLoginModal('Tu sesión ha caducado. Inicia sesión de nuevo.');
         return;
+      }
+      if (listEl) {
+        listEl.innerHTML =
+          '<div class="programa-empty">'
+          + '<p>No se pudieron cargar tus inscripciones en este momento.</p>'
+          + '<button type="button" class="btn-secondary-modal" data-retry-mis-insc="1">Reintentar</button>'
+          + '</div>';
       }
       GW.showAlert(feedbackEl, err.message, 'error');
     }
@@ -122,6 +128,13 @@
 
   if (listEl) {
     listEl.addEventListener('click', async function (e) {
+      var retryBtn = e.target.closest('[data-retry-mis-insc]');
+      if (retryBtn) {
+        GW.hideAlert(feedbackEl);
+        await refreshMisInscripciones();
+        return;
+      }
+
       var btn = e.target.closest('.btn-cancelar-insc');
       if (!btn || btn.disabled) return;
 
@@ -153,6 +166,11 @@
           GW.loadMisInscripciones(false).catch(function () { return []; }),
         ]);
       } catch (err) {
+        if (err.sessionExpired || (err.payload && err.payload.requiere_autenticacion)) {
+          GW.closeAllModals();
+          GW.openLoginModal('Tu sesión ha caducado. Inicia sesión de nuevo.');
+          return;
+        }
         GW.showAlert(feedbackEl, err.message, 'error');
         btn.disabled = false;
         btn.dataset.confirming = '0';

@@ -56,14 +56,30 @@
       setCsrfToken(data.csrf_token);
     }
 
+    if (resp.status === 401 && data && data.requiere_autenticacion) {
+      handleSessionExpired();
+    }
+
     if (!resp.ok || !data || data.success === false) {
       var error = new Error((data && data.error) || 'Ha ocurrido un error inesperado.');
       error.status = resp.status;
       error.payload = data || {};
+      if (resp.status === 401 && data && data.requiere_autenticacion) {
+        error.sessionExpired = true;
+      }
       throw error;
     }
 
     return data;
+  }
+
+  function handleSessionExpired() {
+    AppState.usuario = null;
+    AppState.misInscripciones = [];
+    updateInscripcionesBadge();
+    if (window.GW && typeof window.GW.updateHeaderAuth === 'function') {
+      window.GW.updateHeaderAuth();
+    }
   }
 
   function apiGet(url) {
@@ -139,6 +155,29 @@
     if (!el) return;
     el.classList.add('is-hidden');
     el.textContent = '';
+  }
+
+  function getTodayLocalIso() {
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = String(now.getMonth() + 1).padStart(2, '0');
+    var d = String(now.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + d;
+  }
+
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+  }
+
+  function isValidBirthDate(isoDate) {
+    var value = String(isoDate || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    var parts = value.split('-').map(Number);
+    var dt = new Date(parts[0], parts[1] - 1, parts[2]);
+    if (dt.getFullYear() !== parts[0] || dt.getMonth() !== parts[1] - 1 || dt.getDate() !== parts[2]) {
+      return false;
+    }
+    return value >= '1900-01-01' && value <= getTodayLocalIso();
   }
 
   function parseDateTime(sqlDateTime) {
@@ -247,7 +286,11 @@
     }
   }
 
-  function requestEnroll(actividadId) {
+  async function requestEnroll(actividadId) {
+    if (window.GW && window.GW.sessionReady) {
+      await window.GW.sessionReady;
+    }
+
     var actividad = findActividadById(actividadId);
     if (!actividad) return;
 
@@ -308,6 +351,10 @@
     closeAllModals: closeAllModals,
     showAlert: showAlert,
     hideAlert: hideAlert,
+    handleSessionExpired: handleSessionExpired,
+    getTodayLocalIso: getTodayLocalIso,
+    isValidEmail: isValidEmail,
+    isValidBirthDate: isValidBirthDate,
     parseDateTime: parseDateTime,
     formatDayTab: formatDayTab,
     formatDayHeading: formatDayHeading,

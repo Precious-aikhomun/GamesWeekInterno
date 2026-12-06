@@ -439,6 +439,33 @@ function manejarActualizarPerfil(PDO $pdoUsuarios, array $data): never
         }
     }
 
+    // Impedir modificar la fecha de nacimiento si incumple el PEGI de algún torneo activo
+    $stmtTorneosPegi = $pdoUsuarios->prepare(
+        "SELECT a.titulo, a.fecha_inicio, v.pegi
+         FROM `{$dbOperaciones}`.inscripciones i
+         INNER JOIN `{$dbPrograma}`.actividades a ON i.actividad_id = a.id
+         INNER JOIN `{$dbOperaciones}`.torneos_detalle td ON a.id = td.actividad_id
+         INNER JOIN `{$dbPrograma}`.videojuegos v ON td.videojuego_id = v.id
+         WHERE i.usuario_id = ?
+           AND i.estado IN ('confirmada', 'lista_espera')
+           AND a.tipo = 'torneo'
+           AND a.fecha_fin >= ?
+           AND v.pegi > 0"
+    );
+    $stmtTorneosPegi->execute([$usuarioId, date('Y-m-d H:i:s')]);
+    $nuevaFechaNac = new DateTimeImmutable($perfil['fecha_nacimiento']);
+    foreach ($stmtTorneosPegi->fetchAll() as $torneo) {
+        $fechaTorneo = new DateTimeImmutable((string) $torneo['fecha_inicio']);
+        $diff        = $nuevaFechaNac->diff($fechaTorneo);
+        $edad        = $diff->invert ? -1 : $diff->y;
+        if ($edad < (int) $torneo['pegi']) {
+            jsonError(
+                "No puedes cambiar tu fecha de nacimiento porque dejarías de cumplir la edad mínima (PEGI {$torneo['pegi']}) para el torneo \"{$torneo['titulo']}\".",
+                403
+            );
+        }
+    }
+
     $camposSet = [
         'nombre = ?',
         'apellidos = ?',
@@ -537,18 +564,18 @@ function manejarEliminarCuenta(PDO $pdoUsuarios, array $data): never
 
     $pdoUsuarios->beginTransaction();
 
-    // Identificar actividades confirmadas futuras para promover lista de espera en orden determinista
-    $stmtConfirmadas = $pdoUsuarios->prepare(
+    // Identificar todas las actividades activas (confirmadas o en espera) para bloquearlas en orden determinista
+    $stmtActivas = $pdoUsuarios->prepare(
         "SELECT DISTINCT i.actividad_id
          FROM `{$dbOperaciones}`.inscripciones i
          INNER JOIN `{$dbPrograma}`.actividades a ON i.actividad_id = a.id
          WHERE i.usuario_id = ?
-           AND i.estado = 'confirmada'
+           AND i.estado IN ('confirmada', 'lista_espera')
            AND a.fecha_fin >= ?
          ORDER BY i.actividad_id ASC"
     );
-    $stmtConfirmadas->execute([$usuarioId, date('Y-m-d H:i:s')]);
-    $actIdsAfectadas = array_map('intval', $stmtConfirmadas->fetchAll(PDO::FETCH_COLUMN));
+    $stmtActivas->execute([$usuarioId, date('Y-m-d H:i:s')]);
+    $actIdsAfectadas = array_map('intval', $stmtActivas->fetchAll(PDO::FETCH_COLUMN));
 
     $aforosPorAct = [];
     if ($actIdsAfectadas !== []) {
@@ -572,7 +599,11 @@ function manejarEliminarCuenta(PDO $pdoUsuarios, array $data): never
         $pdoUsuarios->rollBack();
         clearUserSession();
         iniciarSesionSegura();
-        jsonError('La cuenta ya no existe.', 404, ['authenticated' => false, 'csrf_token' => getCsrfToken()]);
+        jsonError(
+            'La sesión ha caducado o la cuenta ya no existe.',
+            401,
+            ['authenticated' => false, 'requiere_autenticacion' => true, 'csrf_token' => getCsrfToken()]
+        );
     }
 
     if (!password_verify($password, $userRow['password_hash'])) {
@@ -581,12 +612,28 @@ function manejarEliminarCuenta(PDO $pdoUsuarios, array $data): never
         jsonError('La contraseña introducida no es correcta.', 401);
     }
 
+    // Reevaluar bajo lock qué actividades quedaron realmente confirmadas para este usuario
+    $stmtConfirmadasLock = $pdoUsuarios->prepare(
+        "SELECT actividad_id, estado
+         FROM `{$dbOperaciones}`.inscripciones
+         WHERE usuario_id = ?
+         FOR UPDATE"
+    );
+    $stmtConfirmadasLock->execute([$usuarioId]);
+    $confirmadasReales = [];
+    foreach ($stmtConfirmadasLock->fetchAll() as $inscRow) {
+        $actId = (int) $inscRow['actividad_id'];
+        if ($inscRow['estado'] === 'confirmada' && array_key_exists($actId, $aforosPorAct)) {
+            $confirmadasReales[$actId] = $aforosPorAct[$actId];
+        }
+    }
+
     // Limpiar registros dependientes en gw_operaciones antes de eliminar el usuario
     $pdoUsuarios->prepare("DELETE FROM `{$dbOperaciones}`.asistencias WHERE usuario_id = ?")->execute([$usuarioId]);
     $pdoUsuarios->prepare("DELETE FROM `{$dbOperaciones}`.inscripciones WHERE usuario_id = ?")->execute([$usuarioId]);
     $pdoUsuarios->prepare("DELETE FROM `{$dbUsuarios}`.usuarios WHERE id = ?")->execute([$usuarioId]);
 
-    foreach ($aforosPorAct as $actId => $aforoMax) {
+    foreach ($confirmadasReales as $actId => $aforoMax) {
         promoverSiguienteListaEspera($pdoUsuarios, $actId, $aforoMax);
     }
 

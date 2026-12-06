@@ -26,7 +26,7 @@ if (!defined('GW_APP')) {
       <div class="gw-field">
         <label for="login-password">Contraseña</label>
         <div class="password-wrap">
-          <input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="Tu contraseña">
+          <input type="password" id="login-password" name="password" maxlength="255" autocomplete="current-password" required placeholder="Tu contraseña">
           <button type="button" class="btn-toggle-pass" data-toggle-pass="login-password">Ver</button>
         </div>
       </div>
@@ -88,7 +88,7 @@ if (!defined('GW_APP')) {
       <div class="gw-field">
         <label for="reg-password">Contraseña *</label>
         <div class="password-wrap">
-          <input type="password" id="reg-password" name="password" minlength="8" autocomplete="new-password" required placeholder="Mínimo 8 caracteres">
+          <input type="password" id="reg-password" name="password" minlength="8" maxlength="255" autocomplete="new-password" required placeholder="Mínimo 8 caracteres">
           <button type="button" class="btn-toggle-pass" data-toggle-pass="reg-password">Ver</button>
         </div>
       </div>
@@ -227,11 +227,11 @@ if (!defined('GW_APP')) {
       <div class="gw-form-row">
         <div class="gw-field">
           <label for="perfil-pass-actual">Contraseña actual (si cambias email o clave)</label>
-          <input type="password" id="perfil-pass-actual" name="password_actual" autocomplete="current-password">
+          <input type="password" id="perfil-pass-actual" name="password_actual" maxlength="255" autocomplete="current-password">
         </div>
         <div class="gw-field">
           <label for="perfil-pass-nueva">Nueva contraseña</label>
-          <input type="password" id="perfil-pass-nueva" name="password_nueva" minlength="8" autocomplete="new-password" placeholder="Mín. 8 caracteres">
+          <input type="password" id="perfil-pass-nueva" name="password_nueva" minlength="8" maxlength="255" autocomplete="new-password" placeholder="Mín. 8 caracteres">
         </div>
       </div>
 
@@ -248,7 +248,7 @@ if (!defined('GW_APP')) {
         <p>Esta acción eliminará tu perfil y cancelará todas tus inscripciones, liberando tus plazas automáticamente.</p>
         <div class="gw-field">
           <label for="delete-account-password">Confirma con tu contraseña actual *</label>
-          <input type="password" id="delete-account-password" name="password" required placeholder="Tu contraseña">
+          <input type="password" id="delete-account-password" name="password" maxlength="255" required placeholder="Tu contraseña">
         </div>
         <div class="gw-alert is-error is-hidden" id="delete-account-error" role="alert"></div>
         <div class="gw-modal-actions">

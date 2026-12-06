@@ -19,6 +19,7 @@
   var btnVerMias = document.getElementById('btn-insc-ver-mias');
 
   var currentActividad = null;
+  var modalSessionSeq = 0;
 
   function tipoLabel(tipo) {
     var map = {
@@ -96,6 +97,7 @@
   function openInscripcionModal(actividad) {
     if (!actividad) return;
     currentActividad = actividad;
+    modalSessionSeq += 1;
 
     GW.hideAlert(errorEl);
     GW.hideAlert(successEl);
@@ -178,6 +180,9 @@
         }
       }
 
+      var actividadSnapshot = currentActividad;
+      var submitSeq = modalSessionSeq;
+
       btnSubmit.disabled = true;
       btnSubmit.textContent = 'Procesando...';
 
@@ -189,38 +194,43 @@
           GW.updateHeaderAuth();
         }
 
-        if (successEl) {
-          successEl.classList.remove('is-hidden', 'is-error', 'is-warning');
-          successEl.classList.add('is-success');
-          var badgeEstado = res.estado === 'lista_espera'
-            ? 'Lista de espera (#' + GW.escapeHtml(res.posicion_lista_espera || '-') + ')'
-            : 'Plaza confirmada';
-          successEl.innerHTML =
-            '<strong>' + GW.escapeHtml(res.mensaje) + '</strong>'
-            + '<div class="insc-ticket">'
-            + '<span>' + badgeEstado + ' · Código de acceso:</span>'
-            + '<code>' + GW.escapeHtml(res.codigo_acceso) + '</code>'
-            + '</div>';
-        }
+        if (submitSeq === modalSessionSeq && currentActividad && currentActividad.id === actividadSnapshot.id) {
+          if (successEl) {
+            successEl.classList.remove('is-hidden', 'is-error', 'is-warning');
+            successEl.classList.add('is-success');
+            var badgeEstado = res.estado === 'lista_espera'
+              ? 'Lista de espera (#' + GW.escapeHtml(res.posicion_lista_espera || '-') + ')'
+              : 'Plaza confirmada';
+            successEl.innerHTML =
+              '<strong>' + GW.escapeHtml(res.mensaje) + '</strong>'
+              + '<div class="insc-ticket">'
+              + '<span>' + badgeEstado + ' · Código de acceso:</span>'
+              + '<code>' + GW.escapeHtml(res.codigo_acceso) + '</code>'
+              + '</div>';
+          }
 
-        if (actionsPending) actionsPending.classList.add('is-hidden');
-        if (actionsDone) actionsDone.classList.remove('is-hidden');
+          if (actionsPending) actionsPending.classList.add('is-hidden');
+          if (actionsDone) actionsDone.classList.remove('is-hidden');
+        }
 
         await Promise.all([
           GW.loadActividades().catch(function () { return []; }),
           GW.loadMisInscripciones(false).catch(function () { return []; }),
         ]);
       } catch (err) {
-        if (err.payload && err.payload.requiere_autenticacion) {
+        if (submitSeq !== modalSessionSeq || !currentActividad || currentActividad.id !== actividadSnapshot.id) {
+          return;
+        }
+        if (err.sessionExpired || (err.payload && err.payload.requiere_autenticacion)) {
           GW.AppState.usuario = null;
-          GW.AppState.pendingActivityId = Number(currentActividad.id);
+          GW.AppState.pendingActivityId = Number(actividadSnapshot.id);
           GW.updateHeaderAuth();
-          GW.openAuthForEnroll(currentActividad);
+          GW.openAuthForEnroll(actividadSnapshot);
           return;
         }
         GW.showAlert(errorEl, err.message, 'error');
         btnSubmit.disabled = false;
-        btnSubmit.textContent = currentActividad.aforo_completo
+        btnSubmit.textContent = actividadSnapshot.aforo_completo
           ? 'Apuntarme a lista de espera'
           : 'Confirmar inscripción';
       }

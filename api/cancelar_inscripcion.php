@@ -92,7 +92,7 @@ function ejecutarCancelacionInscripcion(
 
     // 1. Bloquear la actividad en gw_programa (mismo orden que inscripcion.php y auth.php)
     $stmtAct = $pdoOperaciones->prepare(
-        "SELECT id, titulo, fecha_fin, aforo_maximo
+        "SELECT id, titulo, fecha_inicio, fecha_fin, aforo_maximo
          FROM `{$dbPrograma}`.actividades
          WHERE id = ?
          FOR UPDATE"
@@ -105,9 +105,9 @@ function ejecutarCancelacionInscripcion(
         jsonError('La actividad asociada ya no existe.', 404);
     }
 
-    if (new DateTimeImmutable($actividad['fecha_fin']) < new DateTimeImmutable()) {
+    if (new DateTimeImmutable($actividad['fecha_inicio']) <= new DateTimeImmutable()) {
         $pdoOperaciones->rollBack();
-        jsonError('No puedes cancelar la inscripción de una actividad que ya ha finalizado.', 400);
+        jsonError('No puedes cancelar la inscripción de una actividad que ya ha comenzado o finalizado.', 400);
     }
 
     // 2. Bloquear la inscripción del usuario en gw_operaciones y verificar su estado
@@ -127,11 +127,20 @@ function ejecutarCancelacionInscripcion(
 
     $estadoAnterior = $inscripcion['estado'];
 
-    // 3. Actualizar estado a cancelada
+    // 3. Actualizar estado a cancelada y liberar hueco en partidas pendientes de torneo
     $stmtCancelar = $pdoOperaciones->prepare(
         "UPDATE `{$dbOperaciones}`.inscripciones SET estado = 'cancelada' WHERE id = ?"
     );
     $stmtCancelar->execute([$inscripcionId]);
+
+    $pdoOperaciones->prepare(
+        "UPDATE `{$dbOperaciones}`.torneo_partidas
+         SET inscripcion_1_id = IF(inscripcion_1_id = ?, NULL, inscripcion_1_id),
+             inscripcion_2_id = IF(inscripcion_2_id = ?, NULL, inscripcion_2_id)
+         WHERE actividad_id = ?
+           AND estado_partida = 'pendiente'
+           AND (inscripcion_1_id = ? OR inscripcion_2_id = ?)"
+    )->execute([$inscripcionId, $inscripcionId, $actividadId, $inscripcionId, $inscripcionId]);
 
     // 4. Promover al siguiente en lista de espera si se liberó una plaza confirmada
     $promovidoListaEspera = false;

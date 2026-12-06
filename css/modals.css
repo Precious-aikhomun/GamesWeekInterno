@@ -456,6 +456,14 @@ body.modal-open {
   color: var(--muted);
 }
 
+.gw-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9999;
+  max-width: 360px;
+}
+
 @media (max-width: 560px) {
   .gw-form-row {
     grid-template-columns: 1fr;

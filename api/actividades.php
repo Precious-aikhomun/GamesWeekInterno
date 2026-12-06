@@ -234,8 +234,8 @@ function obtenerPartidasPorTorneo(PDO $pdoOperaciones, array $torneoIds): array
             tp.actividad_id,
             tp.ronda,
             tp.numero_partida,
-            tp.inscripcion_1_id,
-            tp.inscripcion_2_id,
+            CASE WHEN i1.id IS NOT NULL THEN tp.inscripcion_1_id ELSE NULL END AS inscripcion_1_id,
+            CASE WHEN i2.id IS NOT NULL THEN tp.inscripcion_2_id ELSE NULL END AS inscripcion_2_id,
             tp.puntos_1,
             tp.puntos_2,
             tp.ganador_inscripcion_id,
@@ -243,9 +243,13 @@ function obtenerPartidasPorTorneo(PDO $pdoOperaciones, array $torneoIds): array
             COALESCE(NULLIF(i1.nombre_equipo, ''), u1.nickname, u1.nombre) AS participante_1,
             COALESCE(NULLIF(i2.nombre_equipo, ''), u2.nickname, u2.nombre) AS participante_2
         FROM `{$dbOperaciones}`.torneo_partidas tp
-        LEFT JOIN `{$dbOperaciones}`.inscripciones i1 ON tp.inscripcion_1_id = i1.id
+        LEFT JOIN `{$dbOperaciones}`.inscripciones i1
+               ON tp.inscripcion_1_id = i1.id
+              AND (tp.estado_partida != 'pendiente' OR i1.estado != 'cancelada')
         LEFT JOIN `{$dbUsuarios}`.usuarios u1 ON i1.usuario_id = u1.id
-        LEFT JOIN `{$dbOperaciones}`.inscripciones i2 ON tp.inscripcion_2_id = i2.id
+        LEFT JOIN `{$dbOperaciones}`.inscripciones i2
+               ON tp.inscripcion_2_id = i2.id
+              AND (tp.estado_partida != 'pendiente' OR i2.estado != 'cancelada')
         LEFT JOIN `{$dbUsuarios}`.usuarios u2 ON i2.usuario_id = u2.id
         WHERE tp.actividad_id IN ({$placeholders})
         ORDER BY tp.actividad_id ASC, tp.id ASC

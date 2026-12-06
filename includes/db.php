@@ -12,14 +12,7 @@ require_once __DIR__ . '/config.php';
 date_default_timezone_set(defined('SITE_TIMEZONE') ? SITE_TIMEZONE : 'Europe/Madrid');
 
 // =========================================================================
-// 1. GESTIÓN DE SESIÓN Y CABECERAS DE SEGURIDAD
-// =========================================================================
-
-enviarCabecerasSeguridad(isApiRequest());
-iniciarSesionSegura();
-
-// =========================================================================
-// 2. UTILIDADES HTTP Y RESPUESTAS JSON
+// 1. UTILIDADES HTTP, CABECERAS Y SESIÓN SEGURA
 // =========================================================================
 
 if (!function_exists('isApiRequest')) {
@@ -34,6 +27,9 @@ if (!function_exists('isApiRequest')) {
             || str_contains($contentType, 'application/json');
     }
 }
+
+enviarCabecerasSeguridad(isApiRequest());
+iniciarSesionSegura();
 
 if (!function_exists('jsonResponse')) {
     function jsonResponse(array $payload, int $statusCode = 200): never
@@ -109,6 +105,14 @@ if (!function_exists('requireAuthenticatedUserId')) {
 if (!function_exists('promoverSiguienteListaEspera')) {
     function promoverSiguienteListaEspera(PDO $pdo, int $actividadId, ?int $aforoMaximo): bool
     {
+        if (!$pdo->inTransaction()) {
+            throw new LogicException('promoverSiguienteListaEspera() requiere una transacción PDO activa.');
+        }
+
+        if ($aforoMaximo !== null && $aforoMaximo <= 0) {
+            return false;
+        }
+
         $dbOperaciones      = DB_NAME_OPERACIONES;
         $tablaInscripciones = "`{$dbOperaciones}`.inscripciones";
 

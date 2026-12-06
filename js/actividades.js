@@ -287,6 +287,8 @@
     if (!enlace) return;
     const filtro = MAPA_HASH_FILTRO[enlace.hash];
     if (filtro) {
+      event.preventDefault();
+      window.history.replaceState(null, '', enlace.hash);
       navegarAFiltro(filtro);
     }
   });
