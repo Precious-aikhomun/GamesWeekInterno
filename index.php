@@ -4,8 +4,9 @@ declare(strict_types=1);
 define('GW_APP', true);
 require_once __DIR__ . '/includes/config.php';
 
-$pageTitle   = SITE_TITLE ?? 'Game Week 2027';
-$extraStyles = [
+$pageTitle    = SITE_TITLE ?? 'Game Week 2027';
+$preloadImage = 'assets/img/gamer.webp';
+$extraStyles  = [
     'css/actividades.css',
     'css/programa.css',
     'css/torneos.css',

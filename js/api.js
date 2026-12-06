@@ -264,10 +264,10 @@
     var query = incluirCanceladas ? '?incluir_canceladas=1' : '';
     var data = await apiGet('api/mis_inscripciones.php' + query);
     var lista = Array.isArray(data.inscripciones) ? data.inscripciones : [];
-    if (!incluirCanceladas) {
-      AppState.misInscripciones = lista;
-      updateInscripcionesBadge();
-    }
+    AppState.misInscripciones = incluirCanceladas
+      ? lista.filter(function (i) { return i.estado !== 'cancelada'; })
+      : lista;
+    updateInscripcionesBadge();
     return lista;
   }
 

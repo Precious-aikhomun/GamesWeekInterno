@@ -10,9 +10,15 @@ if (!defined('GW_APP')) {
 enviarCabecerasSeguridad(false);
 iniciarSesionSegura();
 
-$escBaseUrl = e($baseUrl ?? '');
-$escTitle   = e((string) ($pageTitle ?? (SITE_TITLE ?? 'Game Week 2027')));
-$escCsrf    = e(getCsrfToken());
+$rawBaseUrl   = (string) ($baseUrl ?? '');
+$escBaseUrl   = e($rawBaseUrl);
+$escTitle     = e((string) ($pageTitle ?? (SITE_TITLE ?? 'Game Week 2027')));
+$escCsrf      = e(getCsrfToken());
+$preloadFonts = [
+    'assets/fonts/Barlow/BarlowCondensed-ExtraBold.ttf',
+    'assets/fonts/Barlow/Barlow-Regular.ttf',
+];
+$preloadImgPath = is_string($preloadImage ?? null) && $preloadImage !== '' ? $preloadImage : null;
 
 $commonStyles = [
     'css/style.css',
@@ -33,10 +39,16 @@ $extraStylesList = is_array($extraStyles ?? null) ? $extraStyles : [];
   <meta name="csrf-token" content="<?= $escCsrf ?>">
   <title><?= $escTitle ?></title>
 
+<?php foreach ($preloadFonts as $fontPath): ?>
+  <link rel="preload" as="font" type="font/ttf" crossorigin href="<?= e(assetUrl($rawBaseUrl, $fontPath)) ?>">
+<?php endforeach; ?>
+<?php if ($preloadImgPath !== null): ?>
+  <link rel="preload" as="image" href="<?= e(assetUrl($rawBaseUrl, $preloadImgPath)) ?>" fetchpriority="high">
+<?php endif; ?>
 <?php foreach ($commonStyles as $stylePath): ?>
-  <link rel="stylesheet" href="<?= $escBaseUrl ?>/<?= e($stylePath) ?>">
+  <link rel="stylesheet" href="<?= e(assetUrl($rawBaseUrl, $stylePath)) ?>">
 <?php endforeach; ?>
 <?php foreach ($extraStylesList as $stylePath): ?>
-  <link rel="stylesheet" href="<?= $escBaseUrl ?>/<?= e((string) $stylePath) ?>">
+  <link rel="stylesheet" href="<?= e(assetUrl($rawBaseUrl, (string) $stylePath)) ?>">
 <?php endforeach; ?>
 </head>

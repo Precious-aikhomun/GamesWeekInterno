@@ -163,7 +163,6 @@
         await Promise.all([
           refreshMisInscripciones(),
           GW.loadActividades().catch(function () { return []; }),
-          GW.loadMisInscripciones(false).catch(function () { return []; }),
         ]);
       } catch (err) {
         if (err.sessionExpired || (err.payload && err.payload.requiere_autenticacion)) {

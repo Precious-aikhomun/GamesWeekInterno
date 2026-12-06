@@ -10,7 +10,7 @@ $escBaseUrl = e($baseUrl ?? '');
   <div class="header-inner">
 
     <a class="brand" href="<?= $escBaseUrl ?>/#inicio">
-      <img src="<?= $escBaseUrl ?>/assets/img/logo.png" alt="GamesWeek">
+      <img src="<?= $escBaseUrl ?>/assets/img/logo.png" alt="GamesWeek" width="300" height="118" decoding="async">
       <b class="d">Game <i>Week</i></b>
     </a>
 

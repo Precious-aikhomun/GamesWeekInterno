@@ -9,6 +9,7 @@
 
   var selectedDay = null;
   var selectedFilter = 'all';
+  var lastDaysSignature = '';
 
   function getUniqueDays(actividades) {
     var seen = {};
@@ -51,6 +52,15 @@
       selectedDay = days.length > 0 ? days[0] : 'all';
     }
 
+    var signature = days.join('|');
+    if (signature === lastDaysSignature && daysContainer.children.length > 0) {
+      daysContainer.querySelectorAll('[data-day]').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-day') === selectedDay);
+      });
+      return;
+    }
+
+    lastDaysSignature = signature;
     var html = days.map(function (dayKey) {
       var active = selectedDay === dayKey ? 'is-active' : '';
       return '<button type="button" class="pill-btn ' + active + '" data-day="' + GW.escapeHtml(dayKey) + '">'

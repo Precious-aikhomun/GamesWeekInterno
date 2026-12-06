@@ -27,10 +27,11 @@ const BAJA_MAX_FALLOS               = 5;   // fallos de clave actual al eliminar
  */
 function obtenerUsuarioPublico(PDO $pdoUsuarios, int $usuarioId): ?array
 {
-    $stmt = $pdoUsuarios->prepare(
-        'SELECT id, nombre, apellidos, email, telefono, fecha_nacimiento, nickname, fecha_registro
-         FROM usuarios
-         WHERE id = ?'
+    $dbUsuarios = DB_NAME_USUARIOS;
+    $stmt       = $pdoUsuarios->prepare(
+        "SELECT id, nombre, apellidos, email, telefono, fecha_nacimiento, nickname, fecha_registro
+         FROM `{$dbUsuarios}`.usuarios
+         WHERE id = ?"
     );
     $stmt->execute([$usuarioId]);
     $usuario = $stmt->fetch();
@@ -158,11 +159,12 @@ function segundosHastaReintento(
     int $maxIntentos,
     int $ventanaMinutos
 ): int {
-    $sql = 'SELECT COUNT(*) AS total,
-                   TIMESTAMPDIFF(SECOND, NOW(), MIN(fecha) + INTERVAL ' . $ventanaMinutos . ' MINUTE) AS restante
-            FROM intentos_acceso
-            WHERE tipo = ? AND fecha >= NOW() - INTERVAL ' . $ventanaMinutos . ' MINUTE';
-    $params = [$tipo];
+    $dbUsuarios = DB_NAME_USUARIOS;
+    $sql        = "SELECT COUNT(*) AS total,
+                          TIMESTAMPDIFF(SECOND, NOW(), MIN(fecha) + INTERVAL {$ventanaMinutos} MINUTE) AS restante
+                   FROM `{$dbUsuarios}`.intentos_acceso
+                   WHERE tipo = ? AND fecha >= NOW() - INTERVAL {$ventanaMinutos} MINUTE";
+    $params     = [$tipo];
 
     if ($ip !== null) {
         $sql     .= ' AND ip = ?';
@@ -185,20 +187,59 @@ function segundosHastaReintento(
     return max(1, (int) $fila['restante']);
 }
 
+function calcularEsperaLogin(PDO $pdo, string $ip, string $emailHash): int
+{
+    $dbUsuarios = DB_NAME_USUARIOS;
+    $ventana    = LOGIN_VENTANA_MINUTOS;
+    $stmt       = $pdo->prepare(
+        "SELECT
+            SUM(CASE WHEN ip = ? AND email_hash = ? THEN 1 ELSE 0 END) AS total_cuenta,
+            TIMESTAMPDIFF(SECOND, NOW(), MIN(CASE WHEN ip = ? AND email_hash = ? THEN fecha END) + INTERVAL {$ventana} MINUTE) AS rest_cuenta,
+            SUM(CASE WHEN email_hash = ? THEN 1 ELSE 0 END) AS total_email,
+            TIMESTAMPDIFF(SECOND, NOW(), MIN(CASE WHEN email_hash = ? THEN fecha END) + INTERVAL {$ventana} MINUTE) AS rest_email,
+            SUM(CASE WHEN ip = ? THEN 1 ELSE 0 END) AS total_ip,
+            TIMESTAMPDIFF(SECOND, NOW(), MIN(CASE WHEN ip = ? THEN fecha END) + INTERVAL {$ventana} MINUTE) AS rest_ip
+         FROM `{$dbUsuarios}`.intentos_acceso
+         WHERE tipo = 'login'
+           AND fecha >= NOW() - INTERVAL {$ventana} MINUTE
+           AND (ip = ? OR email_hash = ?)"
+    );
+    $stmt->execute([$ip, $emailHash, $ip, $emailHash, $emailHash, $emailHash, $ip, $ip, $ip, $emailHash]);
+    $row = $stmt->fetch();
+    if (!$row) {
+        return 0;
+    }
+
+    $espera = 0;
+    if ((int) ($row['total_cuenta'] ?? 0) >= LOGIN_MAX_FALLOS_CUENTA) {
+        $espera = max($espera, max(1, (int) ($row['rest_cuenta'] ?? 1)));
+    }
+    if ((int) ($row['total_email'] ?? 0) >= LOGIN_MAX_FALLOS_EMAIL_GLOBAL) {
+        $espera = max($espera, max(1, (int) ($row['rest_email'] ?? 1)));
+    }
+    if ((int) ($row['total_ip'] ?? 0) >= LOGIN_MAX_FALLOS_IP) {
+        $espera = max($espera, max(1, (int) ($row['rest_ip'] ?? 1)));
+    }
+
+    return $espera;
+}
+
 function registrarIntento(PDO $pdo, string $tipo, string $ip, ?string $emailHash): void
 {
-    $pdo->prepare('INSERT INTO intentos_acceso (tipo, ip, email_hash) VALUES (?, ?, ?)')
+    $dbUsuarios = DB_NAME_USUARIOS;
+    $pdo->prepare("INSERT INTO `{$dbUsuarios}`.intentos_acceso (tipo, ip, email_hash) VALUES (?, ?, ?)")
         ->execute([$tipo, $ip, $emailHash]);
 
-    // Limpieza ocasional de registros antiguos (sin necesidad de cron)
+    // Limpieza ocasional acotada de registros antiguos (sin necesidad de cron)
     if (random_int(1, 50) === 1) {
-        $pdo->exec('DELETE FROM intentos_acceso WHERE fecha < NOW() - INTERVAL 1 DAY');
+        $pdo->exec("DELETE FROM `{$dbUsuarios}`.intentos_acceso WHERE fecha < NOW() - INTERVAL 1 DAY LIMIT 500");
     }
 }
 
 function limpiarIntentosFallidos(PDO $pdo, string $tipo, string $ip, string $emailHash): void
 {
-    $pdo->prepare('DELETE FROM intentos_acceso WHERE tipo = ? AND ip = ? AND email_hash = ?')
+    $dbUsuarios = DB_NAME_USUARIOS;
+    $pdo->prepare("DELETE FROM `{$dbUsuarios}`.intentos_acceso WHERE tipo = ? AND ip = ? AND email_hash = ?")
         ->execute([$tipo, $ip, $emailHash]);
 }
 
@@ -214,37 +255,43 @@ function responderDemasiadosIntentos(int $segundos): never
 /**
  * 1. GET action=status: consulta el estado de la sesión actual.
  */
-function manejarEstadoSesion(PDO $pdoUsuarios): never
+function manejarEstadoSesion(): never
 {
     requireHttpMethod('GET');
 
     $sessionUserId = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_INT);
+    $csrfToken     = getCsrfToken();
+
     if ($sessionUserId === false || $sessionUserId <= 0) {
+        releaseSessionLock();
         jsonResponse([
             'success'       => true,
             'authenticated' => false,
             'usuario'       => null,
-            'csrf_token'    => getCsrfToken(),
+            'csrf_token'    => $csrfToken,
         ]);
     }
 
-    $usuario = obtenerUsuarioPublico($pdoUsuarios, $sessionUserId);
+    $usuario = obtenerUsuarioPublico(dbUsuarios(), $sessionUserId);
     if (!$usuario) {
         clearUserSession();
         iniciarSesionSegura();
+        $nuevoCsrf = getCsrfToken();
+        releaseSessionLock();
         jsonResponse([
             'success'       => true,
             'authenticated' => false,
             'usuario'       => null,
-            'csrf_token'    => getCsrfToken(),
+            'csrf_token'    => $nuevoCsrf,
         ]);
     }
 
+    releaseSessionLock();
     jsonResponse([
         'success'       => true,
         'authenticated' => true,
         'usuario'       => $usuario,
-        'csrf_token'    => getCsrfToken(),
+        'csrf_token'    => $csrfToken,
     ]);
 }
 
@@ -273,16 +320,17 @@ function manejarLogin(PDO $pdoUsuarios, array $data): never
     $ip        = obtenerIpCliente();
     $emailHash = hashEmailIntento($email);
 
-    $espera = max(
-        segundosHastaReintento($pdoUsuarios, 'login', $ip, $emailHash, LOGIN_MAX_FALLOS_CUENTA, LOGIN_VENTANA_MINUTOS),
-        segundosHastaReintento($pdoUsuarios, 'login', null, $emailHash, LOGIN_MAX_FALLOS_EMAIL_GLOBAL, LOGIN_VENTANA_MINUTOS),
-        segundosHastaReintento($pdoUsuarios, 'login', $ip, null, LOGIN_MAX_FALLOS_IP, LOGIN_VENTANA_MINUTOS)
-    );
+    $espera = calcularEsperaLogin($pdoUsuarios, $ip, $emailHash);
     if ($espera > 0) {
         responderDemasiadosIntentos($espera);
     }
 
-    $stmt = $pdoUsuarios->prepare('SELECT id, password_hash FROM usuarios WHERE email = ?');
+    $dbUsuarios = DB_NAME_USUARIOS;
+    $stmt       = $pdoUsuarios->prepare(
+        "SELECT id, nombre, apellidos, email, telefono, fecha_nacimiento, nickname, fecha_registro, password_hash
+         FROM `{$dbUsuarios}`.usuarios
+         WHERE email = ?"
+    );
     $stmt->execute([$email]);
     $userRow = $stmt->fetch();
 
@@ -298,7 +346,7 @@ function manejarLogin(PDO $pdoUsuarios, array $data): never
     $usuarioId = (int) $userRow['id'];
     if (password_needs_rehash((string) $userRow['password_hash'], PASSWORD_HASH_ALGO)) {
         $nuevoHash = password_hash($password, PASSWORD_HASH_ALGO);
-        $pdoUsuarios->prepare('UPDATE usuarios SET password_hash = ? WHERE id = ?')
+        $pdoUsuarios->prepare("UPDATE `{$dbUsuarios}`.usuarios SET password_hash = ? WHERE id = ?")
             ->execute([$nuevoHash, $usuarioId]);
     }
 
@@ -308,11 +356,22 @@ function manejarLogin(PDO $pdoUsuarios, array $data): never
     $_SESSION['usuario_id'] = $usuarioId;
     $csrfToken = rotateCsrfToken();
 
+    $usuarioPublico = [
+        'id'               => $usuarioId,
+        'nombre'           => $userRow['nombre'],
+        'apellidos'        => $userRow['apellidos'],
+        'email'            => $userRow['email'],
+        'telefono'         => $userRow['telefono'],
+        'fecha_nacimiento' => $userRow['fecha_nacimiento'],
+        'nickname'         => $userRow['nickname'],
+        'fecha_registro'   => $userRow['fecha_registro'],
+    ];
+
     jsonResponse([
         'success'       => true,
         'mensaje'       => 'Sesión iniciada correctamente.',
         'authenticated' => true,
-        'usuario'       => obtenerUsuarioPublico($pdoUsuarios, $usuarioId),
+        'usuario'       => $usuarioPublico,
         'csrf_token'    => $csrfToken,
     ]);
 }
@@ -346,12 +405,13 @@ function manejarRegistro(PDO $pdoUsuarios, array $data): never
     }
     registrarIntento($pdoUsuarios, 'registro', $ip, null);
 
+    $dbUsuarios   = DB_NAME_USUARIOS;
     $passwordHash = password_hash($password, PASSWORD_HASH_ALGO);
 
     try {
         $stmtInsert = $pdoUsuarios->prepare(
-            'INSERT INTO usuarios (nombre, apellidos, email, password_hash, telefono, fecha_nacimiento, nickname)
-             VALUES (?, ?, ?, ?, ?, ?, ?)'
+            "INSERT INTO `{$dbUsuarios}`.usuarios (nombre, apellidos, email, password_hash, telefono, fecha_nacimiento, nickname)
+             VALUES (?, ?, ?, ?, ?, ?, ?)"
         );
         $stmtInsert->execute([
             $perfil['nombre'],
@@ -394,6 +454,7 @@ function manejarActualizarPerfil(PDO $pdoUsuarios, array $data): never
 
     $usuarioId     = requireAuthenticatedUserId('Debes iniciar sesión para editar tu perfil.');
     $perfil        = validarCamposPerfil($data);
+    $dbUsuarios    = DB_NAME_USUARIOS;
     $dbOperaciones = DB_NAME_OPERACIONES;
     $dbPrograma    = DB_NAME_PROGRAMA;
     $ip            = obtenerIpCliente();
@@ -407,7 +468,7 @@ function manejarActualizarPerfil(PDO $pdoUsuarios, array $data): never
         responderDemasiadosIntentos($espera);
     }
 
-    $stmtUser = $pdoUsuarios->prepare('SELECT id, email, password_hash FROM usuarios WHERE id = ?');
+    $stmtUser = $pdoUsuarios->prepare("SELECT id, email, password_hash FROM `{$dbUsuarios}`.usuarios WHERE id = ?");
     $stmtUser->execute([$usuarioId]);
     $userRow = $stmtUser->fetch();
 
@@ -504,7 +565,7 @@ function manejarActualizarPerfil(PDO $pdoUsuarios, array $data): never
     $valores[] = $usuarioId;
 
     try {
-        $sqlUpdate  = 'UPDATE usuarios SET ' . implode(', ', $camposSet) . ' WHERE id = ?';
+        $sqlUpdate  = "UPDATE `{$dbUsuarios}`.usuarios SET " . implode(', ', $camposSet) . ' WHERE id = ?';
         $stmtUpdate = $pdoUsuarios->prepare($sqlUpdate);
         $stmtUpdate->execute($valores);
     } catch (PDOException $e) {
@@ -668,7 +729,7 @@ function manejarLogout(): never
     ]);
 }
 
-$pdoUsuarios = dbUsuarios();
+$pdoUsuarios = null;
 $data        = getRequestData();
 $action      = isset($_GET['action'])
     ? readStringField($_GET, 'action')
@@ -676,16 +737,16 @@ $action      = isset($_GET['action'])
 
 try {
     match ($action) {
-        'status'         => manejarEstadoSesion($pdoUsuarios),
-        'login'          => manejarLogin($pdoUsuarios, $data),
-        'register'       => manejarRegistro($pdoUsuarios, $data),
-        'update_profile' => manejarActualizarPerfil($pdoUsuarios, $data),
-        'delete_account' => manejarEliminarCuenta($pdoUsuarios, $data),
+        'status'         => manejarEstadoSesion(),
+        'login'          => manejarLogin($pdoUsuarios = dbUsuarios(), $data),
+        'register'       => manejarRegistro($pdoUsuarios = dbUsuarios(), $data),
+        'update_profile' => manejarActualizarPerfil($pdoUsuarios = dbUsuarios(), $data),
+        'delete_account' => manejarEliminarCuenta($pdoUsuarios = dbUsuarios(), $data),
         'logout'         => manejarLogout(),
         default          => jsonError('Acción no válida.', 400),
     };
 } catch (Throwable $e) {
-    if ($pdoUsuarios->inTransaction()) {
+    if ($pdoUsuarios instanceof PDO && $pdoUsuarios->inTransaction()) {
         $pdoUsuarios->rollBack();
     }
     error_log('[api/auth.php] ' . $e->getMessage());

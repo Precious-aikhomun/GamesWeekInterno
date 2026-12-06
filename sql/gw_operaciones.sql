@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS `inscripciones` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `codigo_acceso` (`codigo_acceso`),
   UNIQUE KEY `uk_usuario_actividad` (`usuario_id`,`actividad_id`),
+  KEY `idx_inscripciones_usuario_estado` (`usuario_id`,`estado`),
   KEY `idx_inscripciones_act_estado_fecha` (`actividad_id`,`estado`,`fecha_inscripcion`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

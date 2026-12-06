@@ -94,12 +94,16 @@
       btnSubmitPerfil.textContent = 'Guardando...';
 
       try {
+        var nickAnterior = GW.AppState.usuario ? String(GW.AppState.usuario.nickname || '') : '';
         var res = await GW.apiPost('api/auth.php?action=update_profile', payload);
+        var nickNuevo = res.usuario ? String(res.usuario.nickname || '') : '';
         GW.AppState.usuario = res.usuario;
         GW.updateHeaderAuth();
         populatePerfilForm();
         GW.showAlert(perfilFeedback, res.mensaje, 'success');
-        await GW.loadActividades().catch(function () { return []; });
+        if (nickAnterior !== nickNuevo) {
+          await GW.loadActividades().catch(function () { return []; });
+        }
         GW.emit('gw:auth-changed', { usuario: res.usuario });
       } catch (err) {
         if (err.sessionExpired || (err.status === 401 && err.payload && err.payload.requiere_autenticacion)) {

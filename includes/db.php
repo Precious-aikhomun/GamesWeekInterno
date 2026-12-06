@@ -32,15 +32,31 @@ enviarCabecerasSeguridad(isApiRequest());
 iniciarSesionSegura();
 
 if (!function_exists('jsonResponse')) {
-    function jsonResponse(array $payload, int $statusCode = 200): never
+    function jsonResponse(array $payload, int $statusCode = 200, array $options = []): never
     {
+        $json         = (string) json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $cacheControl = (string) ($options['cache_control'] ?? 'no-store, private');
+        $useEtag      = (bool) ($options['etag'] ?? false);
+
         if (!headers_sent()) {
             http_response_code($statusCode);
             header('Content-Type: application/json; charset=utf-8');
-            header('Cache-Control: no-store, private');
+            header("Cache-Control: {$cacheControl}");
+
+            if ($useEtag && $statusCode === 200) {
+                $etag = '"' . sha1($json) . '"';
+                header('Vary: Cookie, Accept-Encoding');
+                header("ETag: {$etag}");
+
+                $ifNoneMatch = trim((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
+                if ($ifNoneMatch === $etag || $ifNoneMatch === 'W/' . $etag) {
+                    http_response_code(304);
+                    exit;
+                }
+            }
         }
 
-        echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        echo $json;
         exit;
     }
 }
@@ -152,15 +168,15 @@ if (!function_exists('promoverSiguienteListaEspera')) {
 }
 
 // =========================================================================
-// 5. POOL DE CONEXIONES PDO POR DOMINIO (SINGLETON)
+// 5. CONEXIÓN PDO COMPARTIDA (SINGLETON)
 // =========================================================================
 
 if (!function_exists('db')) {
     function db(string $dbName = DB_NAME_PROGRAMA): PDO
     {
-        static $connections = [];
+        static $connection = null;
 
-        if (!isset($connections[$dbName])) {
+        if ($connection === null) {
             if (!defined('DB_USER') || DB_USER === '' || !defined('DB_PASS')) {
                 error_log('[DB Config Error] Faltan DB_USER o DB_PASS. Configura includes/config.local.php o GW_DB_USER/GW_DB_PASS.');
                 if (isApiRequest()) {
@@ -182,7 +198,7 @@ if (!function_exists('db')) {
             ];
 
             try {
-                $connections[$dbName] = new PDO($dsn, DB_USER, DB_PASS, $options);
+                $connection = new PDO($dsn, DB_USER, DB_PASS, $options);
             } catch (PDOException $e) {
                 error_log("[DB Error - {$dbName}] " . $e->getMessage());
 
@@ -196,7 +212,7 @@ if (!function_exists('db')) {
             }
         }
 
-        return $connections[$dbName];
+        return $connection;
     }
 }
 
@@ -220,6 +236,3 @@ if (!function_exists('dbOperaciones')) {
         return db(DB_NAME_OPERACIONES);
     }
 }
-
-// Conexión por defecto para las vistas públicas del programa
-$pdo = dbPrograma();

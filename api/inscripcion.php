@@ -120,21 +120,23 @@ function determinarEstadoYPosicionAforo(PDO $pdoOperaciones, int $actividadId, ?
 
     $dbOperaciones = DB_NAME_OPERACIONES;
 
-    $stmtAforo = $pdoOperaciones->prepare(
-        "SELECT COUNT(*) FROM `{$dbOperaciones}`.inscripciones WHERE actividad_id = ? AND estado = 'confirmada'"
+    $stmtConteos = $pdoOperaciones->prepare(
+        "SELECT
+            COALESCE(SUM(estado = 'confirmada'), 0) AS confirmadas,
+            COALESCE(SUM(estado = 'lista_espera'), 0) AS en_espera
+         FROM `{$dbOperaciones}`.inscripciones
+         WHERE actividad_id = ?
+           AND estado IN ('confirmada', 'lista_espera')"
     );
-    $stmtAforo->execute([$actividadId]);
-    $plazasOcupadas = (int) $stmtAforo->fetchColumn();
+    $stmtConteos->execute([$actividadId]);
+    $conteos        = $stmtConteos->fetch();
+    $plazasOcupadas = (int) ($conteos['confirmadas'] ?? 0);
 
     if ($plazasOcupadas < $aforoMaximo) {
         return ['estado' => 'confirmada', 'posicion' => null];
     }
 
-    $stmtEspera = $pdoOperaciones->prepare(
-        "SELECT COUNT(*) FROM `{$dbOperaciones}`.inscripciones WHERE actividad_id = ? AND estado = 'lista_espera'"
-    );
-    $stmtEspera->execute([$actividadId]);
-    $posicionListaEspera = ((int) $stmtEspera->fetchColumn()) + 1;
+    $posicionListaEspera = ((int) ($conteos['en_espera'] ?? 0)) + 1;
 
     return [
         'estado'   => 'lista_espera',

@@ -7,7 +7,7 @@ if (!defined('GW_APP')) {
 }
 
 // includes/layout_scripts.php
-$escBaseUrl = e($baseUrl ?? '');
+$rawBaseUrl = (string) ($baseUrl ?? '');
 
 $commonScripts = [
     'js/header.js',
@@ -22,8 +22,8 @@ $commonScripts = [
 $extraScriptsList = is_array($extraScripts ?? null) ? $extraScripts : [];
 ?>
 <?php foreach ($commonScripts as $scriptPath): ?>
-  <script src="<?= $escBaseUrl ?>/<?= htmlspecialchars($scriptPath, ENT_QUOTES, 'UTF-8') ?>" defer></script>
+  <script src="<?= e(assetUrl($rawBaseUrl, $scriptPath)) ?>" defer></script>
 <?php endforeach; ?>
 <?php foreach ($extraScriptsList as $scriptPath): ?>
-  <script src="<?= $escBaseUrl ?>/<?= htmlspecialchars((string) $scriptPath, ENT_QUOTES, 'UTF-8') ?>" defer></script>
+  <script src="<?= e(assetUrl($rawBaseUrl, (string) $scriptPath)) ?>" defer></script>
 <?php endforeach; ?>

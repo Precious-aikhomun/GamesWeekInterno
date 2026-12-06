@@ -12,16 +12,16 @@ $escBaseUrl = e($baseUrl ?? '');
             <div class="rejilla-patrocinadores">
                 
                 <a href="https://www.razer.com/es-es?srsltid=AYCX9vKlxOT8qStNzVIrSNnBM9vf8XBLA-Kjp4dVxndNSY2vDX4ZQQ66" target="_blank" rel="noopener" class="item-patrocinador" title="Patrocinador 1">
-                     <img src="<?= $escBaseUrl ?>/assets/img/patrocinador-1.png" alt="Logo Patrocinador 1">
+                     <img src="<?= $escBaseUrl ?>/assets/img/patrocinador-1.webp" alt="Logo Patrocinador 1" width="200" height="200" loading="lazy" decoding="async">
                 </a>
                 <a href="https://grimey.com/?srsltid=AYCX9vL9qsH3IH7nLps02DPyI2XpMXhV-t4ceZtT83ifIuK5lkvfYwPH" target="_blank" rel="noopener" class="item-patrocinador" title="Patrocinador 2">
-                    <img src="<?= $escBaseUrl ?>/assets/img/patrocinador-2.png" alt="Logo Patrocinador 2">
+                    <img src="<?= $escBaseUrl ?>/assets/img/patrocinador-2.webp" alt="Logo Patrocinador 2" width="199" height="200" loading="lazy" decoding="async">
                 </a>
                 <a href="https://www.nvidia.com/es-es/" target="_blank" rel="noopener" class="item-patrocinador" title="Patrocinador 3">
-                    <img src="<?= $escBaseUrl ?>/assets/img/patrocinador-3.jfif" alt="Logo Patrocinador 3">
+                    <img src="<?= $escBaseUrl ?>/assets/img/patrocinador-3.webp" alt="Logo Patrocinador 3" width="200" height="200" loading="lazy" decoding="async">
                 </a>
                 <a href="https://www.playstation.com/es-es/ps5/?srsltid=AYCX9vKvjaGOwyqSYvZiqzjPf7J5FuUaK34DqAb5ZBpuQMaDnMeupAIl" target="_blank" rel="noopener" class="item-patrocinador" title="Patrocinador 4">
-                    <img src="<?= $escBaseUrl ?>/assets/img/patrocinador-4.jfif" alt="Logo Patrocinador 4">
+                    <img src="<?= $escBaseUrl ?>/assets/img/patrocinador-4.webp" alt="Logo Patrocinador 4" width="200" height="200" loading="lazy" decoding="async">
                 </a>
             </div>
         </div>

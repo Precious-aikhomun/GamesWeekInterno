@@ -213,10 +213,28 @@
           if (actionsDone) actionsDone.classList.remove('is-hidden');
         }
 
-        await Promise.all([
-          GW.loadActividades().catch(function () { return []; }),
-          GW.loadMisInscripciones(false).catch(function () { return []; }),
-        ]);
+        var actLocal = GW.findActividadById(actividadSnapshot.id);
+        if (actLocal) {
+          actLocal.mi_inscripcion = {
+            inscripcion_id: res.inscripcion_id,
+            estado: res.estado,
+            codigo_acceso: res.codigo_acceso,
+            nombre_equipo: payload.nombre_equipo || null,
+          };
+          if (res.estado === 'confirmada') {
+            actLocal.plazas_ocupadas = (Number(actLocal.plazas_ocupadas) || 0) + 1;
+            if (actLocal.aforo_maximo !== null) {
+              actLocal.plazas_disponibles = Math.max(0, Number(actLocal.aforo_maximo) - actLocal.plazas_ocupadas);
+              actLocal.aforo_completo = actLocal.plazas_disponibles <= 0;
+            }
+          } else if (res.estado === 'lista_espera') {
+            actLocal.lista_espera_count = (Number(actLocal.lista_espera_count) || 0) + 1;
+            actLocal.aforo_completo = true;
+          }
+          GW.emit('gw:activities-updated', { actividades: GW.AppState.actividades });
+        }
+
+        await GW.loadMisInscripciones(false).catch(function () { return []; });
       } catch (err) {
         if (submitSeq !== modalSessionSeq || !currentActividad || currentActividad.id !== actividadSnapshot.id) {
           return;

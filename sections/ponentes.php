@@ -6,25 +6,27 @@ if (!defined('GW_APP')) {
 // sections/ponentes.php
 require_once __DIR__ . '/../includes/db.php';
 
+$dbPrograma = DB_NAME_PROGRAMA;
+$pdo        = dbPrograma();
+
 $sqlPonentes = "
     SELECT 
         p.id,
         p.nombre,
         p.apellidos,
-        p.titular,
         p.empresa_o_rol,
-        p.biografia,
         p.foto_url,
         GROUP_CONCAT(
             DISTINCT a.codigo_programa 
             ORDER BY a.fecha_inicio ASC 
             SEPARATOR '||'
         ) AS etiquetas
-    FROM ponentes p
-    LEFT JOIN actividad_ponentes ap ON p.id = ap.ponente_id
-    LEFT JOIN actividades a ON ap.actividad_id = a.id
+    FROM `{$dbPrograma}`.ponentes p
+    LEFT JOIN `{$dbPrograma}`.actividad_ponentes ap ON p.id = ap.ponente_id
+    LEFT JOIN `{$dbPrograma}`.actividades a ON ap.actividad_id = a.id
     GROUP BY p.id
     ORDER BY p.id ASC
+    LIMIT 50
 ";
 
 $ponentes = $pdo->query($sqlPonentes)->fetchAll();
@@ -50,7 +52,10 @@ $ponentes = $pdo->query($sqlPonentes)->fetchAll();
                 src="<?= e($ponente['foto_url']) ?>" 
                 alt="<?= e($nombreCompleto) ?>" 
                 class="ponente-foto"
+                width="400"
+                height="400"
                 loading="lazy"
+                decoding="async"
               >
             <?php else: ?>
               <div class="ponente-foto ponente-placeholder" aria-hidden="true">

@@ -59,8 +59,6 @@
 .pill-btn {
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.04);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   color: rgba(255, 255, 255, 0.78);
   padding: 9px 16px;
   border-radius: var(--radius-pill, 999px);
@@ -244,8 +242,6 @@
   text-transform: uppercase;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   color: var(--text);
 }
 

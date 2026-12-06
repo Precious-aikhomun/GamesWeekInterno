@@ -205,3 +205,31 @@ if (!function_exists('readStringField')) {
         return $trim ? trim($data[$key]) : $data[$key];
     }
 }
+
+if (!function_exists('releaseSessionLock')) {
+    function releaseSessionLock(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+    }
+}
+
+if (!function_exists('assetUrl')) {
+    function assetUrl(string $baseUrl, string $relativePath): string
+    {
+        $cleanBase = rtrim($baseUrl, '/');
+        $cleanRel  = ltrim($relativePath, '/');
+        $prefix    = ($cleanBase !== '' ? $cleanBase : '') . '/' . $cleanRel;
+        $diskPath  = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $cleanRel);
+
+        if (is_file($diskPath)) {
+            $mtime = @filemtime($diskPath);
+            if ($mtime !== false) {
+                return $prefix . '?v=' . $mtime;
+            }
+        }
+
+        return $prefix;
+    }
+}
