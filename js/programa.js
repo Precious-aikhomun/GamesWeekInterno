@@ -279,6 +279,7 @@
       if (feedbackEl) {
         GW.showAlert(feedbackEl, err.message, 'error');
       }
+      GW.emit('gw:activities-error', { error: err });
     }
   });
 })();

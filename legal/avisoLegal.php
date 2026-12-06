@@ -1,54 +1,17 @@
-<?php require_once __DIR__ . '/../includes/config.php'; ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aviso Legal - Game Week</title>
-  <link rel="stylesheet" href="<?= $baseUrl ?>/css/style.css">
-  <link rel="stylesheet" href="<?= $baseUrl ?>/css/header.css">
-  <link rel="stylesheet" href="<?= $baseUrl ?>/css/modals.css">
-  <link rel="stylesheet" href="<?= $baseUrl ?>/css/footer.css">
-  <link rel="stylesheet" href="<?= $baseUrl ?>/css/cookies.css">
-  <style>
-    .avisoLegal {
-      max-width: 920px;
-      margin: 48px auto;
-      padding: 36px 32px;
-      background-color: var(--surface-elevated-bg);
-      background-image: var(--surface-elevated-grad);
-      border: var(--border-luminous);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-luminous);
-      text-align: left;
-      line-height: 1.65;
-      color: var(--muted);
-    }
-    .avisoLegal h1 {
-      margin: 0 0 24px;
-      font-family: var(--font-display);
-      font-size: clamp(36px, 5vw, 54px);
-      line-height: 1;
-      color: var(--text);
-    }
-    .avisoLegal h3 {
-      margin: 26px 0 8px;
-      font-family: var(--font-body);
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--red);
-    }
-    @media (max-width: 640px) {
-      .avisoLegal {
-        margin: 24px 16px;
-        padding: 24px 20px;
-      }
-    }
-  </style>
-</head>
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../includes/config.php';
+
+$pageTitle    = 'Aviso Legal · ' . (SITE_TITLE ?? 'Game Week 2027');
+$extraStyles  = ['css/legal.css'];
+$extraScripts = [];
+
+include __DIR__ . '/../includes/layout_head.php';
+?>
 <body>
   <?php include __DIR__ . '/../includes/header.php'; ?>
-  <div class= "avisoLegal">
+  <div class="avisoLegal">
       <h1>AVISO LEGAL</h1>
 
       <h3>1. Datos identificativos del titular</h3>
@@ -89,8 +52,9 @@
       <h3>7. Legislación aplicable y jurisdicción</h3>
       El presente Aviso Legal se rige en todos y cada uno de sus extremos por la legislación española. Para la resolución de cualquier controversia que pudiera derivarse del acceso o uso del Sitio Web, las partes se someten a los Juzgados y Tribunales de [CIUDAD], salvo que la normativa aplicable en materia de consumidores y usuarios establezca otro fuero imperativo.
   </div>
-<?php include __DIR__ . '/../includes/footer.php'; ?>
-<?php include __DIR__ . '/../includes/modals.php'; ?>
-<?php include __DIR__ . '/../includes/cookies.php'; ?>
+  <?php include __DIR__ . '/../includes/footer.php'; ?>
+  <?php include __DIR__ . '/../includes/modals.php'; ?>
+  <?php include __DIR__ . '/../includes/cookies.php'; ?>
+  <?php include __DIR__ . '/../includes/layout_scripts.php'; ?>
 </body>
 </html>

@@ -17,8 +17,20 @@
       .replace(/'/g, '&#039;');
   }
 
+  var baseUrlMeta = document.querySelector('meta[name="gw-base-url"]');
+  var BASE_URL = baseUrlMeta ? String(baseUrlMeta.getAttribute('content') || '').replace(/\/+$/, '') : '';
+  var inFlightActividades = null;
+
+  function resolveUrl(path) {
+    var str = String(path || '');
+    if (/^https?:\/\//i.test(str) || str.charAt(0) === '/') {
+      return str;
+    }
+    return (BASE_URL ? BASE_URL : '') + '/' + str.replace(/^\/+/, '');
+  }
+
   async function requestJson(url, options) {
-    var resp = await fetch(url, Object.assign({ credentials: 'same-origin' }, options || {}));
+    var resp = await fetch(resolveUrl(url), Object.assign({ credentials: 'same-origin' }, options || {}));
     var data = null;
     try {
       data = await resp.json();
@@ -162,10 +174,22 @@
   }
 
   async function loadActividades() {
-    var data = await apiGet('api/actividades.php');
-    AppState.actividades = Array.isArray(data.actividades) ? data.actividades : [];
-    emit('gw:activities-updated', { actividades: AppState.actividades });
-    return AppState.actividades;
+    if (inFlightActividades) {
+      return inFlightActividades;
+    }
+
+    inFlightActividades = (async function () {
+      var data = await apiGet('api/actividades.php');
+      AppState.actividades = Array.isArray(data.actividades) ? data.actividades : [];
+      emit('gw:activities-updated', { actividades: AppState.actividades });
+      return AppState.actividades;
+    })();
+
+    try {
+      return await inFlightActividades;
+    } finally {
+      inFlightActividades = null;
+    }
   }
 
   async function loadMisInscripciones(incluirCanceladas) {
