@@ -37,6 +37,7 @@ html {
 
 .site-header .brand img {
   display: block;
+  width: auto;
   height: 40px;
 }
 

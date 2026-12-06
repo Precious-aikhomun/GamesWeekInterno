@@ -144,6 +144,7 @@ body {
   color: var(--text);
 }
 .brand img {
+  width: auto;
   height: 30px;
   display: block;
 }
@@ -210,6 +211,7 @@ h1 span {
 }
 .cd-l {
   font-size: 12px;
+  font-weight: 600;
   letter-spacing: 3px;
   color: var(--muted);
   margin-bottom: 8px;
