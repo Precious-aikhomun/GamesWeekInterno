@@ -1,5 +1,9 @@
 <?php
-$escBaseUrl = htmlspecialchars($baseUrl ?? '', ENT_QUOTES, 'UTF-8');
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+$escBaseUrl = e($baseUrl ?? '');
 ?>
 <div id="banner-cookies" class="banner-cookies" hidden>
     <div class="banner-cookies__contenido">

@@ -1,4 +1,8 @@
 <?php
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
 // sections/ponentes.php
 require_once __DIR__ . '/../includes/db.php';
 
@@ -41,27 +45,27 @@ $ponentes = $pdo->query($sqlPonentes)->fetchAll();
         ?>
         <article class="ponente-card">
           <div class="ponente-media">
-            <?php if (!empty($ponente['foto_url'])): ?>
+            <?php if (esUrlImagenSegura($ponente['foto_url'] ?? null)): ?>
               <img 
-                src="<?= htmlspecialchars($ponente['foto_url']) ?>" 
-                alt="<?= htmlspecialchars($nombreCompleto) ?>" 
+                src="<?= e($ponente['foto_url']) ?>" 
+                alt="<?= e($nombreCompleto) ?>" 
                 class="ponente-foto"
                 loading="lazy"
               >
             <?php else: ?>
               <div class="ponente-foto ponente-placeholder" aria-hidden="true">
-                <span><?= htmlspecialchars($iniciales) ?></span>
+                <span><?= e($iniciales) ?></span>
               </div>
             <?php endif; ?>
           </div>
 
-          <h3 class="ponente-nombre"><?= htmlspecialchars($nombreCompleto) ?></h3>
-          <p class="ponente-rol"><?= htmlspecialchars($ponente['empresa_o_rol']) ?></p>
+          <h3 class="ponente-nombre"><?= e($nombreCompleto) ?></h3>
+          <p class="ponente-rol"><?= e($ponente['empresa_o_rol']) ?></p>
 
           <?php if (!empty($etiquetas)): ?>
             <div class="ponente-badges">
               <?php foreach ($etiquetas as $etiqueta): ?>
-                <span class="ponente-badge"><?= htmlspecialchars($etiqueta) ?></span>
+                <span class="ponente-badge"><?= e($etiqueta) ?></span>
               <?php endforeach; ?>
             </div>
           <?php endif; ?>

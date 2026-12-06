@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 // api/actividades.php
+define('GW_APP', true);
 require_once __DIR__ . '/../includes/db.php';
 
 requireHttpMethod('GET');
@@ -34,10 +35,14 @@ function decodificarJsonArray(?string $json): ?array
  */
 function construirFiltrosActividades(array $query): array
 {
-    $tipoFiltro     = trim((string) ($query['tipo'] ?? ''));
-    $fechaFiltro    = trim((string) ($query['fecha'] ?? ''));
-    $tematicaFiltro = trim((string) ($query['tematica'] ?? ''));
+    $tipoFiltro     = readStringField($query, 'tipo');
+    $fechaFiltro    = readStringField($query, 'fecha');
+    $tematicaFiltro = readStringField($query, 'tematica');
     $salaFiltro     = $query['sala_id'] ?? null;
+
+    if (is_array($salaFiltro)) {
+        jsonError('El filtro sala_id no es válido.', 400);
+    }
 
     $whereClauses = [];
     $params       = [];

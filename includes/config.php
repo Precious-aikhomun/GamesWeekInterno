@@ -1,7 +1,14 @@
 <?php
 declare(strict_types=1);
 
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+
 // includes/config.php
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
 
 // =========================================================================
 // 1. CONFIGURACIÓN GENERAL DEL EVENTO
@@ -27,10 +34,18 @@ if (file_exists(__DIR__ . '/config.local.php')) {
     require_once __DIR__ . '/config.local.php';
 }
 
-defined('DB_HOST')    || define('DB_HOST', getenv('GW_DB_HOST') ?: 'localhost');
+$envDbHost = getenv('GW_DB_HOST');
+$envDbUser = getenv('GW_DB_USER');
+$envDbPass = getenv('GW_DB_PASS');
+
+defined('DB_HOST')    || define('DB_HOST', ($envDbHost !== false && $envDbHost !== '') ? $envDbHost : 'localhost');
 defined('DB_CHARSET') || define('DB_CHARSET', 'utf8mb4');
-defined('DB_USER')    || define('DB_USER', getenv('GW_DB_USER') ?: 'antony');
-defined('DB_PASS')    || define('DB_PASS', getenv('GW_DB_PASS') ?: '1234'); 
+if (!defined('DB_USER') && $envDbUser !== false && $envDbUser !== '') {
+    define('DB_USER', $envDbUser);
+}
+if (!defined('DB_PASS') && $envDbPass !== false) {
+    define('DB_PASS', $envDbPass);
+}
 
 define('DB_NAME_USUARIOS', 'gw_usuarios');
 define('DB_NAME_PROGRAMA', 'gw_programa');
@@ -46,3 +61,5 @@ if (!isset($baseUrl)) {
         $baseUrl = '';
     }
 }
+
+require_once __DIR__ . '/security.php';

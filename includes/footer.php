@@ -1,5 +1,9 @@
 <?php
-$escBaseUrl = htmlspecialchars($baseUrl ?? '', ENT_QUOTES, 'UTF-8');
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+$escBaseUrl = e($baseUrl ?? '');
 ?>
 <footer class="pie-evento">
     <div class="pie-patrocinadores">
@@ -30,6 +34,8 @@ $escBaseUrl = htmlspecialchars($baseUrl ?? '', ENT_QUOTES, 'UTF-8');
                 <a href="<?= $escBaseUrl ?>/legal/avisoLegal.php">Aviso Legal</a>
                 <span>·</span>
                 <a href="<?= $escBaseUrl ?>/legal/privacidad.php">Política de Privacidad</a>
+                <span>·</span>
+                <button type="button" id="btn-preferencias-cookies" class="btn-link-legal">Configurar cookies</button>
             </div>
         </div>
     </div>

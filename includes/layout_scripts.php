@@ -1,8 +1,13 @@
 <?php
 declare(strict_types=1);
 
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+
 // includes/layout_scripts.php
-$escBaseUrl = htmlspecialchars($baseUrl ?? '', ENT_QUOTES, 'UTF-8');
+$escBaseUrl = e($baseUrl ?? '');
 
 $commonScripts = [
     'js/header.js',

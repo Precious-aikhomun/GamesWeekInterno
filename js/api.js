@@ -19,7 +19,21 @@
 
   var baseUrlMeta = document.querySelector('meta[name="gw-base-url"]');
   var BASE_URL = baseUrlMeta ? String(baseUrlMeta.getAttribute('content') || '').replace(/\/+$/, '') : '';
+  var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  var csrfToken = csrfMeta ? String(csrfMeta.getAttribute('content') || '') : '';
   var inFlightActividades = null;
+
+  function getCsrfToken() {
+    return csrfToken;
+  }
+
+  function setCsrfToken(token) {
+    if (typeof token !== 'string' || !token) return;
+    csrfToken = token;
+    if (csrfMeta) {
+      csrfMeta.setAttribute('content', token);
+    }
+  }
 
   function resolveUrl(path) {
     var str = String(path || '');
@@ -36,6 +50,10 @@
       data = await resp.json();
     } catch (err) {
       data = { success: false, error: 'Respuesta inválida del servidor.' };
+    }
+
+    if (data && typeof data.csrf_token === 'string' && data.csrf_token !== '') {
+      setCsrfToken(data.csrf_token);
     }
 
     if (!resp.ok || !data || data.success === false) {
@@ -56,12 +74,17 @@
   }
 
   function apiPost(url, body) {
+    var headers = {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    };
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+    }
+
     return requestJson(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
+      headers: headers,
       body: JSON.stringify(body || {}),
     });
   }
@@ -274,6 +297,8 @@
 
   window.GW = Object.assign(window.GW || {}, {
     AppState: AppState,
+    getCsrfToken: getCsrfToken,
+    setCsrfToken: setCsrfToken,
     escapeHtml: escapeHtml,
     apiGet: apiGet,
     apiPost: apiPost,

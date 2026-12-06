@@ -133,6 +133,32 @@
   border: 0;
 }
 
+.llegar-mapa-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 28px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 35%, rgba(210, 67, 63, 0.14), rgba(16, 17, 25, 0.96) 72%);
+}
+
+.llegar-mapa-aviso {
+  max-width: 420px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.llegar-btn--mapa {
+  margin-top: 0;
+  cursor: pointer;
+}
+
 /* ---------- Móvil ---------- */
 @media (max-width: 860px) {
   .llegar-grid {

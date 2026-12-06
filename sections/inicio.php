@@ -1,4 +1,10 @@
-<?php /* Sección de inicio: portada con cuenta regresiva */ ?>
+<?php
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+/* Sección de inicio: portada con cuenta regresiva */
+?>
 <div class="stage">
 <div class="bg" aria-hidden="true"><img src="assets/img/gamer.webp" alt="" data-alt="Jugador con gafas de realidad virtual y sudadera Game Week CCC"></div>
 <main id="inicio" class="hero">
@@ -8,7 +14,7 @@
     <div class="mpic"><img src="assets/img/gamer.webp" alt="Jugador con gafas de realidad virtual y sudadera Game Week CCC"></div>
     <div class="dates d">18–22 Ene 2027</div>
     <div class="cd-l d">Cuenta atrás</div>
-    <div class="cd" id="cd" data-target="<?= EVENT_START ?>" role="timer" aria-live="off">
+    <div class="cd" id="cd" data-target="<?= e(EVENT_START) ?>" role="timer" aria-live="off">
       <div><strong class="d" id="dd">--</strong><small>Días</small></div>
       <div><strong class="d" id="hh">--</strong><small>Horas</small></div>
       <div><strong class="d" id="mm">--</strong><small>Min</small></div>

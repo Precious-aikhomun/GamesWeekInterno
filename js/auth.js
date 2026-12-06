@@ -205,8 +205,9 @@
         fecha_nacimiento: document.getElementById('reg-fecha').value.trim(),
         telefono: document.getElementById('reg-telefono').value.trim(),
         password: document.getElementById('reg-password').value,
+        acepta_privacidad: Boolean(document.getElementById('reg-privacidad').checked),
       };
-      var privacidad = document.getElementById('reg-privacidad').checked;
+      var privacidad = payload.acepta_privacidad;
 
       if (!payload.nombre || !payload.apellidos || !payload.email || !payload.fecha_nacimiento || !payload.password) {
         GW.showAlert(registerError, 'Completa todos los campos obligatorios.', 'error');

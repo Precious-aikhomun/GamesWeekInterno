@@ -2,9 +2,11 @@
 declare(strict_types=1);
 
 // api/inscripcion.php
+define('GW_APP', true);
 require_once __DIR__ . '/../includes/db.php';
 
 requireHttpMethod('POST');
+requireCsrfProtection();
 
 const MAX_INTENTOS_CODIGO_ACCESO = 5;
 
@@ -16,8 +18,8 @@ const MAX_INTENTOS_CODIGO_ACCESO = 5;
 function validarDatosInscripcion(array $data): array
 {
     $actividadId  = filter_var($data['actividad_id'] ?? null, FILTER_VALIDATE_INT);
-    $nickname     = trim((string) ($data['nickname'] ?? ''));
-    $nombreEquipo = trim((string) ($data['nombre_equipo'] ?? ''));
+    $nickname     = readStringField($data, 'nickname');
+    $nombreEquipo = readStringField($data, 'nombre_equipo');
 
     if ($actividadId === false || $actividadId <= 0) {
         jsonError('El campo actividad_id es obligatorio.', 400);

@@ -1,30 +1,95 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const banner = document.getElementById("banner-cookies");
-    const btnAceptar = document.getElementById("btn-aceptar-cookies");
-    const btnRechazar = document.getElementById("btn-rechazar-cookies");
+document.addEventListener('DOMContentLoaded', () => {
+  const banner = document.getElementById('banner-cookies');
+  const btnAceptar = document.getElementById('btn-aceptar-cookies');
+  const btnRechazar = document.getElementById('btn-rechazar-cookies');
+  const btnPreferencias = document.getElementById('btn-preferencias-cookies');
+  const btnCargarMapa = document.getElementById('btn-cargar-mapa');
+  const mapaContenedor = document.getElementById('llegar-mapa');
+  const mapaPlaceholder = document.getElementById('llegar-mapa-placeholder');
 
-    const consentimiento = localStorage.getItem("cookies_consentimiento");
-
-    // Si aún no ha elegido, mostramos el banner
-    if (!consentimiento) {
-        banner.hidden = false;
-    } else if (consentimiento === "aceptadas") {
-        cargarScriptsOpcionales();
+  function leerConsentimiento() {
+    try {
+      return localStorage.getItem('cookies_consentimiento');
+    } catch (err) {
+      return null;
     }
+  }
 
-    btnAceptar.addEventListener("click", () => {
-        localStorage.setItem("cookies_consentimiento", "aceptadas");
-        banner.hidden = true;
-        cargarScriptsOpcionales();
-    });
-
-    btnRechazar.addEventListener("click", () => {
-        localStorage.setItem("cookies_consentimiento", "rechazadas");
-        banner.hidden = true;
-    });
-
-    function cargarScriptsOpcionales() {
-        // Aquí cargarías Google Analytics, píxeles o scripts externos
-        // solo cuando el usuario haya pulsado "Aceptar"
+  function guardarConsentimiento(valor) {
+    try {
+      localStorage.setItem('cookies_consentimiento', valor);
+    } catch (err) {
+      // Ignorar si el almacenamiento local está restringido
     }
+  }
+
+  function cargarMapaGoogle() {
+    if (!mapaContenedor || mapaContenedor.querySelector('iframe')) return;
+    const src = mapaContenedor.getAttribute('data-map-src');
+    if (!src) return;
+
+    const iframe = document.createElement('iframe');
+    iframe.src = src;
+    iframe.title = mapaContenedor.getAttribute('data-map-title') || 'Mapa de la sede';
+    iframe.allowFullscreen = true;
+    iframe.loading = 'lazy';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+
+    if (mapaPlaceholder) {
+      mapaPlaceholder.hidden = true;
+    }
+    mapaContenedor.appendChild(iframe);
+  }
+
+  function retirarMapaGoogle() {
+    if (!mapaContenedor) return;
+    const iframe = mapaContenedor.querySelector('iframe');
+    if (iframe) {
+      iframe.remove();
+    }
+    if (mapaPlaceholder) {
+      mapaPlaceholder.hidden = false;
+    }
+  }
+
+  function cargarScriptsOpcionales() {
+    cargarMapaGoogle();
+  }
+
+  const consentimiento = leerConsentimiento();
+  if (banner && !consentimiento) {
+    banner.hidden = false;
+  } else if (consentimiento === 'aceptadas') {
+    cargarScriptsOpcionales();
+  }
+
+  if (btnAceptar) {
+    btnAceptar.addEventListener('click', () => {
+      guardarConsentimiento('aceptadas');
+      if (banner) banner.hidden = true;
+      cargarScriptsOpcionales();
+    });
+  }
+
+  if (btnRechazar) {
+    btnRechazar.addEventListener('click', () => {
+      guardarConsentimiento('rechazadas');
+      if (banner) banner.hidden = true;
+      retirarMapaGoogle();
+    });
+  }
+
+  if (btnCargarMapa) {
+    btnCargarMapa.addEventListener('click', () => {
+      guardarConsentimiento('aceptadas');
+      if (banner) banner.hidden = true;
+      cargarScriptsOpcionales();
+    });
+  }
+
+  if (btnPreferencias && banner) {
+    btnPreferencias.addEventListener('click', () => {
+      banner.hidden = false;
+    });
+  }
 });

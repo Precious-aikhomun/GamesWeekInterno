@@ -2,9 +2,11 @@
 declare(strict_types=1);
 
 // api/cancelar_inscripcion.php
+define('GW_APP', true);
 require_once __DIR__ . '/../includes/db.php';
 
 requireHttpMethod('POST');
+requireCsrfProtection();
 
 /**
  * Valida y normaliza los identificadores recibidos para localizar la inscripción.

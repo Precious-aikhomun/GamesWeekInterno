@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 // api/mis_inscripciones.php
+define('GW_APP', true);
 require_once __DIR__ . '/../includes/db.php';
 
 requireHttpMethod('GET');
@@ -189,7 +190,10 @@ function formatearInscripcion(
     ];
 }
 
-$usuarioId         = requireAuthenticatedUserId('Debes iniciar sesión para consultar tus inscripciones.');
+$usuarioId = requireAuthenticatedUserId('Debes iniciar sesión para consultar tus inscripciones.');
+if (isset($_GET['incluir_canceladas']) && is_array($_GET['incluir_canceladas'])) {
+    jsonError('El parámetro incluir_canceladas no es válido.', 400);
+}
 $incluirCanceladas = ($_GET['incluir_canceladas'] ?? '') === '1';
 
 try {

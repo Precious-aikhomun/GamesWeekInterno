@@ -1,4 +1,10 @@
-<?php /* Actividades: resumen filtrable de torneos, clasificación y temáticas */ ?>
+<?php
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+/* Actividades: resumen filtrable de torneos, clasificación y temáticas */
+?>
 <section id="actividades">
 
   <div class="section-block actividades-section" aria-labelledby="act-heading">

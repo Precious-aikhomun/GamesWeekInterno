@@ -1,37 +1,21 @@
 <?php
 declare(strict_types=1);
 
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+
 // includes/db.php
 require_once __DIR__ . '/config.php';
 
 date_default_timezone_set(defined('SITE_TIMEZONE') ? SITE_TIMEZONE : 'Europe/Madrid');
 
 // =========================================================================
-// 1. GESTIÓN DE SESIÓN SEGURA
+// 1. GESTIÓN DE SESIÓN Y CABECERAS DE SEGURIDAD
 // =========================================================================
 
-if (!function_exists('iniciarSesionSegura')) {
-    function iniciarSesionSegura(): void
-    {
-        if (session_status() !== PHP_SESSION_NONE || headers_sent()) {
-            return;
-        }
-
-        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || (isset($_SERVER['SERVER_PORT']) && (int) $_SERVER['SERVER_PORT'] === 443);
-
-        session_set_cookie_params([
-            'lifetime' => 0,
-            'path'     => '/',
-            'secure'   => $isHttps,
-            'httponly' => true,
-            'samesite' => 'Lax',
-        ]);
-
-        session_start();
-    }
-}
-
+enviarCabecerasSeguridad(isApiRequest());
 iniciarSesionSegura();
 
 // =========================================================================
@@ -89,43 +73,22 @@ if (!function_exists('getRequestData')) {
     function getRequestData(): array
     {
         $rawInput = file_get_contents('php://input');
-        if ($rawInput !== false && $rawInput !== '') {
-            $decoded = json_decode($rawInput, true);
-            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-                return $decoded;
-            }
+        if ($rawInput === false || trim($rawInput) === '') {
+            return [];
         }
 
-        return is_array($_POST) ? $_POST : [];
+        $decoded = json_decode($rawInput, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+            jsonError('El cuerpo de la petición debe ser JSON válido.', 400);
+        }
+
+        return $decoded;
     }
 }
 
 // =========================================================================
 // 3. AUTENTICACIÓN Y CONTROL DE ACCESO
 // =========================================================================
-
-if (!function_exists('clearUserSession')) {
-    function clearUserSession(): void
-    {
-        $_SESSION = [];
-
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            if (!headers_sent() && ini_get('session.use_cookies')) {
-                $params = session_get_cookie_params();
-                setcookie(
-                    session_name(),
-                    '',
-                    time() - 42000,
-                    $params['path'] ?? '/',
-                    $params['domain'] ?? '',
-                    (bool) ($params['secure'] ?? false),
-                    (bool) ($params['httponly'] ?? true)
-                );
-            }
-            session_destroy();
-        }
-    }
-}
 
 if (!function_exists('requireAuthenticatedUserId')) {
     function requireAuthenticatedUserId(string $message = 'Debes iniciar sesión para realizar esta acción.'): int
@@ -194,6 +157,17 @@ if (!function_exists('db')) {
         static $connections = [];
 
         if (!isset($connections[$dbName])) {
+            if (!defined('DB_USER') || DB_USER === '' || !defined('DB_PASS')) {
+                error_log('[DB Config Error] Faltan DB_USER o DB_PASS. Configura includes/config.local.php o GW_DB_USER/GW_DB_PASS.');
+                if (isApiRequest()) {
+                    jsonError('Error de configuración del servidor.', 500);
+                }
+                if (!headers_sent()) {
+                    http_response_code(500);
+                }
+                exit('Error de configuración del servidor.');
+            }
+
             $charset = defined('DB_CHARSET') ? DB_CHARSET : 'utf8mb4';
             $dsn     = 'mysql:host=' . DB_HOST . ';dbname=' . $dbName . ';charset=' . $charset;
 

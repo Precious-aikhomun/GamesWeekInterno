@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+define('GW_APP', true);
 require_once __DIR__ . '/../includes/config.php';
 
 $pageTitle    = 'Política de Privacidad · ' . (SITE_TITLE ?? 'Game Week 2027');

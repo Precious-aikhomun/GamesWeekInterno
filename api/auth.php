@@ -2,16 +2,25 @@
 declare(strict_types=1);
 
 // api/auth.php
+define('GW_APP', true);
 require_once __DIR__ . '/../includes/db.php';
 
 const PASSWORD_MIN_LENGTH = 8;
+define('PASSWORD_HASH_ALGO', defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT);
+define('PASSWORD_MAX_BYTES', PASSWORD_HASH_ALGO === PASSWORD_BCRYPT ? 72 : 255);
+const DUMMY_PASSWORD_HASH = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
 
 // Límite de intentos (tabla gw_usuarios.intentos_acceso)
-const LOGIN_VENTANA_MINUTOS    = 15;
-const LOGIN_MAX_FALLOS_CUENTA  = 5;   // fallos por IP + correo dentro de la ventana
-const LOGIN_MAX_FALLOS_IP      = 30;  // fallos por IP (margen para redes compartidas, p. ej. un aula)
-const REGISTRO_VENTANA_MINUTOS = 60;
-const REGISTRO_MAX_POR_IP      = 20;  // registros por IP dentro de la ventana
+const LOGIN_VENTANA_MINUTOS         = 15;
+const LOGIN_MAX_FALLOS_CUENTA       = 5;   // fallos por IP + correo dentro de la ventana
+const LOGIN_MAX_FALLOS_EMAIL_GLOBAL = 15;  // fallos globales por correo (anti fuerza bruta distribuida)
+const LOGIN_MAX_FALLOS_IP           = 30;  // fallos por IP (margen para redes compartidas, p. ej. un aula)
+const REGISTRO_VENTANA_MINUTOS      = 60;
+const REGISTRO_MAX_POR_IP           = 20;  // registros por IP dentro de la ventana
+const PERFIL_VENTANA_MINUTOS        = 15;
+const PERFIL_MAX_FALLOS             = 10;  // fallos de clave actual en edición de perfil
+const BAJA_VENTANA_MINUTOS          = 15;
+const BAJA_MAX_FALLOS               = 5;   // fallos de clave actual al eliminar cuenta
 
 /**
  * Obtiene los datos públicos del usuario autenticado (gw_usuarios).
@@ -47,13 +56,13 @@ function esErrorClaveDuplicada(PDOException $e): bool
  */
 function validarCamposPerfil(array $data): array
 {
-    $nombre          = trim((string) ($data['nombre'] ?? ''));
-    $apellidos       = trim((string) ($data['apellidos'] ?? ''));
-    $email           = mb_strtolower(trim((string) ($data['email'] ?? '')));
-    $fechaNacimiento = trim((string) ($data['fecha_nacimiento'] ?? ''));
-    $telefonoRaw     = trim((string) ($data['telefono'] ?? ''));
+    $nombre          = readStringField($data, 'nombre');
+    $apellidos       = readStringField($data, 'apellidos');
+    $email           = mb_strtolower(readStringField($data, 'email'));
+    $fechaNacimiento = readStringField($data, 'fecha_nacimiento');
+    $telefonoRaw     = readStringField($data, 'telefono');
     $telefono        = $telefonoRaw !== '' ? $telefonoRaw : null;
-    $nicknameRaw     = trim((string) ($data['nickname'] ?? ''));
+    $nicknameRaw     = readStringField($data, 'nickname');
     $nickname        = $nicknameRaw !== '' ? $nicknameRaw : null;
 
     if ($nombre === '' || $apellidos === '' || $email === '' || $fechaNacimiento === '') {
@@ -98,6 +107,30 @@ function validarCamposPerfil(array $data): array
     ];
 }
 
+function validarFortalezaPassword(string $password): void
+{
+    if (mb_strlen($password) < PASSWORD_MIN_LENGTH || strlen($password) > PASSWORD_MAX_BYTES) {
+        jsonError(
+            'La contraseña debe tener entre ' . PASSWORD_MIN_LENGTH . ' y ' . PASSWORD_MAX_BYTES . ' caracteres.',
+            400
+        );
+    }
+
+    $clavesTriviales = [
+        '12345678', '123456789', '1234567890', 'password', 'password123',
+        'qwerty123', 'admin123', 'gameweek', 'gameweek2027', '00000000', '11111111',
+    ];
+    if (in_array(strtolower($password), $clavesTriviales, true)) {
+        jsonError('Elige una contraseña menos predecible.', 400);
+    }
+
+    $tieneLetra = preg_match('/\p{L}/u', $password) === 1;
+    $tieneNumeroOSimbolo = preg_match('/[\d\W_]/u', $password) === 1;
+    if (!$tieneLetra || !$tieneNumeroOSimbolo) {
+        jsonError('La contraseña debe combinar al menos letras y números o símbolos.', 400);
+    }
+}
+
 /**
  * IP del cliente. Se usa REMOTE_ADDR a propósito: X-Forwarded-For lo controla el
  * cliente y permitiría saltarse el límite. Si la web va detrás de un proxy inverso,
@@ -120,7 +153,7 @@ function hashEmailIntento(string $email): string
 function segundosHastaReintento(
     PDO $pdo,
     string $tipo,
-    string $ip,
+    ?string $ip,
     ?string $emailHash,
     int $maxIntentos,
     int $ventanaMinutos
@@ -128,8 +161,13 @@ function segundosHastaReintento(
     $sql = 'SELECT COUNT(*) AS total,
                    TIMESTAMPDIFF(SECOND, NOW(), MIN(fecha) + INTERVAL ' . $ventanaMinutos . ' MINUTE) AS restante
             FROM intentos_acceso
-            WHERE tipo = ? AND ip = ? AND fecha >= NOW() - INTERVAL ' . $ventanaMinutos . ' MINUTE';
-    $params = [$tipo, $ip];
+            WHERE tipo = ? AND fecha >= NOW() - INTERVAL ' . $ventanaMinutos . ' MINUTE';
+    $params = [$tipo];
+
+    if ($ip !== null) {
+        $sql     .= ' AND ip = ?';
+        $params[] = $ip;
+    }
 
     if ($emailHash !== null) {
         $sql     .= ' AND email_hash = ?';
@@ -186,16 +224,19 @@ function manejarEstadoSesion(PDO $pdoUsuarios): never
             'success'       => true,
             'authenticated' => false,
             'usuario'       => null,
+            'csrf_token'    => getCsrfToken(),
         ]);
     }
 
     $usuario = obtenerUsuarioPublico($pdoUsuarios, $sessionUserId);
     if (!$usuario) {
         clearUserSession();
+        iniciarSesionSegura();
         jsonResponse([
             'success'       => true,
             'authenticated' => false,
             'usuario'       => null,
+            'csrf_token'    => getCsrfToken(),
         ]);
     }
 
@@ -203,6 +244,7 @@ function manejarEstadoSesion(PDO $pdoUsuarios): never
         'success'       => true,
         'authenticated' => true,
         'usuario'       => $usuario,
+        'csrf_token'    => getCsrfToken(),
     ]);
 }
 
@@ -212,9 +254,10 @@ function manejarEstadoSesion(PDO $pdoUsuarios): never
 function manejarLogin(PDO $pdoUsuarios, array $data): never
 {
     requireHttpMethod('POST');
+    requireCsrfProtection();
 
-    $email    = mb_strtolower(trim((string) ($data['email'] ?? '')));
-    $password = (string) ($data['password'] ?? '');
+    $email    = mb_strtolower(readStringField($data, 'email'));
+    $password = readStringField($data, 'password', false);
 
     if ($email === '' || $password === '') {
         jsonError('Introduce tu correo electrónico y contraseña.', 400);
@@ -232,6 +275,7 @@ function manejarLogin(PDO $pdoUsuarios, array $data): never
 
     $espera = max(
         segundosHastaReintento($pdoUsuarios, 'login', $ip, $emailHash, LOGIN_MAX_FALLOS_CUENTA, LOGIN_VENTANA_MINUTOS),
+        segundosHastaReintento($pdoUsuarios, 'login', null, $emailHash, LOGIN_MAX_FALLOS_EMAIL_GLOBAL, LOGIN_VENTANA_MINUTOS),
         segundosHastaReintento($pdoUsuarios, 'login', $ip, null, LOGIN_MAX_FALLOS_IP, LOGIN_VENTANA_MINUTOS)
     );
     if ($espera > 0) {
@@ -242,22 +286,34 @@ function manejarLogin(PDO $pdoUsuarios, array $data): never
     $stmt->execute([$email]);
     $userRow = $stmt->fetch();
 
-    if (!$userRow || !password_verify($password, $userRow['password_hash'])) {
+    // Igualar tiempo de verificación incluso cuando el correo no existe
+    $hashObjetivo = $userRow ? (string) $userRow['password_hash'] : DUMMY_PASSWORD_HASH;
+    $passwordOk   = password_verify($password, $hashObjetivo);
+
+    if (!$userRow || !$passwordOk) {
         registrarIntento($pdoUsuarios, 'login', $ip, $emailHash);
         jsonError('Correo electrónico o contraseña incorrectos.', 401);
+    }
+
+    $usuarioId = (int) $userRow['id'];
+    if (password_needs_rehash((string) $userRow['password_hash'], PASSWORD_HASH_ALGO)) {
+        $nuevoHash = password_hash($password, PASSWORD_HASH_ALGO);
+        $pdoUsuarios->prepare('UPDATE usuarios SET password_hash = ? WHERE id = ?')
+            ->execute([$nuevoHash, $usuarioId]);
     }
 
     limpiarIntentosFallidos($pdoUsuarios, 'login', $ip, $emailHash);
 
     session_regenerate_id(true);
-    $usuarioId              = (int) $userRow['id'];
     $_SESSION['usuario_id'] = $usuarioId;
+    $csrfToken = rotateCsrfToken();
 
     jsonResponse([
         'success'       => true,
         'mensaje'       => 'Sesión iniciada correctamente.',
         'authenticated' => true,
         'usuario'       => obtenerUsuarioPublico($pdoUsuarios, $usuarioId),
+        'csrf_token'    => $csrfToken,
     ]);
 }
 
@@ -267,17 +323,20 @@ function manejarLogin(PDO $pdoUsuarios, array $data): never
 function manejarRegistro(PDO $pdoUsuarios, array $data): never
 {
     requireHttpMethod('POST');
+    requireCsrfProtection();
+
+    if (($data['acepta_privacidad'] ?? false) !== true) {
+        jsonError('Debes aceptar la Política de Privacidad para crear tu cuenta.', 400);
+    }
 
     $perfil   = validarCamposPerfil($data);
-    $password = (string) ($data['password'] ?? '');
+    $password = readStringField($data, 'password', false);
 
     if ($password === '') {
         jsonError('Introduce una contraseña para crear tu cuenta.', 400);
     }
 
-    if (mb_strlen($password) < PASSWORD_MIN_LENGTH || strlen($password) > 255) {
-        jsonError('La contraseña debe tener entre ' . PASSWORD_MIN_LENGTH . ' y 255 caracteres.', 400);
-    }
+    validarFortalezaPassword($password);
 
     // Límite de altas por IP para frenar la creación masiva de cuentas
     $ip     = obtenerIpCliente();
@@ -287,7 +346,7 @@ function manejarRegistro(PDO $pdoUsuarios, array $data): never
     }
     registrarIntento($pdoUsuarios, 'registro', $ip, null);
 
-    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+    $passwordHash = password_hash($password, PASSWORD_HASH_ALGO);
 
     try {
         $stmtInsert = $pdoUsuarios->prepare(
@@ -314,12 +373,14 @@ function manejarRegistro(PDO $pdoUsuarios, array $data): never
 
     session_regenerate_id(true);
     $_SESSION['usuario_id'] = $nuevoUsuarioId;
+    $csrfToken = rotateCsrfToken();
 
     jsonResponse([
         'success'       => true,
         'mensaje'       => 'Cuenta creada correctamente.',
         'authenticated' => true,
         'usuario'       => obtenerUsuarioPublico($pdoUsuarios, $nuevoUsuarioId),
+        'csrf_token'    => $csrfToken,
     ], 201);
 }
 
@@ -329,19 +390,35 @@ function manejarRegistro(PDO $pdoUsuarios, array $data): never
 function manejarActualizarPerfil(PDO $pdoUsuarios, array $data): never
 {
     requireHttpMethod('POST');
+    requireCsrfProtection();
 
     $usuarioId     = requireAuthenticatedUserId('Debes iniciar sesión para editar tu perfil.');
     $perfil        = validarCamposPerfil($data);
     $dbOperaciones = DB_NAME_OPERACIONES;
     $dbPrograma    = DB_NAME_PROGRAMA;
+    $ip            = obtenerIpCliente();
+    $userKey       = hash('sha256', 'uid:' . $usuarioId);
 
-    $stmtUser = $pdoUsuarios->prepare('SELECT id, password_hash FROM usuarios WHERE id = ?');
+    $espera = max(
+        segundosHastaReintento($pdoUsuarios, 'perfil', $ip, $userKey, PERFIL_MAX_FALLOS, PERFIL_VENTANA_MINUTOS),
+        segundosHastaReintento($pdoUsuarios, 'perfil', null, $userKey, PERFIL_MAX_FALLOS, PERFIL_VENTANA_MINUTOS)
+    );
+    if ($espera > 0) {
+        responderDemasiadosIntentos($espera);
+    }
+
+    $stmtUser = $pdoUsuarios->prepare('SELECT id, email, password_hash FROM usuarios WHERE id = ?');
     $stmtUser->execute([$usuarioId]);
     $userRow = $stmtUser->fetch();
 
     if (!$userRow) {
         clearUserSession();
-        jsonError('La sesión ha caducado o el usuario no existe.', 401, ['requiere_autenticacion' => true]);
+        iniciarSesionSegura();
+        jsonError(
+            'La sesión ha caducado o el usuario no existe.',
+            401,
+            ['requiere_autenticacion' => true, 'csrf_token' => getCsrfToken()]
+        );
     }
 
     // Impedir borrar el nickname si participa en algún torneo activo
@@ -379,18 +456,22 @@ function manejarActualizarPerfil(PDO $pdoUsuarios, array $data): never
         $perfil['nickname'],
     ];
 
-    $passwordNueva  = (string) ($data['password_nueva'] ?? '');
-    $passwordActual = (string) ($data['password_actual'] ?? '');
+    $passwordNueva  = readStringField($data, 'password_nueva', false);
+    $passwordActual = readStringField($data, 'password_actual', false);
+    $emailCambiado  = mb_strtolower((string) $userRow['email']) !== $perfil['email'];
+    $passwordCambiada = $passwordNueva !== '';
 
-    if ($passwordNueva !== '') {
+    if ($emailCambiado || $passwordCambiada) {
         if ($passwordActual === '' || strlen($passwordActual) > 255 || !password_verify($passwordActual, $userRow['password_hash'])) {
-            jsonError('La contraseña actual no es correcta.', 401);
+            registrarIntento($pdoUsuarios, 'perfil', $ip, $userKey);
+            jsonError('La contraseña actual es obligatoria y debe ser correcta para cambiar tu correo o contraseña.', 401);
         }
-        if (mb_strlen($passwordNueva) < PASSWORD_MIN_LENGTH || strlen($passwordNueva) > 255) {
-            jsonError('La nueva contraseña debe tener entre ' . PASSWORD_MIN_LENGTH . ' y 255 caracteres.', 400);
-        }
+    }
+
+    if ($passwordCambiada) {
+        validarFortalezaPassword($passwordNueva);
         $camposSet[] = 'password_hash = ?';
-        $valores[]   = password_hash($passwordNueva, PASSWORD_DEFAULT);
+        $valores[]   = password_hash($passwordNueva, PASSWORD_HASH_ALGO);
     }
 
     $valores[] = $usuarioId;
@@ -401,9 +482,16 @@ function manejarActualizarPerfil(PDO $pdoUsuarios, array $data): never
         $stmtUpdate->execute($valores);
     } catch (PDOException $e) {
         if (esErrorClaveDuplicada($e)) {
+            registrarIntento($pdoUsuarios, 'perfil', $ip, $userKey);
             jsonError('Ya existe otra cuenta registrada con ese correo electrónico.', 409);
         }
         throw $e;
+    }
+
+    if ($emailCambiado || $passwordCambiada) {
+        limpiarIntentosFallidos($pdoUsuarios, 'perfil', $ip, $userKey);
+        session_regenerate_id(true);
+        rotateCsrfToken();
     }
 
     jsonResponse([
@@ -411,6 +499,7 @@ function manejarActualizarPerfil(PDO $pdoUsuarios, array $data): never
         'mensaje'       => 'Tus datos se han actualizado correctamente.',
         'authenticated' => true,
         'usuario'       => obtenerUsuarioPublico($pdoUsuarios, $usuarioId),
+        'csrf_token'    => getCsrfToken(),
     ]);
 }
 
@@ -420,12 +509,15 @@ function manejarActualizarPerfil(PDO $pdoUsuarios, array $data): never
 function manejarEliminarCuenta(PDO $pdoUsuarios, array $data): never
 {
     requireHttpMethod('POST');
+    requireCsrfProtection();
 
     $usuarioId     = requireAuthenticatedUserId('Debes iniciar sesión para eliminar tu cuenta.');
-    $password      = (string) ($data['password'] ?? '');
+    $password      = readStringField($data, 'password', false);
     $dbUsuarios    = DB_NAME_USUARIOS;
     $dbPrograma    = DB_NAME_PROGRAMA;
     $dbOperaciones = DB_NAME_OPERACIONES;
+    $ip            = obtenerIpCliente();
+    $userKey       = hash('sha256', 'uid:' . $usuarioId);
 
     if ($password === '') {
         jsonError('Introduce tu contraseña actual para confirmar la eliminación de tu cuenta.', 400);
@@ -433,6 +525,14 @@ function manejarEliminarCuenta(PDO $pdoUsuarios, array $data): never
 
     if (strlen($password) > 255) {
         jsonError('La contraseña introducida no es correcta.', 401);
+    }
+
+    $espera = max(
+        segundosHastaReintento($pdoUsuarios, 'baja', $ip, $userKey, BAJA_MAX_FALLOS, BAJA_VENTANA_MINUTOS),
+        segundosHastaReintento($pdoUsuarios, 'baja', null, $userKey, BAJA_MAX_FALLOS, BAJA_VENTANA_MINUTOS)
+    );
+    if ($espera > 0) {
+        responderDemasiadosIntentos($espera);
     }
 
     $pdoUsuarios->beginTransaction();
@@ -471,11 +571,13 @@ function manejarEliminarCuenta(PDO $pdoUsuarios, array $data): never
     if (!$userRow) {
         $pdoUsuarios->rollBack();
         clearUserSession();
-        jsonError('La cuenta ya no existe.', 404, ['authenticated' => false]);
+        iniciarSesionSegura();
+        jsonError('La cuenta ya no existe.', 404, ['authenticated' => false, 'csrf_token' => getCsrfToken()]);
     }
 
     if (!password_verify($password, $userRow['password_hash'])) {
         $pdoUsuarios->rollBack();
+        registrarIntento($pdoUsuarios, 'baja', $ip, $userKey);
         jsonError('La contraseña introducida no es correcta.', 401);
     }
 
@@ -490,11 +592,13 @@ function manejarEliminarCuenta(PDO $pdoUsuarios, array $data): never
 
     $pdoUsuarios->commit();
     clearUserSession();
+    iniciarSesionSegura();
 
     jsonResponse([
         'success'       => true,
         'authenticated' => false,
         'mensaje'       => 'Tu cuenta ha sido eliminada definitivamente.',
+        'csrf_token'    => getCsrfToken(),
     ]);
 }
 
@@ -504,18 +608,24 @@ function manejarEliminarCuenta(PDO $pdoUsuarios, array $data): never
 function manejarLogout(): never
 {
     requireHttpMethod('POST');
+    requireCsrfProtection();
 
     clearUserSession();
+    iniciarSesionSegura();
+
     jsonResponse([
         'success'       => true,
         'authenticated' => false,
         'mensaje'       => 'Sesión cerrada correctamente.',
+        'csrf_token'    => getCsrfToken(),
     ]);
 }
 
 $pdoUsuarios = dbUsuarios();
 $data        = getRequestData();
-$action      = trim((string) ($_GET['action'] ?? $data['action'] ?? ''));
+$action      = isset($_GET['action'])
+    ? readStringField($_GET, 'action')
+    : readStringField($data, 'action');
 
 try {
     match ($action) {

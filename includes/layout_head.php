@@ -1,9 +1,18 @@
 <?php
 declare(strict_types=1);
 
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+
 // includes/layout_head.php
-$escBaseUrl = htmlspecialchars($baseUrl ?? '', ENT_QUOTES, 'UTF-8');
-$escTitle   = htmlspecialchars((string) ($pageTitle ?? (SITE_TITLE ?? 'Game Week 2027')), ENT_QUOTES, 'UTF-8');
+enviarCabecerasSeguridad(false);
+iniciarSesionSegura();
+
+$escBaseUrl = e($baseUrl ?? '');
+$escTitle   = e((string) ($pageTitle ?? (SITE_TITLE ?? 'Game Week 2027')));
+$escCsrf    = e(getCsrfToken());
 
 $commonStyles = [
     'css/style.css',
@@ -21,12 +30,13 @@ $extraStylesList = is_array($extraStyles ?? null) ? $extraStyles : [];
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="gw-base-url" content="<?= $escBaseUrl ?>">
+  <meta name="csrf-token" content="<?= $escCsrf ?>">
   <title><?= $escTitle ?></title>
 
 <?php foreach ($commonStyles as $stylePath): ?>
-  <link rel="stylesheet" href="<?= $escBaseUrl ?>/<?= htmlspecialchars($stylePath, ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="<?= $escBaseUrl ?>/<?= e($stylePath) ?>">
 <?php endforeach; ?>
 <?php foreach ($extraStylesList as $stylePath): ?>
-  <link rel="stylesheet" href="<?= $escBaseUrl ?>/<?= htmlspecialchars((string) $stylePath, ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="stylesheet" href="<?= $escBaseUrl ?>/<?= e((string) $stylePath) ?>">
 <?php endforeach; ?>
 </head>

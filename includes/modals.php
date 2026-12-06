@@ -1,3 +1,9 @@
+<?php
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+?>
 <!-- includes/modals.php -->
 
 <!-- 1. MODAL INICIAR SESIÓN -->
@@ -220,7 +226,7 @@
 
       <div class="gw-form-row">
         <div class="gw-field">
-          <label for="perfil-pass-actual">Contraseña actual (solo si la cambias)</label>
+          <label for="perfil-pass-actual">Contraseña actual (si cambias email o clave)</label>
           <input type="password" id="perfil-pass-actual" name="password_actual" autocomplete="current-password">
         </div>
         <div class="gw-field">
