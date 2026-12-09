@@ -156,9 +156,10 @@ function formatearInscripcion(
     ?int $posicionEspera,
     DateTimeImmutable $ahora
 ): array {
-    $inscripcionId = (int) $fila['inscripcion_id'];
-    $actividadId   = (int) $fila['actividad_id'];
-    $finalizada    = new DateTimeImmutable($fila['fecha_fin']) < $ahora;
+    $inscripcionId      = (int) $fila['inscripcion_id'];
+    $actividadId        = (int) $fila['actividad_id'];
+    $finalizada         = new DateTimeImmutable($fila['fecha_fin']) < $ahora;
+    $inscripcionCerrada = new DateTimeImmutable($fila['fecha_inicio']) <= $ahora;
 
     return [
         'inscripcion_id'        => $inscripcionId,
@@ -170,6 +171,7 @@ function formatearInscripcion(
         'fecha_inicio'          => $fila['fecha_inicio'],
         'fecha_fin'             => $fila['fecha_fin'],
         'finalizada'            => $finalizada,
+        'inscripcion_cerrada'   => $inscripcionCerrada,
         'sala'                  => mapSalaDto($fila),
         'torneo'                => $fila['tipo'] === 'torneo' ? [
             'videojuego' => $fila['videojuego_nombre'],

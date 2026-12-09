@@ -16,7 +16,7 @@ if (!defined('GW_APP')) {
   </div>
 
   <div id="torneos-grid" class="torneos-grid">
-    <div class="programa-empty">Cargando torneos oficiales...</div>
+    <div class="programa-empty gw-loading-state"><span class="gw-spinner" aria-hidden="true"></span><span>Cargando torneos oficiales...</span></div>
   </div>
 
   <div id="clasificacion" class="clasificacion-block">

@@ -44,7 +44,16 @@
   }
 
   async function requestJson(url, options) {
-    var resp = await fetch(resolveUrl(url), Object.assign({ credentials: 'same-origin' }, options || {}));
+    var resp;
+    try {
+      resp = await fetch(resolveUrl(url), Object.assign({ credentials: 'same-origin' }, options || {}));
+    } catch (networkErr) {
+      var netError = new Error('No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.');
+      netError.status = 0;
+      netError.isNetworkError = true;
+      throw netError;
+    }
+
     var data = null;
     try {
       data = await resp.json();
@@ -61,7 +70,14 @@
     }
 
     if (!resp.ok || !data || data.success === false) {
-      var error = new Error((data && data.error) || 'Ha ocurrido un error inesperado.');
+      var rawMsg = (data && data.error) || 'Ha ocurrido un error inesperado.';
+      var isCsrfError = resp.status === 403 && data && (
+        data.code === 'csrf_invalid' || /csrf|token de seguridad/i.test(String(rawMsg))
+      );
+      var msg = isCsrfError
+        ? 'Tu sesión de seguridad ha caducado. Recarga la página e inténtalo de nuevo.'
+        : rawMsg;
+      var error = new Error(msg);
       error.status = resp.status;
       error.payload = data || {};
       if (resp.status === 401 && data && data.requiere_autenticacion) {
@@ -288,18 +304,72 @@
   }
 
   function updateInscripcionesBadge() {
-    var badge = document.getElementById('badge-mis-inscripciones');
-    if (!badge) return;
     var activas = AppState.misInscripciones.filter(function (i) {
       return i.estado !== 'cancelada';
     }).length;
-    if (AppState.usuario && activas > 0) {
-      badge.textContent = String(activas);
-      badge.classList.remove('is-hidden');
-    } else {
-      badge.textContent = '0';
-      badge.classList.add('is-hidden');
+    var show = Boolean(AppState.usuario && activas > 0);
+    ['badge-mis-inscripciones', 'badge-header-user'].forEach(function (id) {
+      var badge = document.getElementById(id);
+      if (!badge) return;
+      badge.textContent = show ? String(activas) : '0';
+      badge.classList.toggle('is-hidden', !show);
+    });
+  }
+
+  function getToastRegion() {
+    var region = document.getElementById('gw-toast-region');
+    if (!region) {
+      region = document.createElement('div');
+      region.id = 'gw-toast-region';
+      region.className = 'gw-toast-region';
+      region.setAttribute('role', 'status');
+      region.setAttribute('aria-live', 'polite');
+      document.body.appendChild(region);
     }
+    return region;
+  }
+
+  function showToast(message, type) {
+    if (!message) return;
+    var region = getToastRegion();
+    var item = document.createElement('div');
+    var kind = type === 'error' ? 'is-error' : (type === 'warning' ? 'is-warning' : 'is-success');
+    item.className = 'gw-alert ' + kind;
+    item.textContent = message;
+    region.replaceChildren(item);
+    setTimeout(function () {
+      if (item.isConnected) {
+        item.remove();
+      }
+    }, 5500);
+  }
+
+  async function copyText(text) {
+    var value = String(text || '');
+    if (!value) return false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch (err) {
+        // Fallback con textarea temporal
+      }
+    }
+    var temp = document.createElement('textarea');
+    temp.value = value;
+    temp.setAttribute('readonly', '');
+    temp.style.position = 'fixed';
+    temp.style.opacity = '0';
+    document.body.appendChild(temp);
+    temp.select();
+    var ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (err) {
+      ok = false;
+    }
+    temp.remove();
+    return ok;
   }
 
   async function requestEnroll(actividadId) {
@@ -330,8 +400,37 @@
     }
   }
 
-  // Cierre global de modales por backdrop, botón data-close-modal y Escape
+  // Cierre global de modales, copia de código y reintento de actividades
   document.addEventListener('click', function (e) {
+    var copyBtn = e.target.closest('[data-copy-code]');
+    if (copyBtn) {
+      var code = copyBtn.getAttribute('data-copy-code') || '';
+      copyText(code).then(function (ok) {
+        if (!ok) {
+          showToast('No se pudo copiar el código al portapapeles.', 'error');
+          return;
+        }
+        copyBtn.classList.add('is-copied');
+        copyBtn.textContent = 'Copiado ✓';
+        setTimeout(function () {
+          if (copyBtn.isConnected) {
+            copyBtn.classList.remove('is-copied');
+            copyBtn.textContent = 'Copiar';
+          }
+        }, 2000);
+      });
+      return;
+    }
+
+    var retryBtn = e.target.closest('[data-retry-activities]');
+    if (retryBtn) {
+      emit('gw:activities-loading');
+      loadActividades().catch(function (err) {
+        emit('gw:activities-error', { error: err });
+      });
+      return;
+    }
+
     var closer = e.target.closest('[data-close-modal]');
     if (closer) {
       var id = closer.getAttribute('data-close-modal');
@@ -356,6 +455,7 @@
 
   window.GW = Object.assign(window.GW || {}, {
     AppState: AppState,
+    resolveUrl: resolveUrl,
     getCsrfToken: getCsrfToken,
     setCsrfToken: setCsrfToken,
     escapeHtml: escapeHtml,
@@ -367,6 +467,8 @@
     closeAllModals: closeAllModals,
     showAlert: showAlert,
     hideAlert: hideAlert,
+    showToast: showToast,
+    copyText: copyText,
     getTipoLabel: getTipoLabel,
     clearLocalSessionState: clearLocalSessionState,
     handleSessionExpired: handleSessionExpired,

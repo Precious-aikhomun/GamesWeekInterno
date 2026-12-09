@@ -321,6 +321,7 @@ function formatearActividad(
     $plazasDisponibles = $aforoMaximo !== null ? max(0, $aforoMaximo - $plazasOcupadas) : null;
     $aforoCompleto     = $aforoMaximo !== null && $plazasOcupadas >= $aforoMaximo;
     $finalizada        = new DateTimeImmutable($fila['fecha_fin']) < $ahora;
+    $inscripcionCerrada = new DateTimeImmutable($fila['fecha_inicio']) <= $ahora;
 
     $torneo = null;
     if ($fila['tipo'] === 'torneo' && $fila['videojuego_id'] !== null) {
@@ -349,6 +350,7 @@ function formatearActividad(
         'fecha_inicio'         => $fila['fecha_inicio'],
         'fecha_fin'            => $fila['fecha_fin'],
         'finalizada'           => $finalizada,
+        'inscripcion_cerrada'  => $inscripcionCerrada,
         'requiere_inscripcion' => ((int) $fila['requiere_inscripcion']) === 1,
         'aforo_maximo'         => $aforoMaximo,
         'plazas_ocupadas'      => $plazasOcupadas,

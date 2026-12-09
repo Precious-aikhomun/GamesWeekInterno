@@ -21,6 +21,18 @@
   var currentActividad = null;
   var modalSessionSeq = 0;
 
+  function calcularEdadEnFecha(fechaNacIso, fechaRefSql) {
+    if (!fechaNacIso || !/^\d{4}-\d{2}-\d{2}$/.test(String(fechaNacIso))) return null;
+    var nacParts = String(fechaNacIso).split('-').map(Number);
+    var refDate = GW.parseDateTime(fechaRefSql) || new Date();
+    var edad = refDate.getFullYear() - nacParts[0];
+    var mDiff = (refDate.getMonth() + 1) - nacParts[1];
+    if (mDiff < 0 || (mDiff === 0 && refDate.getDate() < nacParts[2])) {
+      edad -= 1;
+    }
+    return edad;
+  }
+
   function findOverlappingActivities(actividad) {
     var start = GW.parseDateTime(actividad.fecha_inicio);
     var end = GW.parseDateTime(actividad.fecha_fin);
@@ -72,6 +84,19 @@
         + '<div><strong>Formato:</strong> ' + GW.escapeHtml(actividad.torneo.formato) + '</div>';
     }
 
+    var requisitosExtra = '';
+    if (actividad.datos_extra && actividad.datos_extra.requisitos && actividad.datos_extra.requisitos !== 'Ninguno') {
+      requisitosExtra = '<div><strong>Requisitos:</strong> ' + GW.escapeHtml(actividad.datos_extra.requisitos) + '</div>';
+    }
+
+    var reglasHtml = '';
+    if (actividad.torneo && actividad.torneo.reglas) {
+      reglasHtml =
+        '<details class="insc-reglas"><summary>Ver reglas del torneo</summary><p>'
+        + GW.escapeHtml(actividad.torneo.reglas)
+        + '</p></details>';
+    }
+
     summaryEl.innerHTML =
       '<div class="activity-badges">' + badges + '</div>'
       + '<h3>' + GW.escapeHtml(actividad.titulo) + '</h3>'
@@ -81,7 +106,9 @@
       + '<div><strong>Sala:</strong> ' + GW.escapeHtml(salaTxt) + '</div>'
       + '<div>' + plazasHtml + '</div>'
       + torneoExtra
-      + '</div>';
+      + requisitosExtra
+      + '</div>'
+      + reglasHtml;
   }
 
   function openInscripcionModal(actividad) {
@@ -137,9 +164,33 @@
     if (actionsPending) actionsPending.classList.remove('is-hidden');
     if (actionsDone) actionsDone.classList.add('is-hidden');
 
+    var bloqueada = false;
+    var bloqueoMsg = '';
+    var bloqueoBtnTxt = '';
+
+    if (actividad.finalizada || actividad.inscripcion_cerrada) {
+      bloqueada = true;
+      bloqueoMsg = 'El plazo de inscripción para esta actividad ya ha cerrado.';
+      bloqueoBtnTxt = 'Inscripción cerrada';
+    } else if (esTorneo && actividad.torneo && actividad.torneo.videojuego && actividad.torneo.videojuego.pegi > 3) {
+      var pegi = Number(actividad.torneo.videojuego.pegi);
+      var edad = GW.AppState.usuario ? calcularEdadEnFecha(GW.AppState.usuario.fecha_nacimiento, actividad.fecha_inicio) : null;
+      if (edad !== null && edad < pegi) {
+        bloqueada = true;
+        bloqueoMsg = 'Este torneo requiere edad mínima PEGI ' + pegi + ' en la fecha del evento.';
+        bloqueoBtnTxt = 'No cumple edad mínima';
+      }
+    }
+
+    if (bloqueada) {
+      GW.showAlert(errorEl, bloqueoMsg, 'error');
+    }
+
     if (btnSubmit) {
-      btnSubmit.disabled = false;
-      btnSubmit.textContent = actividad.aforo_completo ? 'Apuntarme a lista de espera' : 'Confirmar inscripción';
+      btnSubmit.disabled = bloqueada;
+      btnSubmit.textContent = bloqueada
+        ? bloqueoBtnTxt
+        : (actividad.aforo_completo ? 'Apuntarme a lista de espera' : 'Confirmar inscripción');
     }
 
     GW.openModal('modal-inscripcion');
@@ -195,7 +246,10 @@
               '<strong>' + GW.escapeHtml(res.mensaje) + '</strong>'
               + '<div class="insc-ticket">'
               + '<span>' + badgeEstado + ' · Código de acceso:</span>'
+              + '<div class="insc-ticket-actions">'
               + '<code>' + GW.escapeHtml(res.codigo_acceso) + '</code>'
+              + '<button type="button" class="btn-copy-code" data-copy-code="' + GW.escapeHtml(res.codigo_acceso) + '">Copiar</button>'
+              + '</div>'
               + '</div>';
           }
 

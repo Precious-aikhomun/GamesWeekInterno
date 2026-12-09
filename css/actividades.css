@@ -110,6 +110,17 @@
   gap: 10px;
 }
 
+.act-pill--link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.act-cta-slot {
+  display: flex;
+  align-items: center;
+}
+
 .act-brackets-wrap .bracket-round {
   background: var(--surface-recessed, #121319);
   border: var(--border-recessed, 1px solid rgba(255, 255, 255, 0.08));

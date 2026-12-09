@@ -4,6 +4,8 @@ if (!defined('GW_APP')) {
     exit('Acceso denegado.');
 }
 $escBaseUrl = e($baseUrl ?? '');
+$hasSessionUser = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_INT) !== false
+    && (int) ($_SESSION['usuario_id'] ?? 0) > 0;
 ?>
 <!-- includes/header.php -->
 <header class="site-header">
@@ -34,9 +36,9 @@ $escBaseUrl = e($baseUrl ?? '');
         <li><a href="<?= $escBaseUrl ?>/#como-llegar">Cómo llegar</a></li>
 
         <li class="menu-auth" id="header-auth">
-          <button type="button" class="btn-header-auth" id="btn-open-login">Iniciar sesión</button>
+          <button type="button" class="btn-header-auth<?= $hasSessionUser ? ' is-hidden' : '' ?>" id="btn-open-login">Iniciar sesión</button>
 
-          <div class="user-menu is-hidden" id="user-menu">
+          <div class="user-menu<?= $hasSessionUser ? '' : ' is-hidden' ?>" id="user-menu">
             <button
               type="button"
               class="user-menu-btn"
@@ -47,6 +49,7 @@ $escBaseUrl = e($baseUrl ?? '');
             >
               <span class="user-avatar-dot" id="user-avatar-initial" aria-hidden="true">U</span>
               <span class="user-display-name" id="user-display-name">Usuario</span>
+              <span class="badge-count user-btn-badge is-hidden" id="badge-header-user" aria-hidden="true">0</span>
               <span class="user-caret" aria-hidden="true">▾</span>
             </button>
 

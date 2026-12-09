@@ -28,7 +28,7 @@ if (!defined('GW_APP')) {
       </address>
 
       <div class="llegar-transporte">
-        <p class="llegar-label">Cómo llegar:</p>
+        <p class="llegar-label">Transporte y acceso</p>
         <ul>
           <li>
             <span class="llegar-icon" aria-hidden="true">🚇</span>
@@ -40,7 +40,7 @@ if (!defined('GW_APP')) {
           </li>
           <li>
             <span class="llegar-icon" aria-hidden="true">🎟️</span>
-            <span><strong>Acceso al torneo:</strong> entrada principal, planta baja (Aula 2 Tech / Arena Gaming).</span>
+            <span><strong>Acceso al torneo:</strong> entrada principal, Planta 5 (Arena PS5, Auditorio Tech, Aula Dev Lab y Zona Indie &amp; Cosplay).</span>
           </li>
         </ul>
       </div>

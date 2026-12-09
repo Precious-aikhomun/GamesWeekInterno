@@ -138,7 +138,7 @@ if (!defined('GW_APP')) {
         <div class="gw-field gw-field--spaced is-hidden" id="insc-equipo-group">
           <label for="insc-equipo">Nombre del equipo (opcional)</label>
           <input type="text" id="insc-equipo" name="nombre_equipo" maxlength="100" placeholder="Ej. CCC Legends">
-          <small>Indica el nombre de tu equipo si compites con escuadra.</small>
+          <small>Opcional si compites en solitario (te asignaremos equipo) o indica el nombre de tu escuadra si ya tienes equipo.</small>
         </div>
       </div>
 

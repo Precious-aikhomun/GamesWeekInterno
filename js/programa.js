@@ -102,6 +102,9 @@
         + act.ponentes.map(function (p) { return GW.escapeHtml(p.nombre + ' ' + p.apellidos); }).join(', ')
         + '</div>';
     }
+    var salaTxt = (act.sala && act.sala.nombre)
+      ? '<div class="activity-room">Sala: ' + GW.escapeHtml(act.sala.nombre) + '</div>'
+      : '';
 
     var capacityTxt = '';
     var capacityCls = 'capacity-text';
@@ -120,12 +123,14 @@
     if (act.finalizada) {
       btnHtml = '<button type="button" class="btn-apuntarme" disabled>Finalizada</button>';
     } else if (!act.requiere_inscripcion) {
-      btnHtml = '<button type="button" class="btn-apuntarme is-free" disabled>Entrada libre</button>';
+      btnHtml = '<span class="badge-tag is-track">Entrada libre</span>';
     } else if (miInsc) {
       var cls = miInsc.estado === 'lista_espera' ? 'is-waitlist' : 'is-enrolled';
       var lbl = miInsc.estado === 'lista_espera' ? 'En espera' : '✓ Apuntado';
       btnHtml = '<button type="button" class="btn-apuntarme ' + cls + '" data-enroll-id="'
         + GW.escapeHtml(act.id) + '">' + lbl + '</button>';
+    } else if (act.inscripcion_cerrada) {
+      btnHtml = '<button type="button" class="btn-apuntarme" disabled>En curso / Cerrado</button>';
     } else {
       var ctaLbl = act.aforo_completo ? 'Lista de espera' : 'Apuntarme';
       btnHtml = '<button type="button" class="btn-apuntarme" data-enroll-id="'
@@ -143,6 +148,7 @@
       + '  <div class="activity-badges">' + badges + '</div>'
       + '  <h4 class="activity-title">' + GW.escapeHtml(act.titulo) + '</h4>'
       + '  <p class="activity-desc">' + GW.escapeHtml(act.descripcion) + '</p>'
+      + salaTxt
       + ponentesTxt
       + '</div>'
       + '<div class="activity-footer">'
@@ -183,7 +189,7 @@
       + '<h3 class="programa-day-heading">' + GW.escapeHtml(GW.formatDayHeading(dayKey)) + '</h3>'
       + '<div class="schedule-table-wrap">'
       + '<div class="schedule-grid" data-cols="' + activeRooms.length + '">'
-      + '<div class="schedule-time-label">Hora</div>';
+      + '<div class="schedule-time-label schedule-corner-label">Hora</div>';
 
     activeRooms.forEach(function (room) {
       html += '<div class="schedule-col-header">'
@@ -226,8 +232,18 @@
     }
 
     if (filtered.length === 0) {
+      var recoveryBtns = '';
+      if (selectedDay !== 'all') {
+        recoveryBtns += '<button type="button" class="btn-secondary-modal" data-programa-action="all-days">Ver en todos los días</button>';
+      }
+      if (selectedFilter !== 'all') {
+        recoveryBtns += '<button type="button" class="btn-secondary-modal" data-programa-action="reset">Restablecer filtros</button>';
+      }
       gridContainer.innerHTML =
-        '<div class="programa-empty">No hay actividades que coincidan con el día o filtro seleccionado.</div>';
+        '<div class="programa-empty">'
+        + '<p>No hay actividades que coincidan con el día o filtro seleccionado.</p>'
+        + (recoveryBtns ? '<div class="programa-empty-actions">' + recoveryBtns + '</div>' : '')
+        + '</div>';
       return;
     }
 
@@ -255,12 +271,34 @@
       var btn = e.target.closest('[data-filter-key]');
       if (!btn) return;
       selectedFilter = btn.getAttribute('data-filter-key');
+      if (selectedDay !== 'all') {
+        var acts = GW.AppState.actividades;
+        var hasInSelectedDay = acts.some(function (a) {
+          return matchesFilter(a) && String(a.fecha_inicio || '').slice(0, 10) === selectedDay;
+        });
+        if (!hasInSelectedDay && acts.some(matchesFilter)) {
+          selectedDay = 'all';
+        }
+      }
       renderPrograma();
     });
   }
 
   if (gridContainer) {
     gridContainer.addEventListener('click', function (e) {
+      var actionBtn = e.target.closest('[data-programa-action]');
+      if (actionBtn) {
+        var action = actionBtn.getAttribute('data-programa-action');
+        if (action === 'all-days') {
+          selectedDay = 'all';
+        } else if (action === 'reset') {
+          selectedDay = 'all';
+          selectedFilter = 'all';
+        }
+        renderPrograma();
+        return;
+      }
+
       var btn = e.target.closest('[data-enroll-id]');
       if (!btn || btn.disabled) return;
       GW.requestEnroll(btn.getAttribute('data-enroll-id'));
@@ -276,19 +314,44 @@
     renderPrograma();
   });
 
-  document.addEventListener('gw:activities-updated', renderPrograma);
+  function renderLoading() {
+    if (feedbackEl) {
+      GW.hideAlert(feedbackEl);
+    }
+    if (gridContainer) {
+      gridContainer.innerHTML =
+        '<div class="programa-empty gw-loading-state"><span class="gw-spinner" aria-hidden="true"></span><span>Cargando programación oficial de Game Week 2027...</span></div>';
+    }
+  }
+
+  function renderError(err) {
+    if (gridContainer) {
+      gridContainer.innerHTML =
+        '<div class="programa-empty">'
+        + '<p>No se ha podido cargar el programa en este momento.</p>'
+        + '<div class="programa-empty-actions">'
+        + '<button type="button" class="btn-secondary-modal" data-retry-activities="1">Reintentar</button>'
+        + '</div>'
+        + '</div>';
+    }
+    if (feedbackEl && err && err.message) {
+      GW.showAlert(feedbackEl, err.message, 'error');
+    }
+  }
+
+  document.addEventListener('gw:activities-loading', renderLoading);
+  document.addEventListener('gw:activities-updated', function () {
+    if (feedbackEl) GW.hideAlert(feedbackEl);
+    renderPrograma();
+  });
+  document.addEventListener('gw:activities-error', function (e) {
+    renderError(e.detail && e.detail.error);
+  });
 
   document.addEventListener('DOMContentLoaded', async function () {
     try {
       await GW.loadActividades();
     } catch (err) {
-      if (gridContainer) {
-        gridContainer.innerHTML =
-          '<div class="programa-empty">No se ha podido cargar el programa en este momento. Comprueba la conexión con la base de datos.</div>';
-      }
-      if (feedbackEl) {
-        GW.showAlert(feedbackEl, err.message, 'error');
-      }
       GW.emit('gw:activities-error', { error: err });
     }
   });

@@ -105,14 +105,19 @@
     openLoginModal(msg);
   }
 
-  async function handlePostAuthSuccess(usuario) {
+  async function handlePostAuthSuccess(usuario, activeSubmitBtn) {
     var pendingId = GW.AppState.pendingActivityId;
     GW.AppState.pendingActivityId = null;
 
     GW.AppState.usuario = usuario;
     updateHeaderAuth();
-    GW.closeAllModals();
-    setContextMessage('');
+
+    if (pendingId && activeSubmitBtn) {
+      activeSubmitBtn.textContent = 'Cargando inscripción...';
+    } else {
+      GW.closeAllModals();
+      setContextMessage('');
+    }
 
     await Promise.all([
       GW.loadActividades().catch(function () { return []; }),
@@ -122,11 +127,14 @@
     GW.emit('gw:auth-changed', { usuario: usuario });
 
     if (pendingId) {
+      setContextMessage('');
       var actividad = GW.findActividadById(pendingId);
       if (actividad && !actividad.mi_inscripcion && typeof GW.openInscripcionModal === 'function') {
         GW.openInscripcionModal(actividad);
       } else if (actividad && actividad.mi_inscripcion && typeof GW.openMisInscripciones === 'function') {
         GW.openMisInscripciones();
+      } else {
+        GW.closeAllModals();
       }
     }
   }
@@ -193,7 +201,7 @@
           password: password,
         });
         formLogin.reset();
-        await handlePostAuthSuccess(res.usuario);
+        await handlePostAuthSuccess(res.usuario, btnSubmitLogin);
       } catch (err) {
         GW.showAlert(loginError, err.message, 'error');
       } finally {
@@ -246,7 +254,7 @@
       try {
         var res = await GW.apiPost('api/auth.php?action=register', payload);
         formRegister.reset();
-        await handlePostAuthSuccess(res.usuario);
+        await handlePostAuthSuccess(res.usuario, btnSubmitRegister);
       } catch (err) {
         GW.showAlert(registerError, err.message, 'error');
       } finally {
@@ -269,6 +277,7 @@
       }
       GW.clearLocalSessionState();
       GW.closeAllModals();
+      GW.showToast('Has cerrado sesión correctamente.', 'success');
       await GW.loadActividades().catch(function () { return []; });
       GW.emit('gw:auth-changed', { usuario: null });
     });

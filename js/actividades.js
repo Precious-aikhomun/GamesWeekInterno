@@ -4,7 +4,6 @@
 
   const MAPA_HASH_FILTRO = Object.freeze({
     '#actividades-torneos': 'torneos',
-    '#actividades-clasificacion': 'clasificacion',
     '#actividades-dia-indie': 'dia_indie',
     '#actividades-novedades': 'novedades',
   });
@@ -21,7 +20,6 @@
     estado: document.getElementById('actividades-estado'),
     filtros: document.getElementById('actividades-filtros'),
     tplActividad: document.getElementById('tpl-actividad-card'),
-    tplClasificacion: document.getElementById('tpl-clasificacion-card'),
   };
 
   if (Object.values(dom).some((el) => !el)) {
@@ -29,7 +27,7 @@
   }
 
   const state = {
-    filtroActivo: 'torneos',
+    filtroActivo: 'dia_indie',
   };
 
   function obtenerActividades() {
@@ -68,14 +66,41 @@
 
   function obtenerTextoPlazas(act) {
     if (act.finalizada) return 'Finalizada';
-    if (act.mi_inscripcion) return `Inscrito (${act.mi_inscripcion.estado})`;
+    if (act.mi_inscripcion) {
+      return act.mi_inscripcion.estado === 'lista_espera'
+        ? 'Inscrito · En lista de espera'
+        : 'Inscrito · Confirmada';
+    }
     if (!act.requiere_inscripcion || act.aforo_maximo == null) return 'Entrada libre';
+    if (act.inscripcion_cerrada) return 'Inscripción cerrada';
     if (act.aforo_completo) return 'Aforo completo';
     return `${act.plazas_disponibles} / ${act.aforo_maximo} plazas`;
   }
 
-  function mostrarEstado(mensaje) {
-    dom.estado.textContent = mensaje;
+  function mostrarCargando() {
+    dom.estado.classList.add('gw-loading-state');
+    dom.estado.innerHTML = '<span class="gw-spinner" aria-hidden="true"></span><span>Cargando actividades...</span>';
+    dom.estado.hidden = false;
+    dom.grid.hidden = true;
+  }
+
+  function mostrarEstado(mensaje, conReintento) {
+    dom.estado.classList.remove('gw-loading-state');
+    if (conReintento) {
+      const p = document.createElement('p');
+      p.textContent = mensaje;
+      const actions = document.createElement('div');
+      actions.className = 'programa-empty-actions';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-secondary-modal';
+      btn.dataset.retryActivities = '1';
+      btn.textContent = 'Reintentar';
+      actions.appendChild(btn);
+      dom.estado.replaceChildren(p, actions);
+    } else {
+      dom.estado.textContent = mensaje;
+    }
     dom.estado.hidden = false;
     dom.grid.hidden = true;
   }
@@ -112,128 +137,56 @@
 
     const plazasEl = clon.querySelector('[data-field="plazas"]');
     plazasEl.textContent = obtenerTextoPlazas(act);
-    if (act.aforo_completo || act.finalizada) {
+    if (act.aforo_completo || act.finalizada || act.inscripcion_cerrada) {
       plazasEl.classList.add('is-full');
     }
 
-    const ctaEl = clon.querySelector('[data-field="cta"]');
-    if (act.tipo === 'torneo') {
-      ctaEl.href = '#programa';
-      ctaEl.dataset.programaFilter = 'torneo';
-      ctaEl.textContent = 'Apuntarme';
-    } else if (normalizar(act.tematica) === 'dia indie' || normalizar(act.tematica) === 'novedades') {
-      ctaEl.href = '#programa';
-      ctaEl.dataset.programaFilter = act.tematica;
-    }
-
-    return clon;
-  }
-
-  function crearElementoRonda(nombreRonda, duelos) {
-    const roundDiv = document.createElement('div');
-    roundDiv.className = 'bracket-round';
-
-    const h4 = document.createElement('h4');
-    h4.textContent = nombreRonda;
-    roundDiv.appendChild(h4);
-
-    duelos.forEach((p) => {
-      const box = document.createElement('div');
-      box.className = 'match-box';
-      if (p.estado_partida === 'en_juego') {
-        box.classList.add('is-live');
+    const ctaSlot = clon.querySelector('[data-field="cta-slot"]');
+    if (act.requiere_inscripcion) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-apuntarme';
+      if (act.finalizada) {
+        btn.disabled = true;
+        btn.textContent = 'Finalizada';
+      } else if (act.mi_inscripcion) {
+        btn.classList.add(act.mi_inscripcion.estado === 'lista_espera' ? 'is-waitlist' : 'is-enrolled');
+        btn.textContent = act.mi_inscripcion.estado === 'lista_espera' ? 'En espera' : '✓ Apuntado';
+        btn.dataset.enrollId = String(act.id);
+      } else if (act.inscripcion_cerrada) {
+        btn.disabled = true;
+        btn.textContent = 'En curso / Cerrado';
+      } else {
+        btn.textContent = act.aforo_completo ? 'Lista de espera' : 'Apuntarme';
+        btn.dataset.enrollId = String(act.id);
       }
-
-      const jugadores = [
-        { nombre: p.participante_1, puntos: p.puntos_1, id: p.inscripcion_1_id },
-        { nombre: p.participante_2, puntos: p.puntos_2, id: p.inscripcion_2_id },
-      ];
-
-      jugadores.forEach((jugador) => {
-        const row = document.createElement('div');
-        row.className = 'match-player';
-        if (!jugador.nombre) row.classList.add('is-empty');
-        if (p.ganador_inscripcion_id && p.ganador_inscripcion_id === jugador.id) {
-          row.classList.add('is-winner');
-        }
-
-        const nameSpan = document.createElement('span');
-        nameSpan.textContent = jugador.nombre || 'Por determinar';
-
-        const scoreSpan = document.createElement('span');
-        scoreSpan.className = 'match-score';
-        scoreSpan.textContent = jugador.nombre ? String(jugador.puntos ?? '-') : '-';
-
-        row.append(nameSpan, scoreSpan);
-        box.appendChild(row);
-      });
-
-      roundDiv.appendChild(box);
-    });
-
-    return roundDiv;
-  }
-
-  function crearTarjetaClasificacion(act) {
-    const clon = dom.tplClasificacion.content.cloneNode(true);
-    const partidas = Array.isArray(act.torneo?.partidas) ? act.torneo.partidas : [];
-
-    clon.querySelector('[data-field="videojuego"]').textContent = act.torneo?.videojuego?.nombre || 'eSports';
-    clon.querySelector('[data-field="formato"]').textContent = act.torneo?.formato || 'Eliminación directa';
-    clon.querySelector('[data-field="titulo"]').textContent = act.titulo || '';
-    clon.querySelector('[data-field="plazas"]').textContent = act.aforo_maximo != null
-      ? `${act.plazas_ocupadas ?? 0} / ${act.aforo_maximo} inscritos`
-      : `${act.plazas_ocupadas ?? 0} inscritos`;
-
-    const contenedorEl = clon.querySelector('[data-field="partidas"]');
-
-    if (partidas.length === 0) {
-      const emptyEl = document.createElement('div');
-      emptyEl.className = 'programa-empty';
-      emptyEl.textContent = 'Cuadro pendiente de sorteo.';
-      contenedorEl.appendChild(emptyEl);
+      ctaSlot.appendChild(btn);
     } else {
-      const rondas = new Map();
-      partidas.forEach((p) => {
-        const claveRonda = p.ronda || 'Ronda';
-        if (!rondas.has(claveRonda)) rondas.set(claveRonda, []);
-        rondas.get(claveRonda).push(p);
-      });
-
-      rondas.forEach((duelos, nombreRonda) => {
-        contenedorEl.appendChild(crearElementoRonda(nombreRonda, duelos));
-      });
+      const link = document.createElement('a');
+      link.href = '#programa';
+      link.className = 'btn act-btn-sm';
+      link.textContent = 'Ver en programa';
+      if (normalizar(act.tematica) === 'dia indie' || normalizar(act.tematica) === 'novedades') {
+        link.dataset.programaFilter = act.tematica;
+      }
+      ctaSlot.appendChild(link);
     }
-
-    const ctaEl = clon.querySelector('[data-field="cta"]');
-    ctaEl.addEventListener('click', (event) => {
-      event.preventDefault();
-      navegarAFiltro('torneos');
-    });
 
     return clon;
   }
 
   function renderizar() {
-    const esClasificacion = state.filtroActivo === 'clasificacion';
-    const predicado = esClasificacion
-      ? FILTROS_PREDICADOS.torneos
-      : (FILTROS_PREDICADOS[state.filtroActivo] || FILTROS_PREDICADOS.torneos);
-
+    const predicado = FILTROS_PREDICADOS[state.filtroActivo] || FILTROS_PREDICADOS.dia_indie;
     const items = obtenerActividades().filter(predicado);
 
     if (items.length === 0) {
-      mostrarEstado(
-        esClasificacion
-          ? 'No hay clasificaciones disponibles todavía.'
-          : 'No hay actividades disponibles en esta categoría.'
-      );
+      mostrarEstado('No hay actividades disponibles en esta categoría.', false);
       return;
     }
 
     const fragmento = document.createDocumentFragment();
     items.forEach((act) => {
-      fragmento.appendChild(esClasificacion ? crearTarjetaClasificacion(act) : crearTarjetaActividad(act));
+      fragmento.appendChild(crearTarjetaActividad(act));
     });
 
     dom.grid.replaceChildren(fragmento);
@@ -264,6 +217,10 @@
   }
 
   function sincronizarConHash() {
+    if (window.location.hash === '#actividades-clasificacion') {
+      document.getElementById('clasificacion')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
     const filtroDesdeHash = MAPA_HASH_FILTRO[window.location.hash];
     if (filtroDesdeHash) {
       navegarAFiltro(filtroDesdeHash);
@@ -271,13 +228,25 @@
   }
 
   dom.filtros.addEventListener('click', (event) => {
-    const boton = event.target.closest('.act-pill');
+    const boton = event.target.closest('.act-pill[data-filtro]');
     if (boton) seleccionarFiltro(boton.dataset.filtro);
+  });
+
+  dom.grid.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-enroll-id]');
+    if (!btn || btn.disabled) return;
+    window.GW?.requestEnroll(btn.dataset.enrollId);
   });
 
   document.addEventListener('click', (event) => {
     const enlace = event.target.closest('a[href*="#actividades-"]');
     if (!enlace) return;
+    if (enlace.hash === '#actividades-clasificacion') {
+      event.preventDefault();
+      window.history.replaceState(null, '', '#clasificacion');
+      document.getElementById('clasificacion')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
     const filtro = MAPA_HASH_FILTRO[enlace.hash];
     if (filtro) {
       event.preventDefault();
@@ -287,9 +256,10 @@
   });
 
   window.addEventListener('hashchange', sincronizarConHash);
+  document.addEventListener('gw:activities-loading', mostrarCargando);
   document.addEventListener('gw:activities-updated', renderizar);
   document.addEventListener('gw:activities-error', () => {
-    mostrarEstado('No se pudieron cargar las actividades en este momento.');
+    mostrarEstado('No se pudieron cargar las actividades en este momento.', true);
   });
 
   sincronizarConHash();

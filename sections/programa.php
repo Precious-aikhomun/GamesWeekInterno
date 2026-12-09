@@ -18,6 +18,7 @@ if (!defined('GW_APP')) {
   <div class="programa-controls">
     <div class="programa-days" id="programa-days" role="tablist" aria-label="Días del evento"></div>
     <div class="programa-filters" id="programa-filters" aria-label="Filtrar actividades">
+      <span class="programa-filter-label">Filtrar:</span>
       <button type="button" class="pill-btn is-filter is-active" data-filter-key="all">Todo</button>
       <button type="button" class="pill-btn is-filter" data-filter-key="charla">Charlas</button>
       <button type="button" class="pill-btn is-filter" data-filter-key="taller">Talleres</button>
@@ -31,6 +32,6 @@ if (!defined('GW_APP')) {
   <div class="inline-feedback is-hidden" id="programa-feedback" role="status" aria-live="polite"></div>
 
   <div id="programa-grid">
-    <div class="programa-empty">Cargando programación oficial de Game Week 2027...</div>
+    <div class="programa-empty gw-loading-state"><span class="gw-spinner" aria-hidden="true"></span><span>Cargando programación oficial de Game Week 2027...</span></div>
   </div>
 </section>

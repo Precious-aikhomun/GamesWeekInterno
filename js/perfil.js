@@ -137,24 +137,7 @@
         var res = await GW.apiPost('api/auth.php?action=delete_account', { password: password });
         GW.clearLocalSessionState();
         GW.closeAllModals();
-
-        var progFeedback = document.getElementById('programa-feedback');
-        if (progFeedback) {
-          GW.showAlert(progFeedback, res.mensaje, 'success');
-          progFeedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          setTimeout(function () {
-            GW.hideAlert(progFeedback);
-          }, 6000);
-        } else {
-          var toast = document.createElement('div');
-          toast.className = 'gw-alert is-success gw-toast';
-          toast.setAttribute('role', 'status');
-          toast.textContent = res.mensaje;
-          document.body.appendChild(toast);
-          setTimeout(function () {
-            toast.remove();
-          }, 6000);
-        }
+        GW.showToast(res.mensaje, 'success');
 
         await GW.loadActividades().catch(function () { return []; });
         GW.emit('gw:auth-changed', { usuario: null });

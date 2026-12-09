@@ -36,10 +36,16 @@
         var lbl = miInsc.estado === 'lista_espera' ? 'En espera' : '✓ Apuntado';
         btnHtml = '<button type="button" class="btn-apuntarme ' + cls + '" data-enroll-id="'
           + GW.escapeHtml(act.id) + '">' + lbl + '</button>';
+      } else if (act.inscripcion_cerrada) {
+        btnHtml = '<button type="button" class="btn-apuntarme" disabled>En curso / Cerrado</button>';
       } else {
         btnHtml = '<button type="button" class="btn-apuntarme" data-enroll-id="'
           + GW.escapeHtml(act.id) + '">' + (act.aforo_completo ? 'Lista de espera' : 'Apuntarme') + '</button>';
       }
+
+      var reglasHtml = info.reglas
+        ? '<details class="torneo-reglas"><summary>Ver reglas del torneo</summary><p>' + GW.escapeHtml(info.reglas) + '</p></details>'
+        : '';
 
       return (
         '<article class="torneo-card ' + (miInsc ? 'is-enrolled' : '') + '">'
@@ -58,6 +64,7 @@
         + (info.formato ? '<li><strong>Formato:</strong> ' + GW.escapeHtml(info.formato) + '</li>' : '')
         + (info.premios ? '<li><strong>Premios:</strong> ' + GW.escapeHtml(info.premios) + '</li>' : '')
         + '  </ul>'
+        + reglasHtml
         + '</div>'
         + '<div class="torneo-card-footer">'
         + '  <span class="capacity-text ' + (act.aforo_completo ? 'is-full' : '') + '">' + GW.escapeHtml(capacityTxt) + '</span>'
@@ -118,8 +125,8 @@
           var p2Name = m.participante_2 || 'Por determinar';
           var p1Win = m.ganador_inscripcion_id && m.ganador_inscripcion_id === m.inscripcion_1_id;
           var p2Win = m.ganador_inscripcion_id && m.ganador_inscripcion_id === m.inscripcion_2_id;
-          var score1 = m.estado_partida === 'pendiente' && !m.participante_1 ? '-' : m.puntos_1;
-          var score2 = m.estado_partida === 'pendiente' && !m.participante_2 ? '-' : m.puntos_2;
+          var score1 = m.estado_partida === 'pendiente' ? '-' : (m.puntos_1 !== null && m.puntos_1 !== undefined ? m.puntos_1 : '-');
+          var score2 = m.estado_partida === 'pendiente' ? '-' : (m.puntos_2 !== null && m.puntos_2 !== undefined ? m.puntos_2 : '-');
 
           return (
             '<div class="match-box ' + (m.estado_partida === 'en_juego' ? 'is-live' : '') + '">'
@@ -170,15 +177,29 @@
     });
   }
 
+  function renderLoading() {
+    if (torneosGrid) {
+      torneosGrid.innerHTML =
+        '<div class="programa-empty gw-loading-state"><span class="gw-spinner" aria-hidden="true"></span><span>Cargando torneos oficiales...</span></div>';
+    }
+  }
+
   function renderError() {
     if (torneosGrid) {
-      torneosGrid.innerHTML = '<div class="programa-empty">No se pudieron cargar los torneos en este momento.</div>';
+      torneosGrid.innerHTML =
+        '<div class="programa-empty">'
+        + '<p>No se pudieron cargar los torneos en este momento.</p>'
+        + '<div class="programa-empty-actions">'
+        + '<button type="button" class="btn-secondary-modal" data-retry-activities="1">Reintentar</button>'
+        + '</div>'
+        + '</div>';
     }
     if (clasifContent) {
       clasifContent.innerHTML = '<div class="programa-empty">No se han podido cargar los cuadros de clasificación.</div>';
     }
   }
 
+  document.addEventListener('gw:activities-loading', renderLoading);
   document.addEventListener('gw:activities-updated', renderAll);
   document.addEventListener('gw:activities-error', renderError);
 
