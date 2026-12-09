@@ -74,6 +74,14 @@
   transition: filter 0.3s ease, transform 0.35s ease;
 }
 
+img.ponente-foto {
+  filter: grayscale(100%);
+}
+
+.ponente-card:hover img.ponente-foto {
+  filter: grayscale(0%);
+}
+
 .ponente-placeholder {
   display: flex;
   align-items: center;

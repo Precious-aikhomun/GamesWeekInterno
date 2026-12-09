@@ -49,9 +49,15 @@ $ponentes = $pdo->query($sqlPonentes)->fetchAll();
         ?>
         <article class="ponente-card">
           <div class="ponente-media">
-            <?php if (esUrlImagenSegura($ponente['foto_url'] ?? null)): ?>
+            <?php
+              $fotoUrl = trim((string) ($ponente['foto_url'] ?? ''));
+              if (esUrlImagenSegura($fotoUrl)):
+                $fotoSrc = str_starts_with($fotoUrl, 'assets/')
+                    ? assetUrl($baseUrl ?? '', $fotoUrl)
+                    : $fotoUrl;
+            ?>
               <img 
-                src="<?= e($ponente['foto_url']) ?>" 
+                src="<?= e($fotoSrc) ?>" 
                 alt="<?= e($nombreCompleto) ?>" 
                 class="ponente-foto"
                 width="400"
