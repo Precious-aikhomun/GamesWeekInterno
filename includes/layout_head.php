@@ -34,7 +34,7 @@ $extraStylesList = is_array($extraStyles ?? null) ? $extraStyles : [];
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="gw-base-url" content="<?= $escBaseUrl ?>">
   <meta name="csrf-token" content="<?= $escCsrf ?>">
   <title><?= $escTitle ?></title>

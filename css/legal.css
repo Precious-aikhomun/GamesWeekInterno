@@ -6,11 +6,28 @@
   background-color: var(--surface-elevated-bg);
   background-image: var(--surface-elevated-grad);
   border: var(--border-luminous);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-luminous);
   text-align: left;
   line-height: 1.65;
-  color: var(--muted);
+  color: #d8dae2;
+}
+
+.legal-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--teal);
+  text-decoration: none;
+  padding: 6px 0;
+  transition: color 0.15s ease;
+}
+
+.legal-back-link:hover {
+  color: var(--teal-text, #b7fff3);
 }
 
 .avisoLegal h1 {
@@ -23,15 +40,37 @@
 
 .avisoLegal h2,
 .avisoLegal h3 {
-  margin: 26px 0 8px;
+  margin: 28px 0 10px;
   font-family: var(--font-body);
   font-size: 20px;
   font-weight: 700;
-  color: var(--red);
+  color: var(--text);
+}
+
+.avisoLegal p,
+.avisoLegal li {
+  max-width: 68ch;
 }
 
 .avisoLegal p {
   margin: 0 0 12px;
+}
+
+.avisoLegal strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.avisoLegal a:not(.legal-back-link) {
+  color: var(--teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.avisoLegal a:not(.legal-back-link):hover {
+  color: var(--teal-text, #b7fff3);
 }
 
 .avisoLegal ul {

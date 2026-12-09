@@ -64,7 +64,7 @@ if (!defined('GW_APP')) {
           El mapa interactivo utiliza servicios externos de Google Maps que pueden establecer cookies de terceros.
         </p>
         <button type="button" class="llegar-btn llegar-btn--mapa" id="btn-cargar-mapa">
-          Cargar mapa de Google Maps
+          Cargar mapa (acepta cookies de Google)
         </button>
       </div>
     </div>

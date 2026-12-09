@@ -13,6 +13,7 @@ include __DIR__ . '/../includes/layout_head.php';
 <body>
   <?php include __DIR__ . '/../includes/header.php'; ?>
   <main id="contenido-principal" class="avisoLegal">
+      <a class="legal-back-link" href="<?= e($baseUrl ?? '') ?>/#inicio"><span aria-hidden="true">←</span> Volver a Game Week</a>
       <h1>AVISO LEGAL</h1>
 
       <h2>1. Datos identificativos del titular</h2>

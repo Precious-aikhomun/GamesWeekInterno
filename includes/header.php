@@ -27,8 +27,8 @@ $hasSessionUser = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_IN
           <ul class="submenu" id="submenu-actividades">
             <li><a href="<?= $escBaseUrl ?>/#torneos">Torneos</a></li>
             <li><a href="<?= $escBaseUrl ?>/#clasificacion">Clasificación</a></li>
-            <li><a href="<?= $escBaseUrl ?>/#programa" data-programa-filter="Día Indie">Día Indie</a></li>
-            <li><a href="<?= $escBaseUrl ?>/#programa" data-programa-filter="Novedades">Novedades</a></li>
+            <li><a href="<?= $escBaseUrl ?>/?filtro=D%C3%ADa%20Indie#programa" data-programa-filter="Día Indie">Día Indie</a></li>
+            <li><a href="<?= $escBaseUrl ?>/?filtro=Novedades#programa" data-programa-filter="Novedades">Novedades</a></li>
           </ul>
         </li>
 

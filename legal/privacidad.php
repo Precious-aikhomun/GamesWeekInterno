@@ -13,6 +13,7 @@ include __DIR__ . '/../includes/layout_head.php';
 <body>
   <?php include __DIR__ . '/../includes/header.php'; ?>
   <main id="contenido-principal" class="avisoLegal">
+    <a class="legal-back-link" href="<?= e($baseUrl ?? '') ?>/#inicio"><span aria-hidden="true">←</span> Volver a Game Week</a>
     <h1>POLÍTICA DE PRIVACIDAD</h1>
 
     <h2>1. Responsable del tratamiento</h2>
@@ -44,6 +45,14 @@ include __DIR__ . '/../includes/layout_head.php';
     <p>
       Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad directamente desde tu área de perfil o contactando con la organización del evento en la sede indicada en el Aviso Legal. Asimismo, tienes derecho a presentar una reclamación ante la Agencia Española de Protección de Datos (AEPD).
     </p>
+
+    <h2 id="cookies">6. Política de cookies y servicios de terceros</h2>
+    <p>Este portal utiliza únicamente las tecnologías de almacenamiento estrictamente necesarias y el mapa interactivo opcional:</p>
+    <ul>
+      <li><strong>Cookie técnica de sesión (<code>PHPSESSID</code>):</strong> imprescindible para mantener tu sesión autenticada, validar tokens de seguridad CSRF y gestionar tus inscripciones.</li>
+      <li><strong>Preferencia de consentimiento (<code>cookies_consentimiento</code>):</strong> guardada en el almacenamiento local del navegador para recordar si has aceptado o rechazado los servicios opcionales.</li>
+      <li><strong>Cookies de terceros (Google Maps):</strong> únicamente se cargan en la sección <em>Cómo llegar</em> si aceptas el banner de cookies o pulsas <em>Cargar mapa (acepta cookies de Google)</em>. Puedes revocar tu elección en cualquier momento desde <em>Configurar cookies</em> en el pie de página.</li>
+    </ul>
   </main>
   <?php include __DIR__ . '/../includes/footer.php'; ?>
   <?php include __DIR__ . '/../includes/modals.php'; ?>

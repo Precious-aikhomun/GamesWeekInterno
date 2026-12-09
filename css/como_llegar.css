@@ -175,7 +175,7 @@
 }
 
 /* ---------- Móvil ---------- */
-@media (max-width: 860px) {
+@media (max-width: 899px) {
   .llegar-grid {
     grid-template-columns: 1fr;
   }

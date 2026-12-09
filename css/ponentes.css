@@ -1,40 +1,13 @@
 /* css/ponentes.css */
 .ponentes-section {
-  background-color: var(--bg);
+  border-top: 1px solid var(--line);
   color: var(--text);
-  padding: 88px 24px;
-}
-
-.ponentes-container {
-  max-width: 1240px;
-  margin: 0 auto;
-}
-
-.ponentes-heading {
-  margin: 0 0 48px 0;
-  font-family: var(--font-display, "Barlow Condensed", "Arial Narrow", Impact, sans-serif);
-  font-weight: 800;
-  font-size: clamp(36px, 5vw, 56px);
-  line-height: 0.95;
-  text-transform: uppercase;
-  color: var(--text);
-}
-
-.ponentes-heading span {
-  color: var(--red);
 }
 
 .ponentes-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 36px 28px;
-}
-
-@media (max-width: 640px) {
-  .ponentes-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px 16px;
-  }
+  gap: 28px 24px;
 }
 
 .ponente-card {
@@ -47,39 +20,23 @@
   border: var(--border-luminous, 1px solid rgba(255, 255, 255, 0.14));
   border-radius: var(--radius-lg, 20px);
   box-shadow: var(--shadow-luminous, 0 18px 38px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22));
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.25s ease;
-}
-
-.ponente-card:hover {
-  border-color: rgba(61, 224, 200, 0.55);
-  box-shadow: var(--shadow-luminous-hover, 0 20px 44px -14px rgba(0, 0, 0, 0.8), 0 0 24px -10px rgba(61, 224, 200, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3));
-  transform: translateY(-3px);
 }
 
 .ponente-media {
   width: 100%;
   margin-bottom: 18px;
   overflow: hidden;
-  border-radius: var(--radius-md, 18px);
+  border-radius: var(--radius-md, 16px);
 }
 
 .ponente-foto {
   width: 100%;
   aspect-ratio: 1 / 1.05;
   object-fit: cover;
-  border-radius: var(--radius-md, 18px);
+  border-radius: var(--radius-md, 16px);
   display: block;
   background-color: var(--surface-2, #15161b);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  transition: filter 0.3s ease, transform 0.35s ease;
-}
-
-img.ponente-foto {
-  filter: grayscale(100%);
-}
-
-.ponente-card:hover img.ponente-foto {
-  filter: grayscale(0%);
 }
 
 .ponente-placeholder {
@@ -113,8 +70,9 @@ img.ponente-foto {
 
 .ponente-badges {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-top: auto;
 }
@@ -131,4 +89,35 @@ img.ponente-foto {
   padding: 5px 12px;
   border-radius: var(--radius-pill, 999px);
   line-height: 1.2;
+}
+
+@media (max-width: 640px) {
+  .ponentes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 14px;
+  }
+
+  .ponente-card {
+    padding: 14px;
+  }
+
+  .ponente-nombre {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 480px) {
+  .ponentes-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .ponente-card {
+    padding: 18px;
+  }
+
+  .ponente-nombre {
+    font-size: 20px;
+  }
 }

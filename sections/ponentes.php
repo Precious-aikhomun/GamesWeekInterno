@@ -35,10 +35,17 @@ $ponentes = $pdo->query($sqlPonentes)->fetchAll();
 ?>
 
 <section id="ponentes" class="section-block ponentes-section">
-  <div class="ponentes-container">
-    <h2 class="ponentes-heading">PONENTES<span>.</span></h2>
+  <div class="section-head">
+    <div>
+      <div class="section-eyebrow">Invitados confirmados · CCC Madrid</div>
+      <h2 class="section-title">Ponentes</h2>
+      <p class="section-subtitle">
+        Profesionales del desarrollo, diseño, audio y publicación indie que compartirán su experiencia en Game Week 2027.
+      </p>
+    </div>
+  </div>
 
-    <div class="ponentes-grid">
+  <div class="ponentes-grid">
       <?php foreach ($ponentes as $ponente): ?>
         <?php
           $nombreCompleto = trim($ponente['nombre'] . ' ' . $ponente['apellidos']);
@@ -85,5 +92,4 @@ $ponentes = $pdo->query($sqlPonentes)->fetchAll();
         </article>
       <?php endforeach; ?>
     </div>
-  </div>
 </section>

@@ -2,6 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const banner = document.getElementById('banner-cookies');
   const btnAceptar = document.getElementById('btn-aceptar-cookies');
   const btnRechazar = document.getElementById('btn-rechazar-cookies');
+  const btnCerrar = document.getElementById('btn-cerrar-cookies');
+  const estadoEl = document.getElementById('cookies-estado-actual');
   const btnPreferencias = document.getElementById('btn-preferencias-cookies');
   const btnCargarMapa = document.getElementById('btn-cargar-mapa');
   const mapaContenedor = document.getElementById('llegar-mapa');
@@ -58,8 +60,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let openedFromPrefs = false;
 
+  function actualizarEstadoBanner(mostrarCerrar) {
+    const estado = leerConsentimiento();
+    if (estadoEl) {
+      estadoEl.classList.remove('is-hidden', 'is-rejected');
+      if (estado === 'aceptadas') {
+        estadoEl.textContent = 'Estado actual: Cookies de Google Maps activas';
+      } else if (estado === 'rechazadas') {
+        estadoEl.textContent = 'Estado actual: Cookies opcionales rechazadas';
+        estadoEl.classList.add('is-rejected');
+      } else if (mostrarCerrar) {
+        estadoEl.textContent = 'Estado actual: Sin configurar';
+        estadoEl.classList.add('is-rejected');
+      } else {
+        estadoEl.textContent = '';
+        estadoEl.classList.add('is-hidden');
+      }
+    }
+    if (btnCerrar) {
+      btnCerrar.classList.toggle('is-hidden', !mostrarCerrar);
+    }
+  }
+
   const consentimiento = leerConsentimiento();
   if (banner && !consentimiento) {
+    actualizarEstadoBanner(false);
     banner.hidden = false;
   } else if (consentimiento === 'aceptadas') {
     cargarScriptsOpcionales();
@@ -89,6 +114,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  if (btnCerrar) {
+    btnCerrar.addEventListener('click', () => {
+      if (banner) banner.hidden = true;
+      if (openedFromPrefs && btnPreferencias) {
+        openedFromPrefs = false;
+        btnPreferencias.focus();
+      }
+    });
+  }
+
   if (btnCargarMapa) {
     btnCargarMapa.addEventListener('click', () => {
       guardarConsentimiento('aceptadas');
@@ -100,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnPreferencias && banner) {
     btnPreferencias.addEventListener('click', () => {
       openedFromPrefs = true;
+      actualizarEstadoBanner(true);
       banner.hidden = false;
       banner.focus();
     });

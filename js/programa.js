@@ -12,6 +12,21 @@
   var lastDaysSignature = '';
   var liveStatusEl = document.getElementById('programa-live-status');
 
+  (function applyInitialFilterFromUrl() {
+    var paramFilter = new URLSearchParams(window.location.search).get('filtro');
+    if (!paramFilter || !filtersContainer) return;
+    var matchingBtn = Array.prototype.find.call(
+      filtersContainer.querySelectorAll('[data-filter-key]'),
+      function (btn) {
+        return btn.getAttribute('data-filter-key') === paramFilter;
+      }
+    );
+    if (matchingBtn) {
+      selectedFilter = paramFilter;
+      selectedDay = 'all';
+    }
+  })();
+
   function getUniqueDays(actividades) {
     var seen = {};
     var days = [];
@@ -363,10 +378,15 @@
   // Enlaces del submenú del header (Día Indie / Novedades) filtran el programa automáticamente
   document.addEventListener('click', function (e) {
     var link = e.target.closest('[data-programa-filter]');
-    if (!link) return;
+    if (!link || !gridContainer) return;
+    e.preventDefault();
     selectedFilter = link.getAttribute('data-programa-filter') || 'all';
     selectedDay = 'all';
     renderPrograma();
+    var progSection = document.getElementById('programa');
+    if (progSection) {
+      progSection.scrollIntoView({ behavior: 'smooth' });
+    }
   });
 
   function renderLoading() {

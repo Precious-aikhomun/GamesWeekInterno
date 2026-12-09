@@ -3,7 +3,7 @@
 /* Scroll suave y espacio para que el header no tape los títulos */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 76px;
+  scroll-padding-top: calc(76px + env(safe-area-inset-top, 0px));
 }
 
 /* ---------- Header ---------- */
