@@ -1,17 +1,50 @@
 <?php require_once __DIR__ . '/../includes/config.php'; ?>
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aviso Legal - Game Week</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= $baseUrl ?>/css/style.css">
   <link rel="stylesheet" href="<?= $baseUrl ?>/css/header.css">
   <link rel="stylesheet" href="<?= $baseUrl ?>/css/modals.css">
   <link rel="stylesheet" href="<?= $baseUrl ?>/css/footer.css">
   <link rel="stylesheet" href="<?= $baseUrl ?>/css/cookies.css">
+  <style>
+    .avisoLegal {
+      max-width: 920px;
+      margin: 48px auto;
+      padding: 36px 32px;
+      background-color: var(--surface-elevated-bg);
+      background-image: var(--surface-elevated-grad);
+      border: var(--border-luminous);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-luminous);
+      text-align: left;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .avisoLegal h1 {
+      margin: 0 0 24px;
+      font-family: var(--font-display);
+      font-size: clamp(36px, 5vw, 54px);
+      line-height: 1;
+      color: var(--text);
+    }
+    .avisoLegal h3 {
+      margin: 26px 0 8px;
+      font-family: var(--font-body);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--red);
+    }
+    @media (max-width: 640px) {
+      .avisoLegal {
+        margin: 24px 16px;
+        padding: 24px 20px;
+      }
+    }
+  </style>
 </head>
 <body>
   <?php include __DIR__ . '/../includes/header.php'; ?>
@@ -60,43 +93,4 @@
 <?php include __DIR__ . '/../includes/modals.php'; ?>
 <?php include __DIR__ . '/../includes/cookies.php'; ?>
 </body>
-<style>
-    :root {
-  color-scheme: dark;
-  --bg: #0f1014;
-  --surface: #1c1d22;
-  --line: #2c2e35;
-  --text: #fff;
-  --muted: #a9abb3;
-  --red: #d2433f;
-  --yellow: #f5b83d;
-  --teal: #3de0c8;
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-html {
-  scroll-padding-top: env(safe-area-inset-top, 0px);
-}
-*,
-*::before,
-*::after {
-  box-sizing: inherit;
-}
-body {
-  margin: 20px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Barlow", system-ui, sans-serif;
-  overflow-x: hidden;
-}  
-.avisoLegal{
-    text-align:left;
-} 
-h1{
-    color: var(--red);
-}
-h3{
-    color: var(--red);
-}
-</style>
+</html>

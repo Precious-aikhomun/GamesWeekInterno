@@ -1,11 +1,11 @@
 <?php /* Sección de inicio: portada con cuenta regresiva */ ?>
 <div class="stage">
-<div class="bg" aria-hidden="true"><img src="assets/img/gamer.jpg" alt="" data-alt="Jugador con gafas de realidad virtual y sudadera Game Week CCC"></div>
+<div class="bg" aria-hidden="true"><img src="assets/img/gamer.webp" alt="" data-alt="Jugador con gafas de realidad virtual y sudadera Game Week CCC"></div>
 <main id="inicio" class="hero">
   <section>
     <div class="eyebrow d">CCC Madrid presenta</div>
     <h1 class="d">Game<span>Week</span></h1>
-    <div class="mpic"><img src="assets/img/gamer.jpg" alt="Jugador con gafas de realidad virtual y sudadera Game Week CCC"></div>
+    <div class="mpic"><img src="assets/img/gamer.webp" alt="Jugador con gafas de realidad virtual y sudadera Game Week CCC"></div>
     <div class="dates d">18–22 Ene 2027</div>
     <div class="cd-l d">Cuenta atrás</div>
     <div class="cd" id="cd" data-target="<?= EVENT_START ?>" role="timer" aria-live="off">
