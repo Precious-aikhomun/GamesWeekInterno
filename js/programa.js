@@ -86,9 +86,6 @@
     var enrolledCls = miInsc ? 'is-enrolled' : '';
 
     var badges = '';
-    if (act.codigo_programa) {
-      badges += '<span class="badge-tag">' + GW.escapeHtml(act.codigo_programa) + '</span>';
-    }
     if (act.tematica) {
       badges += '<span class="badge-tag is-track">' + GW.escapeHtml(act.tematica) + '</span>';
     }
@@ -135,10 +132,14 @@
         + GW.escapeHtml(act.id) + '">' + ctaLbl + '</button>';
     }
 
+    var codeTxt = act.codigo_programa
+      ? '<span class="activity-code">' + GW.escapeHtml(act.codigo_programa) + '</span>'
+      : '';
+
     return (
       '<article class="activity-card ' + featured + ' ' + enrolledCls + '">'
       + '<div>'
-      + '  <div class="activity-time">' + GW.escapeHtml(GW.formatTimeRange(act.fecha_inicio, act.fecha_fin)) + '</div>'
+      + '  <div class="activity-time">' + GW.escapeHtml(GW.formatTimeRange(act.fecha_inicio, act.fecha_fin)) + codeTxt + '</div>'
       + '  <div class="activity-badges">' + badges + '</div>'
       + '  <h4 class="activity-title">' + GW.escapeHtml(act.titulo) + '</h4>'
       + '  <p class="activity-desc">' + GW.escapeHtml(act.descripcion) + '</p>'

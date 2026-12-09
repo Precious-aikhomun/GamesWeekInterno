@@ -45,7 +45,7 @@
   background-color: var(--surface-elevated-bg, #191a22);
   background-image: var(--surface-elevated-grad, linear-gradient(165deg, #21232b 0%, #17181f 100%));
   border: var(--border-luminous, 1px solid rgba(255, 255, 255, 0.14));
-  border-radius: var(--radius-xl, 24px);
+  border-radius: var(--radius-lg, 20px);
   box-shadow: var(--shadow-luminous, 0 18px 38px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22));
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.25s ease;
 }
@@ -129,6 +129,6 @@ img.ponente-foto {
   letter-spacing: 0.5px;
   text-transform: uppercase;
   padding: 5px 12px;
-  border-radius: var(--radius-sm, 12px);
+  border-radius: var(--radius-pill, 999px);
   line-height: 1.2;
 }

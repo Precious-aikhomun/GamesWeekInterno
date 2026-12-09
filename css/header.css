@@ -66,7 +66,7 @@ html {
 }
 
 .site-header .menu a:hover {
-  color: var(--red, #d2433f);
+  color: var(--red-text, #ff8580);
   background: transparent;
 }
 
@@ -97,12 +97,17 @@ html {
 
 /* Botón hamburguesa */
 .nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   background: none;
   border: none;
   color: var(--text, #fff);
   font-size: 28px;
   cursor: pointer;
-  padding: 4px 8px;
+  padding: 6px 8px;
 }
 
 /* La flechita del submenú solo se usa en escritorio */
@@ -119,22 +124,27 @@ html {
 .btn-header-auth {
   width: 100%;
   padding: 10px 18px;
-  border: var(--cta-crystal-border, 1px solid rgba(255, 196, 194, 0.35));
+  border: 1px solid var(--border-control, rgba(255, 255, 255, 0.34));
   border-radius: var(--radius-pill, 999px);
-  background: var(--cta-crystal-bg, linear-gradient(135deg, rgba(224, 82, 78, 0.92), rgba(190, 52, 48, 0.88)));
+  background: var(--btn-outline-bg, rgba(255, 255, 255, 0.05));
   color: var(--text, #fff);
   font-family: var(--font-body, "Barlow", sans-serif);
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.2px;
   cursor: pointer;
-  box-shadow: var(--cta-crystal-shadow, 0 0 26px -6px rgba(210, 67, 63, 0.78));
-  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease, transform 0.15s ease;
+  box-shadow: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
 .btn-header-auth:hover {
+  background: var(--btn-outline-hover, rgba(255, 255, 255, 0.11));
+  border-color: rgba(255, 255, 255, 0.5);
   transform: translateY(-1px);
-  box-shadow: var(--cta-crystal-shadow-hover, 0 0 30px -4px rgba(210, 67, 63, 0.9));
+}
+
+.btn-header-auth:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
 }
 
 .user-menu {
@@ -257,15 +267,24 @@ html {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.user-dropdown-item:hover {
+.user-dropdown-item:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.07);
 }
 
-.user-dropdown-item.is-danger {
-  color: #ff7e7a;
+.user-dropdown-item:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
 }
 
-.user-dropdown-item.is-danger:hover {
+.user-dropdown-item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.user-dropdown-item.is-danger {
+  color: var(--red-text, #ff8580);
+}
+
+.user-dropdown-item.is-danger:hover:not(:disabled) {
   background: rgba(210, 67, 63, 0.18);
 }
 
@@ -282,7 +301,7 @@ html {
   border-radius: 999px;
   background: var(--red, #d2433f);
   color: var(--text, #fff);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -332,13 +351,17 @@ html {
   }
 
   .sub-toggle {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    min-height: 36px;
     background: none;
     border: none;
     color: var(--text, #fff);
-    font-size: 10px;
+    font-size: 11px;
     cursor: pointer;
-    padding: 6px 4px 6px 0;
+    padding: 6px;
   }
 
   .site-header .submenu {

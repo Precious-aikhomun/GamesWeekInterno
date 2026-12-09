@@ -144,9 +144,9 @@
 
 .match-box {
   background: var(--surface-recessed, #121319);
-  border: var(--border-luminous, 1px solid rgba(255, 255, 255, 0.14));
+  border: var(--border-recessed, 1px solid rgba(255, 255, 255, 0.08));
   border-radius: var(--radius-sm, 12px);
-  box-shadow: var(--shadow-luminous, 0 18px 38px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22));
+  box-shadow: var(--shadow-recessed, inset 0 2px 8px rgba(0, 0, 0, 0.45));
   overflow: hidden;
 }
 
@@ -155,10 +155,8 @@
 }
 
 .match-box.is-live {
-  border-color: rgba(210, 67, 63, 0.65);
-  box-shadow:
-    0 14px 32px -12px rgba(210, 67, 63, 0.36),
-    inset 0 1px 0 rgba(255, 190, 185, 0.28);
+  border-color: rgba(210, 67, 63, 0.7);
+  box-shadow: var(--shadow-recessed, inset 0 2px 8px rgba(0, 0, 0, 0.45));
 }
 
 .match-player {

@@ -14,7 +14,7 @@
   background-color: var(--surface-elevated-bg, #191a22);
   background-image: var(--surface-elevated-grad, linear-gradient(165deg, #21232b 0%, #17181f 100%));
   border: var(--border-luminous, 1px solid rgba(255, 255, 255, 0.14));
-  border-radius: var(--radius-xl, 24px);
+  border-radius: var(--radius-lg, 20px);
   box-shadow: var(--shadow-luminous, 0 18px 38px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22));
 }
 
@@ -50,9 +50,9 @@
 .llegar-transporte {
   padding: 18px 20px;
   background: var(--surface-recessed, #121319);
-  border: var(--border-luminous, 1px solid rgba(255, 255, 255, 0.14));
-  border-radius: var(--radius-md, 18px);
-  box-shadow: var(--shadow-luminous, 0 18px 38px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22));
+  border: var(--border-recessed, 1px solid rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 16px);
+  box-shadow: var(--shadow-recessed, inset 0 2px 8px rgba(0, 0, 0, 0.45));
 }
 
 .llegar-label {
@@ -93,25 +93,31 @@
   margin-top: auto;
   padding: 14px 24px;
   border-radius: var(--radius-pill, 999px);
-  border: var(--cta-crystal-border, 1px solid rgba(255, 196, 194, 0.35));
-  background: var(--cta-crystal-bg, linear-gradient(135deg, rgba(224, 82, 78, 0.92), rgba(190, 52, 48, 0.88)));
+  border: var(--btn-solid-border, 1px solid rgba(255, 196, 194, 0.28));
+  background: var(--btn-solid-bg, #b8322f);
   color: var(--text);
   font-family: var(--font-body, "Barlow", sans-serif);
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.2px;
   text-decoration: none;
-  box-shadow: var(--cta-crystal-shadow, 0 0 26px -6px rgba(210, 67, 63, 0.78));
-  transition: box-shadow 0.25s ease, transform 0.2s ease;
+  box-shadow: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .llegar-btn:hover {
+  background: var(--btn-solid-hover, #c93b37);
   transform: translateY(-1px);
-  box-shadow: var(--cta-crystal-shadow-hover, 0 0 30px -4px rgba(210, 67, 63, 0.9));
+  box-shadow: none;
+}
+
+.llegar-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
 }
 
 .llegar-btn:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: 3px;
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
 }
 
 /* ---------- Mapa ---------- */
@@ -121,7 +127,7 @@
   overflow: hidden;
   background: var(--surface);
   border: var(--border-luminous, 1px solid rgba(255, 255, 255, 0.14));
-  border-radius: var(--radius-xl, 24px);
+  border-radius: var(--radius-lg, 20px);
   box-shadow: var(--shadow-luminous, 0 18px 38px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22));
 }
 
@@ -157,6 +163,15 @@
 .llegar-btn--mapa {
   margin-top: 0;
   cursor: pointer;
+  background: var(--btn-outline-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--border-control, rgba(255, 255, 255, 0.34));
+  box-shadow: none;
+}
+
+.llegar-btn--mapa:hover {
+  background: var(--btn-outline-hover, rgba(255, 255, 255, 0.11));
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: none;
 }
 
 /* ---------- Móvil ---------- */

@@ -62,20 +62,25 @@
 }
 
 .btn-cookie--primario {
-  background: var(--cta-crystal-bg, linear-gradient(135deg, rgba(224, 82, 78, 0.92), rgba(190, 52, 48, 0.88)));
-  border: var(--cta-crystal-border, 1px solid rgba(255, 196, 194, 0.35));
-  color: var(--text, #fff);
-  box-shadow: var(--cta-crystal-shadow, 0 0 26px -6px rgba(210, 67, 63, 0.78));
+  background: #1f7a6d;
+  border: 1px solid rgba(61, 224, 200, 0.55);
+  color: #fff;
+  box-shadow: none;
 }
 
 .btn-cookie--primario:hover {
+  background: #248b7c;
   transform: translateY(-1px);
-  box-shadow: var(--cta-crystal-shadow-hover, 0 0 30px -4px rgba(210, 67, 63, 0.9));
+  box-shadow: none;
+}
+
+.btn-cookie--primario:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
 }
 
 .btn-cookie--secundario {
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--border-control, rgba(255, 255, 255, 0.34));
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   color: var(--text, #fff);
@@ -84,4 +89,8 @@
 .btn-cookie--secundario:hover {
   border-color: var(--muted, #a9abb3);
   background: rgba(255, 255, 255, 0.09);
+}
+
+.btn-cookie--secundario:active:not(:disabled) {
+  transform: scale(0.98);
 }

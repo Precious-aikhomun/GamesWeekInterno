@@ -71,11 +71,12 @@
 
 .enlaces-legales a,
 .enlaces-legales .btn-link-legal {
+    display: inline-block;
     color: var(--muted, #a9abb3);
     text-decoration: none;
     background: none;
     border: 0;
-    padding: 0;
+    padding: 8px 6px;
     font: inherit;
     cursor: pointer;
 }
