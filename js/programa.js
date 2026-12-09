@@ -228,7 +228,7 @@
 
     var html = '<div class="programa-day-block">'
       + '<h3 class="programa-day-heading">' + GW.escapeHtml(GW.formatDayHeading(dayKey)) + '</h3>'
-      + '<div class="schedule-table-wrap">'
+      + '<div class="schedule-table-wrap" tabindex="0" aria-label="Horario por salas">'
       + '<div class="schedule-grid" data-cols="' + activeRooms.length + '">'
       + '<div class="schedule-time-label schedule-corner-label">Hora</div>';
 
@@ -375,6 +375,12 @@
     });
   }
 
+  function scrollBehavior() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+  }
+
   // Enlaces del submenú del header (Día Indie / Novedades) filtran el programa automáticamente
   document.addEventListener('click', function (e) {
     var link = e.target.closest('[data-programa-filter]');
@@ -385,7 +391,7 @@
     renderPrograma();
     var progSection = document.getElementById('programa');
     if (progSection) {
-      progSection.scrollIntoView({ behavior: 'smooth' });
+      progSection.scrollIntoView({ behavior: scrollBehavior() });
     }
   });
 

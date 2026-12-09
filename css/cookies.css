@@ -22,6 +22,10 @@
   display: none;
 }
 
+.banner-cookies:not([hidden]) {
+  animation: gw-dialog-in 0.2s ease-out;
+}
+
 .banner-cookies__contenido {
   display: flex;
   flex-wrap: wrap;

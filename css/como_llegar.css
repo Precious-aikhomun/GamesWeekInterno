@@ -1,3 +1,7 @@
+.como-llegar-section {
+  border-top: 1px solid var(--line);
+}
+
 .llegar-grid {
   display: grid;
   grid-template-columns: minmax(300px, 5fr) 7fr;
@@ -42,8 +46,19 @@
 
 .llegar-icon {
   flex: 0 0 auto;
-  width: 1.5em;
-  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  color: var(--teal);
+}
+
+.llegar-icon svg,
+.llegar-btn-icon {
+  display: block;
+  flex-shrink: 0;
 }
 
 /* ---------- Transporte ---------- */
@@ -176,7 +191,11 @@
 
 /* ---------- Móvil ---------- */
 @media (max-width: 899px) {
-  .llegar-grid {
+  .como-llegar-section {
+  border-top: 1px solid var(--line);
+}
+
+.llegar-grid {
     grid-template-columns: 1fr;
   }
 

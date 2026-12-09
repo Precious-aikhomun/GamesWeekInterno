@@ -22,6 +22,7 @@ body.modal-open {
   position: fixed;
   inset: 0;
   background: rgba(5, 6, 10, 0.78);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
@@ -42,6 +43,30 @@ body.modal-open {
   padding: 24px;
   color: var(--text);
   box-shadow: var(--shadow-luminous, 0 18px 38px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22));
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.gw-modal-dialog::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.gw-modal-dialog::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.gw-modal-dialog::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+
+.gw-modal:not(.is-hidden) .gw-modal-backdrop {
+  animation: gw-fade-in 0.16s ease-out;
+}
+
+.gw-modal:not(.is-hidden) .gw-modal-dialog {
+  animation: gw-dialog-in 0.2s ease-out;
 }
 
 .gw-modal-dialog.is-wide {
@@ -277,10 +302,11 @@ body.modal-open {
   letter-spacing: 0.2px;
   cursor: pointer;
   box-shadow: var(--cta-crystal-shadow, 0 0 26px -6px rgba(210, 67, 63, 0.78));
-  transition: background-color 0.2s ease, box-shadow 0.25s ease, transform 0.15s ease;
+  transition: filter 0.2s ease, box-shadow 0.25s ease, transform 0.15s ease;
 }
 
 .btn-primary-modal:hover:not(:disabled) {
+  filter: brightness(1.08);
   transform: translateY(-1px);
   box-shadow: var(--cta-crystal-shadow-hover, 0 0 30px -4px rgba(210, 67, 63, 0.9));
 }
@@ -648,17 +674,19 @@ body.modal-open {
 
 .gw-toast {
   position: fixed;
+  top: calc(76px + env(safe-area-inset-top, 0px));
   right: 24px;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  z-index: 9999;
+  bottom: auto;
+  z-index: 10010;
   max-width: 360px;
 }
 
 .gw-toast-region {
   position: fixed;
+  top: calc(76px + env(safe-area-inset-top, 0px));
   right: 24px;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  z-index: 9999;
+  bottom: auto;
+  z-index: 10010;
   max-width: 360px;
   display: flex;
   flex-direction: column;
@@ -667,6 +695,7 @@ body.modal-open {
 
 .gw-toast-region .gw-alert {
   box-shadow: var(--shadow-luminous, 0 18px 38px -14px rgba(0, 0, 0, 0.72));
+  animation: gw-toast-in 0.2s ease-out;
 }
 
 @media (max-width: 640px) {

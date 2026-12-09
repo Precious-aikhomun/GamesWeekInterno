@@ -82,9 +82,11 @@
   --teal-text: #b7fff3;
   --warning-text: #ffe3a3;
 
-  /* Tipografía y radios */
+  /* Tipografía, contenedor y radios */
   --font-body: "Barlow", system-ui, -apple-system, sans-serif;
   --font-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --container-max: 1240px;
+  --container-pad: clamp(20px, 3vw, 32px);
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-md: 16px;
@@ -227,6 +229,7 @@ h1 span {
   font-size: 44px;
   line-height: 1;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .cd small {
   font-size: 12px;
@@ -261,7 +264,7 @@ h1 span {
   text-transform: uppercase;
 }
 .row span {
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 600;
 }
 .btns {
@@ -283,9 +286,10 @@ h1 span {
   padding: 14px 30px;
   border-radius: var(--radius-pill);
   box-shadow: var(--cta-crystal-shadow);
-  transition: background-color 0.2s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  transition: filter 0.2s ease, box-shadow 0.25s ease, transform 0.2s ease;
 }
 .btn:hover {
+  filter: brightness(1.08);
   transform: translateY(-1px);
   box-shadow: var(--cta-crystal-shadow-hover);
 }
@@ -318,6 +322,7 @@ h1 span {
 .btns .lnk:hover {
   background: var(--btn-outline-hover);
   border-color: rgba(255, 255, 255, 0.5);
+  border-bottom-color: rgba(255, 255, 255, 0.5);
   box-shadow: none;
 }
 
@@ -384,9 +389,9 @@ h1 span {
 .hero {
   position: relative;
   z-index: 1;
-  max-width: none;
-  margin: 0;
-  padding: 24px 32px 72px;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 24px var(--container-pad) 72px;
 }
 .hero section {
   max-width: 560px;
@@ -538,9 +543,11 @@ h1 span {
   .hero {
     flex: 1;
     width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
     display: flex;
     align-items: flex-start;
-    padding: clamp(28px, 6vh, 64px) 32px clamp(16px, 3vh, 40px) clamp(32px, 7vw, 140px);
+    padding: clamp(28px, 6vh, 64px) var(--container-pad) clamp(16px, 3vh, 40px);
   }
   h1 {
     font-size: clamp(60px, 14.5vh, 140px);
@@ -563,7 +570,7 @@ h1 span {
     padding: clamp(7px, 1.3vh, 13px) 0;
   }
   .row span {
-    font-size: clamp(17px, 2.4vh, 21px);
+    font-size: clamp(16px, 2.2vh, 20px);
   }
   .btns {
     margin-top: clamp(14px, 2.6vh, 26px);
@@ -697,4 +704,60 @@ h1 span {
 
 .skip-link:focus {
   top: 12px;
+}
+
+@keyframes gw-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gw-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gw-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gw-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

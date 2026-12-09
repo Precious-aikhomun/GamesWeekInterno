@@ -17,13 +17,13 @@ $hasSessionUser = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_IN
       <b class="d">Game <i>Week</i></b>
     </a>
 
-    <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">☰</button>
+    <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
 
     <nav class="site-nav" id="menu-principal" aria-label="Navegación principal">
       <ul class="menu">
         <li class="has-sub">
           <a href="<?= $escBaseUrl ?>/#actividades">Actividades</a>
-          <button class="sub-toggle" type="button" aria-label="Mostrar subapartados" aria-expanded="false" aria-controls="submenu-actividades">▼</button>
+          <button class="sub-toggle" type="button" aria-label="Mostrar subapartados" aria-expanded="false" aria-controls="submenu-actividades"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
           <ul class="submenu" id="submenu-actividades">
             <li><a href="<?= $escBaseUrl ?>/#torneos">Torneos</a></li>
             <li><a href="<?= $escBaseUrl ?>/#clasificacion">Clasificación</a></li>
@@ -51,7 +51,7 @@ $hasSessionUser = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_IN
               <span class="user-avatar-dot" id="user-avatar-initial" aria-hidden="true">U</span>
               <span class="user-display-name" id="user-display-name">Usuario</span>
               <span class="badge-count user-btn-badge is-hidden" id="badge-header-user" aria-hidden="true">0</span>
-              <span class="user-caret" aria-hidden="true">▾</span>
+              <span class="user-caret" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span>
             </button>
 
             <div class="user-dropdown" id="user-dropdown">

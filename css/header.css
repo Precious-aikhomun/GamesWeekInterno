@@ -25,10 +25,10 @@ html {
 
 .header-inner {
   width: 100%;
-  max-width: none;
+  max-width: var(--container-max, 1240px);
   height: 100%;
-  margin: 0;
-  padding: 0 32px;
+  margin: 0 auto;
+  padding: 0 var(--container-pad, 24px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -68,6 +68,11 @@ html {
 .site-header .menu a:hover {
   color: var(--red-text, #ff8580);
   background: transparent;
+}
+
+.site-header .menu > li > a.is-current,
+.site-header .menu > li > a[aria-current="location"] {
+  color: var(--teal, #3de0c8);
 }
 
 .site-header .submenu a {
@@ -117,6 +122,12 @@ html {
   font-size: 28px;
   cursor: pointer;
   padding: 6px 8px;
+}
+
+.nav-toggle svg,
+.sub-toggle svg,
+.user-caret svg {
+  display: block;
 }
 
 /* La flechita del submenú solo se usa en escritorio */
@@ -206,7 +217,9 @@ html {
 }
 
 .user-caret {
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--muted, #a9abb3);
   transition: transform 0.2s ease;
 }
@@ -229,6 +242,7 @@ html {
 
 .user-menu.is-open .user-dropdown {
   display: block;
+  animation: gw-dropdown-in 0.16s ease-out;
 }
 
 .user-dropdown-meta {
@@ -352,6 +366,24 @@ html {
     padding: 8px 13px;
   }
 
+  .site-header .menu > li > a.is-current,
+  .site-header .menu > li > a[aria-current="location"] {
+    position: relative;
+    color: var(--text, #fff);
+  }
+
+  .site-header .menu > li > a.is-current::after,
+  .site-header .menu > li > a[aria-current="location"]::after {
+    content: "";
+    position: absolute;
+    left: 13px;
+    right: 13px;
+    bottom: 2px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--teal, #3de0c8);
+  }
+
   /* Actividades con su submenú desplegable */
   .site-header .has-sub {
     position: relative;
@@ -373,6 +405,15 @@ html {
     padding: 6px;
   }
 
+  .sub-toggle svg {
+    transition: transform 0.2s ease;
+  }
+
+  .site-header .has-sub.open .sub-toggle svg,
+  .site-header .has-sub:not(.is-dismissed):hover .sub-toggle svg {
+    transform: rotate(180deg);
+  }
+
   .site-header .submenu {
     display: none;
     position: absolute;
@@ -391,6 +432,7 @@ html {
   .site-header .has-sub:not(.is-dismissed):hover .submenu,
   .site-header .has-sub.open .submenu {
     display: block;
+    animation: gw-dropdown-in 0.16s ease-out;
   }
 
   .site-header .submenu a {

@@ -126,9 +126,3 @@
   border: var(--border-recessed, 1px solid rgba(255, 255, 255, 0.08));
   box-shadow: var(--shadow-recessed, inset 0 2px 8px rgba(0, 0, 0, 0.45));
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .act-pill {
-    transition: none;
-  }
-}

@@ -223,14 +223,20 @@
     }
   }
 
+  function scrollBehavior() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+  }
+
   function navegarAFiltro(filtro) {
     seleccionarFiltro(filtro);
-    dom.seccion.scrollIntoView({ behavior: 'smooth' });
+    dom.seccion.scrollIntoView({ behavior: scrollBehavior() });
   }
 
   function sincronizarConHash() {
     if (window.location.hash === '#actividades-clasificacion') {
-      document.getElementById('clasificacion')?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('clasificacion')?.scrollIntoView({ behavior: scrollBehavior() });
       return;
     }
     const filtroDesdeHash = MAPA_HASH_FILTRO[window.location.hash];
@@ -256,7 +262,7 @@
     if (enlace.hash === '#actividades-clasificacion') {
       event.preventDefault();
       window.history.replaceState(null, '', '#clasificacion');
-      document.getElementById('clasificacion')?.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('clasificacion')?.scrollIntoView({ behavior: scrollBehavior() });
       return;
     }
     const filtro = MAPA_HASH_FILTRO[enlace.hash];
