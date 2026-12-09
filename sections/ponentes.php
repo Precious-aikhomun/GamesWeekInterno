@@ -43,7 +43,7 @@ $ponentes = $pdo->query($sqlPonentes)->fetchAll();
           <div class="ponente-media">
             <?php if (!empty($ponente['foto_url'])): ?>
               <img 
-                src="<?= htmlspecialchars($ponente['foto_url']) ?>" 
+                src="<?= htmlspecialchars($baseUrl . '/' . $ponente['foto_url']) ?>" 
                 alt="<?= htmlspecialchars($nombreCompleto) ?>" 
                 class="ponente-foto"
                 loading="lazy"
@@ -54,7 +54,6 @@ $ponentes = $pdo->query($sqlPonentes)->fetchAll();
               </div>
             <?php endif; ?>
           </div>
-
           <h3 class="ponente-nombre"><?= htmlspecialchars($nombreCompleto) ?></h3>
           <p class="ponente-rol"><?= htmlspecialchars($ponente['empresa_o_rol']) ?></p>
 
