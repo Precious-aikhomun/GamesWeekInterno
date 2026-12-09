@@ -2,15 +2,6 @@
 (() => {
   'use strict';
 
-  const API_URL = 'api/actividades.php';
-
-  const ETIQUETAS_TIPO = Object.freeze({
-    charla: 'Charla',
-    taller: 'Taller',
-    torneo: 'Torneo',
-    actividad_libre: 'Zona Libre',
-  });
-
   const MAPA_HASH_FILTRO = Object.freeze({
     '#actividades-torneos': 'torneos',
     '#actividades-clasificacion': 'clasificacion',
@@ -38,10 +29,12 @@
   }
 
   const state = {
-    actividades: [],
     filtroActivo: 'torneos',
-    abortController: null,
   };
+
+  function obtenerActividades() {
+    return Array.isArray(window.GW?.AppState?.actividades) ? window.GW.AppState.actividades : [];
+  }
 
   function normalizar(texto) {
     return (texto || '')
@@ -102,7 +95,7 @@
 
     clon.querySelector('[data-field="badge"]').textContent = esTorneo
       ? `PEGI ${act.torneo.videojuego.pegi}`
-      : (ETIQUETAS_TIPO[act.tipo] || act.tipo);
+      : (window.GW ? window.GW.getTipoLabel(act.tipo) : act.tipo);
 
     clon.querySelector('[data-field="titulo"]').textContent = act.titulo || '';
     clon.querySelector('[data-field="descripcion"]').textContent = act.descripcion || '';
@@ -147,7 +140,7 @@
     duelos.forEach((p) => {
       const box = document.createElement('div');
       box.className = 'match-box';
-      if (p.estado_partida === 'en_curso') {
+      if (p.estado_partida === 'en_juego') {
         box.classList.add('is-live');
       }
 
@@ -227,7 +220,7 @@
       ? FILTROS_PREDICADOS.torneos
       : (FILTROS_PREDICADOS[state.filtroActivo] || FILTROS_PREDICADOS.torneos);
 
-    const items = state.actividades.filter(predicado);
+    const items = obtenerActividades().filter(predicado);
 
     if (items.length === 0) {
       mostrarEstado(
@@ -260,7 +253,7 @@
       pill.setAttribute('aria-pressed', String(activo));
     });
 
-    if (state.actividades.length > 0) {
+    if (obtenerActividades().length > 0) {
       renderizar();
     }
   }
@@ -277,34 +270,6 @@
     }
   }
 
-  async function cargarActividades() {
-    state.abortController?.abort();
-    state.abortController = new AbortController();
-
-    try {
-      const respuesta = await fetch(API_URL, {
-        headers: { Accept: 'application/json' },
-        signal: state.abortController.signal,
-      });
-
-      if (!respuesta.ok) {
-        throw new Error(`HTTP ${respuesta.status}`);
-      }
-
-      const datos = await respuesta.json();
-      if (!datos.success) {
-        throw new Error(datos.error || 'Respuesta inválida de la API');
-      }
-
-      state.actividades = Array.isArray(datos.actividades) ? datos.actividades : [];
-      renderizar();
-    } catch (error) {
-      if (error.name === 'AbortError') return;
-      console.error('[actividades.js]', error);
-      mostrarEstado('No se pudieron cargar las actividades en este momento.');
-    }
-  }
-
   dom.filtros.addEventListener('click', (event) => {
     const boton = event.target.closest('.act-pill');
     if (boton) seleccionarFiltro(boton.dataset.filtro);
@@ -315,12 +280,20 @@
     if (!enlace) return;
     const filtro = MAPA_HASH_FILTRO[enlace.hash];
     if (filtro) {
+      event.preventDefault();
+      window.history.replaceState(null, '', enlace.hash);
       navegarAFiltro(filtro);
     }
   });
 
   window.addEventListener('hashchange', sincronizarConHash);
+  document.addEventListener('gw:activities-updated', renderizar);
+  document.addEventListener('gw:activities-error', () => {
+    mostrarEstado('No se pudieron cargar las actividades en este momento.');
+  });
 
   sincronizarConHash();
-  cargarActividades();
+  if (obtenerActividades().length > 0) {
+    renderizar();
+  }
 })();

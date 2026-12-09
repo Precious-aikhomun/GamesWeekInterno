@@ -2,9 +2,11 @@
 declare(strict_types=1);
 
 // api/inscripcion.php
+define('GW_APP', true);
 require_once __DIR__ . '/../includes/db.php';
 
 requireHttpMethod('POST');
+requireCsrfProtection();
 
 const MAX_INTENTOS_CODIGO_ACCESO = 5;
 
@@ -16,8 +18,8 @@ const MAX_INTENTOS_CODIGO_ACCESO = 5;
 function validarDatosInscripcion(array $data): array
 {
     $actividadId  = filter_var($data['actividad_id'] ?? null, FILTER_VALIDATE_INT);
-    $nickname     = trim((string) ($data['nickname'] ?? ''));
-    $nombreEquipo = trim((string) ($data['nombre_equipo'] ?? ''));
+    $nickname     = readStringField($data, 'nickname');
+    $nombreEquipo = readStringField($data, 'nombre_equipo');
 
     if ($actividadId === false || $actividadId <= 0) {
         jsonError('El campo actividad_id es obligatorio.', 400);
@@ -51,8 +53,7 @@ function generarCodigoAcceso(int $actividadId): string
  */
 function esColisionCodigoAcceso(PDOException $e): bool
 {
-    $esDuplicado = $e->getCode() === '23000' || (int) ($e->errorInfo[1] ?? 0) === 1062;
-    return $esDuplicado && str_contains($e->getMessage(), 'codigo_acceso');
+    return isDuplicateKeyException($e) && str_contains($e->getMessage(), 'codigo_acceso');
 }
 
 /**
@@ -75,7 +76,8 @@ function validarElegibilidadTorneo(
 
         $nacimiento  = new DateTimeImmutable($usuario['fecha_nacimiento']);
         $fechaTorneo = new DateTimeImmutable($actividad['fecha_inicio']);
-        $edad        = $nacimiento->diff($fechaTorneo)->y;
+        $diff        = $nacimiento->diff($fechaTorneo);
+        $edad        = $diff->invert ? -1 : $diff->y;
 
         if ($edad < (int) $actividad['pegi']) {
             $pdoOperaciones->rollBack();
@@ -117,21 +119,23 @@ function determinarEstadoYPosicionAforo(PDO $pdoOperaciones, int $actividadId, ?
 
     $dbOperaciones = DB_NAME_OPERACIONES;
 
-    $stmtAforo = $pdoOperaciones->prepare(
-        "SELECT COUNT(*) FROM `{$dbOperaciones}`.inscripciones WHERE actividad_id = ? AND estado = 'confirmada'"
+    $stmtConteos = $pdoOperaciones->prepare(
+        "SELECT
+            COALESCE(SUM(estado = 'confirmada'), 0) AS confirmadas,
+            COALESCE(SUM(estado = 'lista_espera'), 0) AS en_espera
+         FROM `{$dbOperaciones}`.inscripciones
+         WHERE actividad_id = ?
+           AND estado IN ('confirmada', 'lista_espera')"
     );
-    $stmtAforo->execute([$actividadId]);
-    $plazasOcupadas = (int) $stmtAforo->fetchColumn();
+    $stmtConteos->execute([$actividadId]);
+    $conteos        = $stmtConteos->fetch();
+    $plazasOcupadas = (int) ($conteos['confirmadas'] ?? 0);
 
     if ($plazasOcupadas < $aforoMaximo) {
         return ['estado' => 'confirmada', 'posicion' => null];
     }
 
-    $stmtEspera = $pdoOperaciones->prepare(
-        "SELECT COUNT(*) FROM `{$dbOperaciones}`.inscripciones WHERE actividad_id = ? AND estado = 'lista_espera'"
-    );
-    $stmtEspera->execute([$actividadId]);
-    $posicionListaEspera = ((int) $stmtEspera->fetchColumn()) + 1;
+    $posicionListaEspera = ((int) ($conteos['en_espera'] ?? 0)) + 1;
 
     return [
         'estado'   => 'lista_espera',
@@ -170,6 +174,11 @@ function persistirInscripcion(
                     $codigoAcceso,
                     $inscripcionPreviaId,
                 ]);
+
+                // Desvincular asistencias previas para no heredar check-ins antiguos en el mismo id
+                $pdoOperaciones->prepare(
+                    "UPDATE `{$dbOperaciones}`.asistencias SET inscripcion_id = NULL WHERE inscripcion_id = ?"
+                )->execute([$inscripcionPreviaId]);
 
                 return [
                     'id'            => $inscripcionPreviaId,
@@ -217,26 +226,13 @@ function ejecutarInscripcionActividad(PDO $pdoOperaciones, int $usuarioId, array
 
     $pdoOperaciones->beginTransaction();
 
-    // 1. Bloquear la actividad en gw_programa para serializar el control de aforo
-    $sqlActividad = "
-        SELECT
-            a.id,
-            a.titulo,
-            a.tipo,
-            a.fecha_inicio,
-            a.fecha_fin,
-            a.aforo_maximo,
-            a.requiere_inscripcion,
-            td.formato,
-            v.nombre AS videojuego_nombre,
-            v.pegi
-        FROM `{$dbPrograma}`.actividades a
-        LEFT JOIN `{$dbOperaciones}`.torneos_detalle td ON a.id = td.actividad_id
-        LEFT JOIN `{$dbPrograma}`.videojuegos v ON td.videojuego_id = v.id
-        WHERE a.id = ?
-        FOR UPDATE
-    ";
-    $stmtAct = $pdoOperaciones->prepare($sqlActividad);
+    // 1. Bloquear únicamente la actividad en gw_programa para serializar el control de aforo sin bloquear videojuegos
+    $stmtAct = $pdoOperaciones->prepare(
+        "SELECT id, titulo, tipo, fecha_inicio, fecha_fin, aforo_maximo, requiere_inscripcion
+         FROM `{$dbPrograma}`.actividades
+         WHERE id = ?
+         FOR UPDATE"
+    );
     $stmtAct->execute([$actividadId]);
     $actividad = $stmtAct->fetch();
 
@@ -250,9 +246,29 @@ function ejecutarInscripcionActividad(PDO $pdoOperaciones, int $usuarioId, array
         jsonError('Esta actividad es de acceso libre y no requiere inscripción previa.', 400);
     }
 
-    if (new DateTimeImmutable($actividad['fecha_fin']) < new DateTimeImmutable()) {
+    if ($actividad['aforo_maximo'] !== null && (int) $actividad['aforo_maximo'] <= 0) {
         $pdoOperaciones->rollBack();
-        jsonError('Esta actividad ya ha finalizado.', 400);
+        jsonError('Esta actividad no dispone de plazas habilitadas para inscripción.', 400);
+    }
+
+    if (new DateTimeImmutable($actividad['fecha_inicio']) <= new DateTimeImmutable()) {
+        $pdoOperaciones->rollBack();
+        jsonError('El plazo de inscripción ha cerrado porque la actividad ya ha comenzado o finalizado.', 400);
+    }
+
+    if ($actividad['tipo'] === 'torneo') {
+        $stmtTorneo = $pdoOperaciones->prepare(
+            "SELECT td.formato, v.nombre AS videojuego_nombre, v.pegi
+             FROM `{$dbOperaciones}`.torneos_detalle td
+             LEFT JOIN `{$dbPrograma}`.videojuegos v ON td.videojuego_id = v.id
+             WHERE td.actividad_id = ?
+             LIMIT 1"
+        );
+        $stmtTorneo->execute([$actividadId]);
+        $torneoInfo = $stmtTorneo->fetch();
+        $actividad['formato']           = $torneoInfo['formato'] ?? null;
+        $actividad['videojuego_nombre'] = $torneoInfo['videojuego_nombre'] ?? null;
+        $actividad['pegi']              = $torneoInfo['pegi'] ?? null;
     }
 
     // 2. Verificar existencia del usuario en gw_usuarios

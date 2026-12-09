@@ -13,7 +13,7 @@
   var btnDeleteAccount = document.getElementById('btn-delete-account');
 
   if (perfilFechaInput) {
-    perfilFechaInput.max = new Date().toISOString().slice(0, 10);
+    perfilFechaInput.max = GW.getTodayLocalIso();
   }
 
   function populatePerfilForm() {
@@ -67,18 +67,50 @@
         password_nueva: document.getElementById('perfil-pass-nueva').value,
       };
 
+      if (!payload.nombre || !payload.apellidos || !payload.email || !payload.fecha_nacimiento) {
+        GW.showAlert(perfilFeedback, 'Completa todos los campos obligatorios: nombre, apellidos, correo y fecha de nacimiento.', 'error');
+        return;
+      }
+      if (!GW.isValidEmail(payload.email)) {
+        GW.showAlert(perfilFeedback, 'El formato del correo electrónico no es válido.', 'error');
+        return;
+      }
+      if (!GW.isValidBirthDate(payload.fecha_nacimiento)) {
+        GW.showAlert(perfilFeedback, 'Introduce una fecha de nacimiento válida.', 'error');
+        return;
+      }
+
+      var emailCambiado = GW.AppState.usuario && String(GW.AppState.usuario.email || '').toLowerCase() !== payload.email.toLowerCase();
+      if ((emailCambiado || payload.password_nueva !== '') && !payload.password_actual) {
+        GW.showAlert(perfilFeedback, 'Introduce tu contraseña actual para cambiar tu correo o contraseña.', 'error');
+        return;
+      }
+      if (payload.password_nueva !== '' && (payload.password_nueva.length < 8 || payload.password_nueva.length > 255)) {
+        GW.showAlert(perfilFeedback, 'La nueva contraseña debe tener entre 8 y 255 caracteres.', 'error');
+        return;
+      }
+
       btnSubmitPerfil.disabled = true;
       btnSubmitPerfil.textContent = 'Guardando...';
 
       try {
+        var nickAnterior = GW.AppState.usuario ? String(GW.AppState.usuario.nickname || '') : '';
         var res = await GW.apiPost('api/auth.php?action=update_profile', payload);
+        var nickNuevo = res.usuario ? String(res.usuario.nickname || '') : '';
         GW.AppState.usuario = res.usuario;
         GW.updateHeaderAuth();
         populatePerfilForm();
         GW.showAlert(perfilFeedback, res.mensaje, 'success');
-        await GW.loadActividades().catch(function () { return []; });
+        if (nickAnterior !== nickNuevo) {
+          await GW.loadActividades().catch(function () { return []; });
+        }
         GW.emit('gw:auth-changed', { usuario: res.usuario });
       } catch (err) {
+        if (err.sessionExpired || (err.status === 401 && err.payload && err.payload.requiere_autenticacion)) {
+          GW.closeAllModals();
+          GW.openLoginModal('Tu sesión ha caducado. Inicia sesión de nuevo.');
+          return;
+        }
         GW.showAlert(perfilFeedback, err.message, 'error');
       } finally {
         btnSubmitPerfil.disabled = false;
@@ -103,22 +135,35 @@
 
       try {
         var res = await GW.apiPost('api/auth.php?action=delete_account', { password: password });
-        GW.AppState.usuario = null;
-        GW.AppState.misInscripciones = [];
-        GW.AppState.pendingActivityId = null;
-        GW.updateHeaderAuth();
+        GW.clearLocalSessionState();
         GW.closeAllModals();
 
         var progFeedback = document.getElementById('programa-feedback');
         if (progFeedback) {
-          progFeedback.classList.remove('is-hidden', 'is-error');
-          progFeedback.classList.add('is-success');
-          progFeedback.textContent = res.mensaje;
+          GW.showAlert(progFeedback, res.mensaje, 'success');
+          progFeedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(function () {
+            GW.hideAlert(progFeedback);
+          }, 6000);
+        } else {
+          var toast = document.createElement('div');
+          toast.className = 'gw-alert is-success gw-toast';
+          toast.setAttribute('role', 'status');
+          toast.textContent = res.mensaje;
+          document.body.appendChild(toast);
+          setTimeout(function () {
+            toast.remove();
+          }, 6000);
         }
 
         await GW.loadActividades().catch(function () { return []; });
         GW.emit('gw:auth-changed', { usuario: null });
       } catch (err) {
+        if (err.sessionExpired || (err.status === 401 && err.payload && err.payload.requiere_autenticacion)) {
+          GW.closeAllModals();
+          GW.openLoginModal('Tu sesión ha caducado. Inicia sesión de nuevo.');
+          return;
+        }
         GW.showAlert(deleteError, err.message, 'error');
       } finally {
         btnDeleteAccount.disabled = false;

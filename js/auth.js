@@ -25,8 +25,13 @@
   var btnSwitchToRegister = document.getElementById('btn-switch-to-register');
   var btnSwitchToLogin = document.getElementById('btn-switch-to-login');
 
+  var resolveSessionReady;
+  var sessionReady = new Promise(function (resolve) {
+    resolveSessionReady = resolve;
+  });
+
   if (regFechaInput) {
-    regFechaInput.max = new Date().toISOString().slice(0, 10);
+    regFechaInput.max = GW.getTodayLocalIso();
   }
 
   function updateHeaderAuth() {
@@ -101,6 +106,9 @@
   }
 
   async function handlePostAuthSuccess(usuario) {
+    var pendingId = GW.AppState.pendingActivityId;
+    GW.AppState.pendingActivityId = null;
+
     GW.AppState.usuario = usuario;
     updateHeaderAuth();
     GW.closeAllModals();
@@ -113,9 +121,7 @@
 
     GW.emit('gw:auth-changed', { usuario: usuario });
 
-    if (GW.AppState.pendingActivityId) {
-      var pendingId = GW.AppState.pendingActivityId;
-      GW.AppState.pendingActivityId = null;
+    if (pendingId) {
       var actividad = GW.findActividadById(pendingId);
       if (actividad && !actividad.mi_inscripcion && typeof GW.openInscripcionModal === 'function') {
         GW.openInscripcionModal(actividad);
@@ -173,6 +179,10 @@
         GW.showAlert(loginError, 'Introduce tu correo electrónico y contraseña.', 'error');
         return;
       }
+      if (!GW.isValidEmail(email)) {
+        GW.showAlert(loginError, 'Introduce un correo electrónico válido.', 'error');
+        return;
+      }
 
       btnSubmitLogin.disabled = true;
       btnSubmitLogin.textContent = 'Entrando...';
@@ -205,11 +215,24 @@
         fecha_nacimiento: document.getElementById('reg-fecha').value.trim(),
         telefono: document.getElementById('reg-telefono').value.trim(),
         password: document.getElementById('reg-password').value,
+        acepta_privacidad: Boolean(document.getElementById('reg-privacidad').checked),
       };
-      var privacidad = document.getElementById('reg-privacidad').checked;
+      var privacidad = payload.acepta_privacidad;
 
       if (!payload.nombre || !payload.apellidos || !payload.email || !payload.fecha_nacimiento || !payload.password) {
         GW.showAlert(registerError, 'Completa todos los campos obligatorios.', 'error');
+        return;
+      }
+      if (!GW.isValidEmail(payload.email)) {
+        GW.showAlert(registerError, 'El formato del correo electrónico no es válido.', 'error');
+        return;
+      }
+      if (!GW.isValidBirthDate(payload.fecha_nacimiento)) {
+        GW.showAlert(registerError, 'Introduce una fecha de nacimiento válida.', 'error');
+        return;
+      }
+      if (payload.password.length < 8 || payload.password.length > 255) {
+        GW.showAlert(registerError, 'La contraseña debe tener entre 8 y 255 caracteres.', 'error');
         return;
       }
       if (!privacidad) {
@@ -235,15 +258,16 @@
 
   if (btnLogout) {
     btnLogout.addEventListener('click', async function () {
+      if (btnLogout.disabled) return;
+      btnLogout.disabled = true;
       try {
         await GW.apiPost('api/auth.php?action=logout', {});
       } catch (err) {
         // Limpiar estado local incluso si la sesión ya había caducado
+      } finally {
+        btnLogout.disabled = false;
       }
-      GW.AppState.usuario = null;
-      GW.AppState.misInscripciones = [];
-      GW.AppState.pendingActivityId = null;
-      updateHeaderAuth();
+      GW.clearLocalSessionState();
       GW.closeAllModals();
       await GW.loadActividades().catch(function () { return []; });
       GW.emit('gw:auth-changed', { usuario: null });
@@ -261,11 +285,16 @@
     } catch (err) {
       GW.AppState.usuario = null;
       updateHeaderAuth();
+    } finally {
+      if (typeof resolveSessionReady === 'function') {
+        resolveSessionReady(GW.AppState.usuario);
+      }
     }
     GW.emit('gw:auth-changed', { usuario: GW.AppState.usuario });
   }
 
   window.GW = Object.assign(GW, {
+    sessionReady: sessionReady,
     updateHeaderAuth: updateHeaderAuth,
     openLoginModal: openLoginModal,
     openRegisterModal: openRegisterModal,

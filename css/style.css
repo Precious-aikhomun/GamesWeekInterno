@@ -5,6 +5,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Barlow";
@@ -12,6 +13,7 @@
   font-weight: 500;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Barlow";
@@ -19,6 +21,7 @@
   font-weight: 600;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Barlow";
@@ -26,6 +29,7 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Barlow Condensed";
@@ -33,6 +37,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Barlow Condensed";
@@ -40,6 +45,7 @@
   font-weight: 600;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Barlow Condensed";
@@ -47,6 +53,7 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Barlow Condensed";
@@ -54,6 +61,7 @@
   font-weight: 800;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
@@ -135,13 +143,8 @@ body {
   text-decoration: none;
   color: var(--text);
 }
-.brand .lg {
-  background: #fff;
-  border-radius: 12px;
-  padding: 5px 10px;
-  display: flex;
-}
 .brand img {
+  width: auto;
   height: 30px;
   display: block;
 }
@@ -152,38 +155,6 @@ body {
 .brand b i {
   font-style: normal;
   color: var(--red);
-}
-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-nav a {
-  font-family: var(--font-display);
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 1px;
-  font-size: 15px;
-  color: var(--text);
-  text-decoration: none;
-  border: 1.5px solid var(--line);
-  background: var(--surface);
-  padding: 9px 20px;
-  border-radius: var(--radius-pill);
-  transition: 0.2s;
-}
-nav a:hover {
-  border-color: var(--teal);
-  color: var(--teal);
-}
-nav a.cta {
-  background: var(--red);
-  border-color: var(--red);
-}
-nav a.cta:hover {
-  background: var(--red-hover);
-  color: #fff;
 }
 .eyebrow {
   color: var(--teal);
@@ -240,16 +211,13 @@ h1 span {
 }
 .cd-l {
   font-size: 12px;
+  font-weight: 600;
   letter-spacing: 3px;
   color: var(--muted);
   margin-bottom: 8px;
 }
 .rows {
-  background: linear-gradient(165deg, rgba(31, 33, 41, 0.92), rgba(20, 21, 27, 0.96));
-  border: var(--border-luminous);
-  border-radius: var(--radius-lg);
-  padding: 4px 18px;
-  box-shadow: var(--shadow-luminous);
+  border-top: 1px solid var(--line);
   max-width: 520px;
 }
 .row {
@@ -258,9 +226,6 @@ h1 span {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
   align-items: baseline;
-}
-.rows .row:last-child {
-  border-bottom: none;
 }
 .row small {
   width: 76px;
@@ -409,40 +374,9 @@ h1 span {
   }
 }
 
-/* Menú hamburguesa e imagen bajo el titular (móvil) */
-.burger,
+/* Imagen bajo el titular (móvil) */
 .mpic {
   display: none;
-}
-.burger {
-  width: 46px;
-  height: 46px;
-  border-radius: 999px;
-  border: 1.5px solid var(--line);
-  background: var(--surface);
-  cursor: pointer;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 0;
-}
-.burger span {
-  display: block;
-  width: 20px;
-  height: 2px;
-  background: var(--text);
-  border-radius: 2px;
-  transition: 0.25s;
-}
-.burger[aria-expanded="true"] span:nth-child(1) {
-  transform: translateY(7px) rotate(45deg);
-}
-.burger[aria-expanded="true"] span:nth-child(2) {
-  opacity: 0;
-}
-.burger[aria-expanded="true"] span:nth-child(3) {
-  transform: translateY(-7px) rotate(-45deg);
 }
 @media (max-width: 860px) {
   .brand b {
@@ -450,33 +384,6 @@ h1 span {
   }
   .brand img {
     height: 26px;
-  }
-  .burger {
-    display: flex;
-  }
-  nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 20px;
-    right: 20px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    background: rgba(15, 16, 20, 0.97);
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    padding: 14px;
-    z-index: 10;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-  }
-  nav.open {
-    display: flex;
-  }
-  nav a {
-    text-align: center;
-    font-size: 17px;
-    padding: 12px 20px;
   }
   .stage {
     min-height: 0;

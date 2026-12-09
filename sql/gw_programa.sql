@@ -21,6 +21,9 @@ SET time_zone = "+00:00";
 -- Base de datos: `gw_programa`
 --
 
+CREATE DATABASE IF NOT EXISTS `gw_programa` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `gw_programa`;
+
 -- --------------------------------------------------------
 
 --
@@ -43,6 +46,8 @@ CREATE TABLE IF NOT EXISTS `actividades` (
   PRIMARY KEY (`id`),
   KEY `idx_actividades_fecha_inicio` (`fecha_inicio`),
   KEY `idx_actividades_tipo_inicio` (`tipo`,`fecha_inicio`),
+  KEY `idx_actividades_sala_inicio` (`sala_id`,`fecha_inicio`),
+  KEY `idx_actividades_tematica_inicio` (`tematica`,`fecha_inicio`),
   KEY `idx_actividades_tematica` (`tematica`),
   KEY `fk_actividades_sala` (`sala_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -118,10 +123,10 @@ CREATE TABLE IF NOT EXISTS `ponentes` (
 --
 
 INSERT INTO `ponentes` (`id`, `nombre`, `apellidos`, `titular`, `empresa_o_rol`, `biografia`, `foto_url`, `web_personal`, `redes_sociales`) VALUES
-(1, 'Lucía', 'Fernández Vega', 'Diseño de mundos y narrativa interactiva', 'Lead Game Designer · Estudio Ibérico', 'Más de 10 años diseñando sistemas de juego y narrativa para títulos AA e indie publicados en PC y consola.', NULL, NULL, '{\"twitter\": \"https://x.com\", \"linkedin\": \"https://linkedin.com\"}'),
-(2, 'Marcos', 'Serrano Gil', 'Arquitectura web y multijugador en tiempo real', 'Senior Gameplay Programmer · PixelForge', 'Especializado en motores open-source, WebGL y servidores autoritativos para juegos competitivos.', NULL, NULL, '{\"github\": \"https://github.com\", \"linkedin\": \"https://linkedin.com\"}'),
-(3, 'Elena', 'Navarro Ruiz', 'Publicación indie y marketing comunitario', 'Productora Indie · Colectivo Madrid Dev', 'Mentora de equipos independientes en programas de incubación y lanzamiento en Steam y consolas.', NULL, NULL, '{\"twitch\": \"https://twitch.tv\", \"twitter\": \"https://x.com\"}'),
-(4, 'Carlos', 'Méndez Torres', 'Audio espacial y diseño sonoro adaptativo', 'Audio Director · WaveCraft Studio', 'Compositor y diseñador de audio interactivo con FMOD y Wwise para experiencias inmersivas y VR.', NULL, NULL, '{\"linkedin\": \"https://linkedin.com\"}');
+(1, 'Laura', 'Heras', 'Diseño de mundos y narrativa interactiva', 'Lead Game Designer · Estudio Ibérico', 'Más de 10 años diseñando sistemas de juego y narrativa para títulos AA e indie publicados en PC y consola.', 'assets/img/ponentes/laura-heras-bn.webp', NULL, '{\"twitter\": \"https://x.com\", \"linkedin\": \"https://linkedin.com\"}'),
+(2, 'Laura', 'Piñera', 'Arquitectura web y multijugador en tiempo real', 'Senior Gameplay Programmer · PixelForge', 'Especializado en motores open-source, WebGL y servidores autoritativos para juegos competitivos.', 'assets/img/ponentes/laura-pinera-bn.webp', NULL, '{\"github\": \"https://github.com\", \"linkedin\": \"https://linkedin.com\"}'),
+(3, 'Nikki', 'Finnemann', 'Publicación indie y marketing comunitario', 'Productora Indie · Colectivo Madrid Dev', 'Mentora de equipos independientes en programas de incubación y lanzamiento en Steam y consolas.', 'assets/img/ponentes/nikki-finnemann-estudio-bn.webp', NULL, '{\"twitch\": \"https://twitch.tv\", \"twitter\": \"https://x.com\"}'),
+(4, 'Raquel', 'Jaro', 'Audio espacial y diseño sonoro adaptativo', 'Audio Director · WaveCraft Studio', 'Compositor y diseñador de audio interactivo con FMOD y Wwise para experiencias inmersivas y VR.', 'assets/img/ponentes/raquel-jaro-bn.webp', NULL, '{\"linkedin\": \"https://linkedin.com\"}');
 
 -- --------------------------------------------------------
 

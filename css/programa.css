@@ -59,8 +59,6 @@
 .pill-btn {
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.04);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   color: rgba(255, 255, 255, 0.78);
   padding: 9px 16px;
   border-radius: var(--radius-pill, 999px);
@@ -142,6 +140,19 @@
   display: grid;
   gap: 14px;
   min-width: 820px;
+}
+
+.schedule-grid[data-cols="1"] { grid-template-columns: 76px minmax(210px, 1fr); }
+.schedule-grid[data-cols="2"] { grid-template-columns: 76px repeat(2, minmax(210px, 1fr)); }
+.schedule-grid[data-cols="3"] { grid-template-columns: 76px repeat(3, minmax(210px, 1fr)); }
+.schedule-grid[data-cols="4"] { grid-template-columns: 76px repeat(4, minmax(210px, 1fr)); }
+.schedule-grid[data-cols="5"] { grid-template-columns: 76px repeat(5, minmax(210px, 1fr)); }
+.schedule-grid[data-cols="6"] { grid-template-columns: 76px repeat(6, minmax(210px, 1fr)); }
+
+.schedule-slot-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .schedule-col-header {
@@ -244,8 +255,6 @@
   text-transform: uppercase;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   color: var(--text);
 }
 

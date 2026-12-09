@@ -2,19 +2,12 @@
 declare(strict_types=1);
 
 // api/actividades.php
+define('GW_APP', true);
 require_once __DIR__ . '/../includes/db.php';
 
 requireHttpMethod('GET');
 
 const TIPOS_ACTIVIDAD_VALIDOS = ['charla', 'taller', 'torneo', 'actividad_libre'];
-
-/**
- * Genera una cadena de placeholders preparados ("?,?,?") para cláusulas IN.
- */
-function crearPlaceholders(int $cantidad): string
-{
-    return implode(',', array_fill(0, $cantidad, '?'));
-}
 
 /**
  * Decodifica una columna JSON de forma segura devolviendo un array o null.
@@ -34,10 +27,14 @@ function decodificarJsonArray(?string $json): ?array
  */
 function construirFiltrosActividades(array $query): array
 {
-    $tipoFiltro     = trim((string) ($query['tipo'] ?? ''));
-    $fechaFiltro    = trim((string) ($query['fecha'] ?? ''));
-    $tematicaFiltro = trim((string) ($query['tematica'] ?? ''));
+    $tipoFiltro     = readStringField($query, 'tipo');
+    $fechaFiltro    = readStringField($query, 'fecha');
+    $tematicaFiltro = readStringField($query, 'tematica');
     $salaFiltro     = $query['sala_id'] ?? null;
+
+    if (is_array($salaFiltro)) {
+        jsonError('El filtro sala_id no es válido.', 400);
+    }
 
     $whereClauses = [];
     $params       = [];
@@ -122,6 +119,7 @@ function obtenerActividadesBase(PDO $pdoPrograma, string $whereSql, array $param
         LEFT JOIN `{$dbPrograma}`.videojuegos v ON td.videojuego_id = v.id
         {$whereSql}
         ORDER BY a.fecha_inicio ASC, s.orden ASC, a.id ASC
+        LIMIT 200
     ";
 
     $stmt = $pdoPrograma->prepare($sql);
@@ -139,10 +137,11 @@ function obtenerEstadisticasOcupacion(PDO $pdoOperaciones, array $ids): array
         return [];
     }
 
-    $placeholders = crearPlaceholders(count($ids));
+    $dbOperaciones = DB_NAME_OPERACIONES;
+    $placeholders  = dbPlaceholders(count($ids));
     $sql = "
         SELECT actividad_id, estado, COUNT(*) AS total
-        FROM inscripciones
+        FROM `{$dbOperaciones}`.inscripciones
         WHERE actividad_id IN ({$placeholders})
           AND estado IN ('confirmada', 'lista_espera')
         GROUP BY actividad_id, estado
@@ -168,7 +167,8 @@ function obtenerPonentesPorActividad(PDO $pdoPrograma, array $ids): array
         return [];
     }
 
-    $placeholders = crearPlaceholders(count($ids));
+    $dbPrograma   = DB_NAME_PROGRAMA;
+    $placeholders = dbPlaceholders(count($ids));
     $sql = "
         SELECT
             ap.actividad_id,
@@ -178,12 +178,9 @@ function obtenerPonentesPorActividad(PDO $pdoPrograma, array $ids): array
             p.apellidos,
             p.titular,
             p.empresa_o_rol,
-            p.biografia,
-            p.foto_url,
-            p.web_personal,
-            p.redes_sociales
-        FROM actividad_ponentes ap
-        INNER JOIN ponentes p ON ap.ponente_id = p.id
+            p.foto_url
+        FROM `{$dbPrograma}`.actividad_ponentes ap
+        INNER JOIN `{$dbPrograma}`.ponentes p ON ap.ponente_id = p.id
         WHERE ap.actividad_id IN ({$placeholders})
         ORDER BY FIELD(ap.rol, 'Moderador', 'Ponente', 'Invitado'), p.apellidos ASC
     ";
@@ -194,16 +191,13 @@ function obtenerPonentesPorActividad(PDO $pdoPrograma, array $ids): array
     $ponentes = [];
     foreach ($stmt->fetchAll() as $pon) {
         $ponentes[(int) $pon['actividad_id']][] = [
-            'id'             => (int) $pon['ponente_id'],
-            'nombre'         => $pon['nombre'],
-            'apellidos'      => $pon['apellidos'],
-            'rol'            => $pon['rol'],
-            'titular'        => $pon['titular'],
-            'empresa_o_rol'  => $pon['empresa_o_rol'],
-            'biografia'      => $pon['biografia'],
-            'foto_url'       => $pon['foto_url'],
-            'web_personal'   => $pon['web_personal'],
-            'redes_sociales' => decodificarJsonArray($pon['redes_sociales']),
+            'id'            => (int) $pon['ponente_id'],
+            'nombre'        => $pon['nombre'],
+            'apellidos'     => $pon['apellidos'],
+            'rol'           => $pon['rol'],
+            'titular'       => $pon['titular'],
+            'empresa_o_rol' => $pon['empresa_o_rol'],
+            'foto_url'      => $pon['foto_url'],
         ];
     }
 
@@ -221,7 +215,7 @@ function obtenerPartidasPorTorneo(PDO $pdoOperaciones, array $torneoIds): array
 
     $dbOperaciones = DB_NAME_OPERACIONES;
     $dbUsuarios    = DB_NAME_USUARIOS;
-    $placeholders  = crearPlaceholders(count($torneoIds));
+    $placeholders  = dbPlaceholders(count($torneoIds));
 
     $sql = "
         SELECT
@@ -229,8 +223,8 @@ function obtenerPartidasPorTorneo(PDO $pdoOperaciones, array $torneoIds): array
             tp.actividad_id,
             tp.ronda,
             tp.numero_partida,
-            tp.inscripcion_1_id,
-            tp.inscripcion_2_id,
+            CASE WHEN i1.id IS NOT NULL THEN tp.inscripcion_1_id ELSE NULL END AS inscripcion_1_id,
+            CASE WHEN i2.id IS NOT NULL THEN tp.inscripcion_2_id ELSE NULL END AS inscripcion_2_id,
             tp.puntos_1,
             tp.puntos_2,
             tp.ganador_inscripcion_id,
@@ -238,9 +232,13 @@ function obtenerPartidasPorTorneo(PDO $pdoOperaciones, array $torneoIds): array
             COALESCE(NULLIF(i1.nombre_equipo, ''), u1.nickname, u1.nombre) AS participante_1,
             COALESCE(NULLIF(i2.nombre_equipo, ''), u2.nickname, u2.nombre) AS participante_2
         FROM `{$dbOperaciones}`.torneo_partidas tp
-        LEFT JOIN `{$dbOperaciones}`.inscripciones i1 ON tp.inscripcion_1_id = i1.id
+        LEFT JOIN `{$dbOperaciones}`.inscripciones i1
+               ON tp.inscripcion_1_id = i1.id
+              AND (tp.estado_partida != 'pendiente' OR i1.estado != 'cancelada')
         LEFT JOIN `{$dbUsuarios}`.usuarios u1 ON i1.usuario_id = u1.id
-        LEFT JOIN `{$dbOperaciones}`.inscripciones i2 ON tp.inscripcion_2_id = i2.id
+        LEFT JOIN `{$dbOperaciones}`.inscripciones i2
+               ON tp.inscripcion_2_id = i2.id
+              AND (tp.estado_partida != 'pendiente' OR i2.estado != 'cancelada')
         LEFT JOIN `{$dbUsuarios}`.usuarios u2 ON i2.usuario_id = u2.id
         WHERE tp.actividad_id IN ({$placeholders})
         ORDER BY tp.actividad_id ASC, tp.id ASC
@@ -278,10 +276,11 @@ function obtenerInscripcionesUsuario(PDO $pdoOperaciones, int $usuarioId, array 
         return [];
     }
 
-    $placeholders = crearPlaceholders(count($ids));
+    $dbOperaciones = DB_NAME_OPERACIONES;
+    $placeholders  = dbPlaceholders(count($ids));
     $sql = "
         SELECT id, actividad_id, estado, codigo_acceso, nombre_equipo
-        FROM inscripciones
+        FROM `{$dbOperaciones}`.inscripciones
         WHERE usuario_id = ?
           AND actividad_id IN ({$placeholders})
           AND estado != 'cancelada'
@@ -356,11 +355,7 @@ function formatearActividad(
         'plazas_disponibles'   => $plazasDisponibles,
         'lista_espera_count'   => $listaEspera,
         'aforo_completo'       => $aforoCompleto,
-        'sala'                 => $fila['sala_id'] !== null ? [
-            'id'        => (int) $fila['sala_id'],
-            'nombre'    => $fila['sala_nombre'],
-            'ubicacion' => $fila['sala_ubicacion'],
-        ] : null,
+        'sala'                 => mapSalaDto($fila),
         'torneo'               => $torneo,
         'ponentes'             => $ponentes,
         'datos_extra'          => decodificarJsonArray($fila['datos_extra']),
@@ -369,11 +364,13 @@ function formatearActividad(
 }
 
 try {
-    $pdoPrograma    = dbPrograma();
-    $pdoOperaciones = dbOperaciones();
+    $sessionUserId = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_INT);
+    releaseSessionLock();
+
+    $pdo = dbPrograma();
 
     [$whereSql, $params] = construirFiltrosActividades($_GET);
-    $filas = obtenerActividadesBase($pdoPrograma, $whereSql, $params);
+    $filas = obtenerActividadesBase($pdo, $whereSql, $params);
 
     $statsPorActividad    = [];
     $ponentesPorActividad = [];
@@ -383,8 +380,8 @@ try {
     if ($filas !== []) {
         $ids = array_map('intval', array_column($filas, 'id'));
 
-        $statsPorActividad    = obtenerEstadisticasOcupacion($pdoOperaciones, $ids);
-        $ponentesPorActividad = obtenerPonentesPorActividad($pdoPrograma, $ids);
+        $statsPorActividad    = obtenerEstadisticasOcupacion($pdo, $ids);
+        $ponentesPorActividad = obtenerPonentesPorActividad($pdo, $ids);
 
         $torneoIds = [];
         foreach ($filas as $fila) {
@@ -392,11 +389,10 @@ try {
                 $torneoIds[] = (int) $fila['id'];
             }
         }
-        $partidasPorTorneo = obtenerPartidasPorTorneo($pdoOperaciones, $torneoIds);
+        $partidasPorTorneo = obtenerPartidasPorTorneo($pdo, $torneoIds);
 
-        $sessionUserId = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_INT);
         if ($sessionUserId !== false && $sessionUserId > 0) {
-            $miInscripcionPorAct = obtenerInscripcionesUsuario($pdoOperaciones, $sessionUserId, $ids);
+            $miInscripcionPorAct = obtenerInscripcionesUsuario($pdo, $sessionUserId, $ids);
         }
     }
 
@@ -415,6 +411,11 @@ try {
         );
     }
 
+    $esAnonimo   = ($sessionUserId === false || $sessionUserId <= 0);
+    $jsonOptions = $esAnonimo
+        ? ['cache_control' => 'public, max-age=60, stale-while-revalidate=300', 'etag' => true]
+        : ['cache_control' => 'no-store, private'];
+
     jsonResponse([
         'success'     => true,
         'evento'      => [
@@ -423,7 +424,7 @@ try {
         ],
         'total'       => count($actividades),
         'actividades' => $actividades,
-    ]);
+    ], 200, $jsonOptions);
 } catch (Throwable $e) {
     error_log('[api/actividades.php] ' . $e->getMessage());
     jsonError('Error interno al obtener el listado de actividades.', 500);
