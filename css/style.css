@@ -217,11 +217,7 @@ h1 span {
   margin-bottom: 8px;
 }
 .rows {
-  background: linear-gradient(165deg, rgba(31, 33, 41, 0.92), rgba(20, 21, 27, 0.96));
-  border: var(--border-luminous);
-  border-radius: var(--radius-lg);
-  padding: 4px 18px;
-  box-shadow: var(--shadow-luminous);
+  border-top: 1px solid var(--line);
   max-width: 520px;
 }
 .row {
@@ -230,9 +226,6 @@ h1 span {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
   align-items: baseline;
-}
-.rows .row:last-child {
-  border-bottom: none;
 }
 .row small {
   width: 76px;
