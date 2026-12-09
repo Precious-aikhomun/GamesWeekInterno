@@ -1,3 +1,9 @@
+<?php
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+?>
 <!-- includes/modals.php -->
 
 <!-- 1. MODAL INICIAR SESIÓN -->
@@ -20,7 +26,7 @@
       <div class="gw-field">
         <label for="login-password">Contraseña</label>
         <div class="password-wrap">
-          <input type="password" id="login-password" name="password" autocomplete="current-password" required placeholder="Tu contraseña">
+          <input type="password" id="login-password" name="password" maxlength="255" autocomplete="current-password" required placeholder="Tu contraseña">
           <button type="button" class="btn-toggle-pass" data-toggle-pass="login-password">Ver</button>
         </div>
       </div>
@@ -82,7 +88,7 @@
       <div class="gw-field">
         <label for="reg-password">Contraseña *</label>
         <div class="password-wrap">
-          <input type="password" id="reg-password" name="password" minlength="8" autocomplete="new-password" required placeholder="Mínimo 8 caracteres">
+          <input type="password" id="reg-password" name="password" minlength="8" maxlength="255" autocomplete="new-password" required placeholder="Mínimo 8 caracteres">
           <button type="button" class="btn-toggle-pass" data-toggle-pass="reg-password">Ver</button>
         </div>
       </div>
@@ -129,7 +135,7 @@
           <small id="insc-nickname-hint">Obligatorio para participar en torneos y mostrarse en tu perfil.</small>
         </div>
 
-        <div class="gw-field is-hidden" id="insc-equipo-group" style="margin-top: 12px;">
+        <div class="gw-field gw-field--spaced is-hidden" id="insc-equipo-group">
           <label for="insc-equipo">Nombre del equipo (opcional)</label>
           <input type="text" id="insc-equipo" name="nombre_equipo" maxlength="100" placeholder="Ej. CCC Legends">
           <small>Indica el nombre de tu equipo si compites con escuadra.</small>
@@ -169,7 +175,7 @@
       </label>
     </div>
 
-    <div class="gw-alert is-hidden" id="mis-insc-feedback" role="status" aria-live="polite" style="margin-bottom: 12px;"></div>
+    <div class="gw-alert gw-alert--spaced is-hidden" id="mis-insc-feedback" role="status" aria-live="polite"></div>
 
     <div class="mis-insc-list" id="mis-inscripciones-list"></div>
   </div>
@@ -220,12 +226,12 @@
 
       <div class="gw-form-row">
         <div class="gw-field">
-          <label for="perfil-pass-actual">Contraseña actual (solo si la cambias)</label>
-          <input type="password" id="perfil-pass-actual" name="password_actual" autocomplete="current-password">
+          <label for="perfil-pass-actual">Contraseña actual (si cambias email o clave)</label>
+          <input type="password" id="perfil-pass-actual" name="password_actual" maxlength="255" autocomplete="current-password">
         </div>
         <div class="gw-field">
           <label for="perfil-pass-nueva">Nueva contraseña</label>
-          <input type="password" id="perfil-pass-nueva" name="password_nueva" minlength="8" autocomplete="new-password" placeholder="Mín. 8 caracteres">
+          <input type="password" id="perfil-pass-nueva" name="password_nueva" minlength="8" maxlength="255" autocomplete="new-password" placeholder="Mín. 8 caracteres">
         </div>
       </div>
 
@@ -242,7 +248,7 @@
         <p>Esta acción eliminará tu perfil y cancelará todas tus inscripciones, liberando tus plazas automáticamente.</p>
         <div class="gw-field">
           <label for="delete-account-password">Confirma con tu contraseña actual *</label>
-          <input type="password" id="delete-account-password" name="password" required placeholder="Tu contraseña">
+          <input type="password" id="delete-account-password" name="password" maxlength="255" required placeholder="Tu contraseña">
         </div>
         <div class="gw-alert is-error is-hidden" id="delete-account-error" role="alert"></div>
         <div class="gw-modal-actions">

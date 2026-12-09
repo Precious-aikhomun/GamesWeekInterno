@@ -1,7 +1,14 @@
 <?php
 declare(strict_types=1);
 
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+
 // includes/config.php
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
 
 // =========================================================================
 // 1. CONFIGURACIÓN GENERAL DEL EVENTO
@@ -27,15 +34,27 @@ if (file_exists(__DIR__ . '/config.local.php')) {
     require_once __DIR__ . '/config.local.php';
 }
 
-defined('DB_HOST')    || define('DB_HOST', getenv('GW_DB_HOST') ?: 'localhost');
-defined('DB_CHARSET') || define('DB_CHARSET', 'utf8mb4');
-defined('DB_USER')    || define('DB_USER', getenv('GW_DB_USER') ?: 'antony');
-defined('DB_PASS')    || define('DB_PASS', getenv('GW_DB_PASS') ?: '1234'); 
+$envDbHost = getenv('GW_DB_HOST');
+$envDbUser = getenv('GW_DB_USER');
+$envDbPass = getenv('GW_DB_PASS');
 
-define('DB_NAME_USUARIOS', 'gw_usuarios');
-define('DB_NAME_PROGRAMA', 'gw_programa');
-define('DB_NAME_OPERACIONES', 'gw_operaciones');
-define('DB_NAME', DB_NAME_PROGRAMA); // Alias de compatibilidad para las vistas de portada
+defined('DB_HOST')    || define('DB_HOST', ($envDbHost !== false && $envDbHost !== '') ? $envDbHost : 'localhost');
+defined('DB_CHARSET') || define('DB_CHARSET', 'utf8mb4');
+if (!defined('DB_USER') && $envDbUser !== false && $envDbUser !== '') {
+    define('DB_USER', $envDbUser);
+}
+if (!defined('DB_PASS') && $envDbPass !== false) {
+    define('DB_PASS', $envDbPass);
+}
+
+$envDbUsuarios    = getenv('GW_DB_USUARIOS');
+$envDbPrograma    = getenv('GW_DB_PROGRAMA');
+$envDbOperaciones = getenv('GW_DB_OPERACIONES');
+
+defined('DB_NAME_USUARIOS')    || define('DB_NAME_USUARIOS', ($envDbUsuarios !== false && $envDbUsuarios !== '') ? $envDbUsuarios : 'gw_usuarios');
+defined('DB_NAME_PROGRAMA')    || define('DB_NAME_PROGRAMA', ($envDbPrograma !== false && $envDbPrograma !== '') ? $envDbPrograma : 'gw_programa');
+defined('DB_NAME_OPERACIONES') || define('DB_NAME_OPERACIONES', ($envDbOperaciones !== false && $envDbOperaciones !== '') ? $envDbOperaciones : 'gw_operaciones');
+defined('DB_NAME')             || define('DB_NAME', DB_NAME_PROGRAMA); // Alias de compatibilidad para las vistas de portada
 if (!isset($baseUrl)) {
     $docRoot = rtrim(str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
     $appRoot = rtrim(str_replace('\\', '/', realpath(__DIR__ . '/..')), '/');
@@ -46,3 +65,5 @@ if (!isset($baseUrl)) {
         $baseUrl = '';
     }
 }
+
+require_once __DIR__ . '/security.php';

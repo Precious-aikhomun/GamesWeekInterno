@@ -1,17 +1,11 @@
-:root {
-    --color-negro: #000001;
-    --color-rojo: #D2423E;
-    --color-blanco: #FDFDFD;
-    --color-amarillo: #F4B63C;
-    --color-superficie-oscura: #0d0d10;
-    --color-texto-secundario: #a1a1aa;
-}
-
 .pie-evento {
-    background-color: var(--color-negro);
-    color: var(--color-blanco);
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    border-top: 3px solid var(--color-rojo);
+    background:
+        radial-gradient(640px 200px at 50% 0%, rgba(210, 67, 63, 0.12), transparent 72%),
+        linear-gradient(180deg, rgba(16, 17, 23, 0.92) 0%, #090a0d 100%);
+    color: var(--text, #fff);
+    font-family: var(--font-body, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     margin-top: 4rem;
 }
 
@@ -31,7 +25,7 @@
     font-size: 0.85rem;
     text-transform: uppercase;
     letter-spacing: 2px;
-    color: var(--color-texto-secundario);
+    color: var(--muted, #a9abb3);
     margin: 0 0 1.5rem 0;
 }
 
@@ -49,6 +43,7 @@
     object-fit: contain;
     filter: grayscale(100%) brightness(1.8);
     opacity: 0.7;
+    mix-blend-mode: lighten;
     transition: all 0.25s ease;
 }
 
@@ -63,7 +58,7 @@
     border-top: 1px solid rgba(253, 253, 253, 0.08);
     padding: 1.25rem 0;
     font-size: 0.82rem;
-    color: var(--color-texto-secundario);
+    color: var(--muted, #a9abb3);
 }
 
 .barra-inferior {
@@ -74,28 +69,24 @@
     gap: 1rem;
 }
 
-.enlaces-legales a {
-    color: var(--color-texto-secundario);
+.enlaces-legales a,
+.enlaces-legales .btn-link-legal {
+    color: var(--muted, #a9abb3);
     text-decoration: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
 }
 
-.enlaces-legales a:hover {
-    color: var(--color-blanco);
+.enlaces-legales a:hover,
+.enlaces-legales .btn-link-legal:hover {
+    color: var(--text, #fff);
 }
 
 /* --- RESPONSIVE --- */
-@media (max-width: 900px) {
-    .rejilla-pie {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-
 @media (max-width: 560px) {
-    .rejilla-pie {
-        grid-template-columns: 1fr;
-        gap: 2rem;
-    }
-
     .rejilla-patrocinadores {
         gap: 1.5rem;
     }

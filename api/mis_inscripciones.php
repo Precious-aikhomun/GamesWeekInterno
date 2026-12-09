@@ -2,24 +2,18 @@
 declare(strict_types=1);
 
 // api/mis_inscripciones.php
+define('GW_APP', true);
 require_once __DIR__ . '/../includes/db.php';
 
 requireHttpMethod('GET');
 
 /**
- * Genera una cadena de placeholders preparados ("?,?,?") para cláusulas IN.
- */
-function crearPlaceholders(int $cantidad): string
-{
-    return implode(',', array_fill(0, $cantidad, '?'));
-}
-
-/**
  * Verifica que el usuario autenticado sigue existiendo en gw_usuarios.
  */
-function verificarUsuarioExiste(PDO $pdoUsuarios, int $usuarioId): void
+function verificarUsuarioExiste(PDO $pdo, int $usuarioId): void
 {
-    $stmt = $pdoUsuarios->prepare('SELECT id FROM usuarios WHERE id = ? LIMIT 1');
+    $dbUsuarios = DB_NAME_USUARIOS;
+    $stmt       = $pdo->prepare("SELECT id FROM `{$dbUsuarios}`.usuarios WHERE id = ? LIMIT 1");
     $stmt->execute([$usuarioId]);
 
     if (!$stmt->fetch()) {
@@ -65,6 +59,7 @@ function obtenerInscripcionesBase(PDO $pdoOperaciones, int $usuarioId, bool $inc
         WHERE i.usuario_id = ?
           {$filtroEstado}
         ORDER BY a.fecha_inicio ASC, i.id ASC
+        LIMIT 200
     ";
 
     $stmt = $pdoOperaciones->prepare($sql);
@@ -85,7 +80,7 @@ function obtenerCheckinsPorInscripcion(PDO $pdoOperaciones, array $inscripcionId
     }
 
     $dbOperaciones = DB_NAME_OPERACIONES;
-    $placeholders  = crearPlaceholders(count($inscripcionIds));
+    $placeholders  = dbPlaceholders(count($inscripcionIds));
 
     $stmt = $pdoOperaciones->prepare(
         "SELECT inscripcion_id, MIN(hora_entrada) AS hora_checkin
@@ -110,37 +105,43 @@ function obtenerCheckinsPorInscripcion(PDO $pdoOperaciones, array $inscripcionId
  */
 function calcularPosicionesListaEspera(PDO $pdoOperaciones, array $filas): array
 {
+    $waitlistIds    = [];
     $waitlistActIds = [];
     foreach ($filas as $fila) {
         if ($fila['estado'] === 'lista_espera') {
+            $waitlistIds[]                              = (int) $fila['inscripcion_id'];
             $waitlistActIds[(int) $fila['actividad_id']] = true;
         }
     }
 
-    if ($waitlistActIds === []) {
+    if ($waitlistIds === []) {
         return [];
     }
 
-    $dbOperaciones = DB_NAME_OPERACIONES;
-    $actIds        = array_keys($waitlistActIds);
-    $placeholders  = crearPlaceholders(count($actIds));
+    $dbOperaciones   = DB_NAME_OPERACIONES;
+    $actIds          = array_keys($waitlistActIds);
+    $actPlaceholders = dbPlaceholders(count($actIds));
+    $idPlaceholders  = dbPlaceholders(count($waitlistIds));
 
     $stmt = $pdoOperaciones->prepare(
-        "SELECT id, actividad_id
-         FROM `{$dbOperaciones}`.inscripciones
-         WHERE actividad_id IN ({$placeholders})
-           AND estado = 'lista_espera'
-         ORDER BY actividad_id ASC, fecha_inscripcion ASC, id ASC"
+        "SELECT ranked.id, ranked.posicion
+         FROM (
+             SELECT id,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY actividad_id
+                        ORDER BY fecha_inscripcion ASC, id ASC
+                    ) AS posicion
+             FROM `{$dbOperaciones}`.inscripciones
+             WHERE actividad_id IN ({$actPlaceholders})
+               AND estado = 'lista_espera'
+         ) AS ranked
+         WHERE ranked.id IN ({$idPlaceholders})"
     );
-    $stmt->execute($actIds);
+    $stmt->execute([...$actIds, ...$waitlistIds]);
 
-    $contadorPorAct = [];
-    $posiciones     = [];
-
+    $posiciones = [];
     foreach ($stmt->fetchAll() as $item) {
-        $actId                         = (int) $item['actividad_id'];
-        $contadorPorAct[$actId]        = ($contadorPorAct[$actId] ?? 0) + 1;
-        $posiciones[(int) $item['id']] = $contadorPorAct[$actId];
+        $posiciones[(int) $item['id']] = (int) $item['posicion'];
     }
 
     return $posiciones;
@@ -169,11 +170,7 @@ function formatearInscripcion(
         'fecha_inicio'          => $fila['fecha_inicio'],
         'fecha_fin'             => $fila['fecha_fin'],
         'finalizada'            => $finalizada,
-        'sala'                  => $fila['sala_id'] !== null ? [
-            'id'        => (int) $fila['sala_id'],
-            'nombre'    => $fila['sala_nombre'],
-            'ubicacion' => $fila['sala_ubicacion'],
-        ] : null,
+        'sala'                  => mapSalaDto($fila),
         'torneo'                => $fila['tipo'] === 'torneo' ? [
             'videojuego' => $fila['videojuego_nombre'],
             'formato'    => $fila['torneo_formato'],
@@ -189,23 +186,26 @@ function formatearInscripcion(
     ];
 }
 
-$usuarioId         = requireAuthenticatedUserId('Debes iniciar sesión para consultar tus inscripciones.');
+$usuarioId = requireAuthenticatedUserId('Debes iniciar sesión para consultar tus inscripciones.');
+if (isset($_GET['incluir_canceladas']) && is_array($_GET['incluir_canceladas'])) {
+    jsonError('El parámetro incluir_canceladas no es válido.', 400);
+}
 $incluirCanceladas = ($_GET['incluir_canceladas'] ?? '') === '1';
 
 try {
-    $pdoUsuarios    = dbUsuarios();
-    $pdoOperaciones = dbOperaciones();
+    $pdo = dbOperaciones();
 
-    verificarUsuarioExiste($pdoUsuarios, $usuarioId);
+    verificarUsuarioExiste($pdo, $usuarioId);
+    releaseSessionLock();
 
-    $filas                  = obtenerInscripcionesBase($pdoOperaciones, $usuarioId, $incluirCanceladas);
+    $filas                  = obtenerInscripcionesBase($pdo, $usuarioId, $incluirCanceladas);
     $checkinsPorInscripcion = [];
     $posicionesListaEspera  = [];
 
     if ($filas !== []) {
         $inscripcionIds         = array_map('intval', array_column($filas, 'inscripcion_id'));
-        $checkinsPorInscripcion = obtenerCheckinsPorInscripcion($pdoOperaciones, $inscripcionIds);
-        $posicionesListaEspera  = calcularPosicionesListaEspera($pdoOperaciones, $filas);
+        $checkinsPorInscripcion = obtenerCheckinsPorInscripcion($pdo, $inscripcionIds);
+        $posicionesListaEspera  = calcularPosicionesListaEspera($pdo, $filas);
     }
 
     $ahora         = new DateTimeImmutable();

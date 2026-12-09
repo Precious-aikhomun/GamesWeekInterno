@@ -1,12 +1,16 @@
 <?php
-$escBaseUrl = htmlspecialchars($baseUrl ?? '', ENT_QUOTES, 'UTF-8');
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+$escBaseUrl = e($baseUrl ?? '');
 ?>
 <!-- includes/header.php -->
 <header class="site-header">
   <div class="header-inner">
 
-    <a class="brand" href="<?= $baseUrl ?>/Index.php#inicio">
-      <img src="<?= $baseUrl ?>/assets/img/logo.png" alt="GamesWeek">
+    <a class="brand" href="<?= $escBaseUrl ?>/#inicio">
+      <img src="<?= $escBaseUrl ?>/assets/img/logo.png" alt="GamesWeek" width="300" height="118" decoding="async">
       <b class="d">Game <i>Week</i></b>
     </a>
 
@@ -15,19 +19,19 @@ $escBaseUrl = htmlspecialchars($baseUrl ?? '', ENT_QUOTES, 'UTF-8');
     <nav class="site-nav" id="menu-principal">
       <ul class="menu">
         <li class="has-sub">
-          <a href="<?= $escBaseUrl ?>/Index.php#actividades">Actividades</a>
+          <a href="<?= $escBaseUrl ?>/#actividades">Actividades</a>
           <button class="sub-toggle" type="button" aria-label="Mostrar subapartados" aria-expanded="false">▼</button>
           <ul class="submenu">
-            <li><a href="<?= $baseUrl ?>/Index.php#torneos">Torneos</a></li>
-            <li><a href="<?= $baseUrl ?>/Index.php#clasificacion">Clasificación</a></li>
-            <li><a href="<?= $baseUrl ?>/Index.php#programa" data-programa-filter="Día Indie">Día Indie</a></li>
-            <li><a href="<?= $baseUrl ?>/Index.php#programa" data-programa-filter="Novedades">Novedades</a></li>
+            <li><a href="<?= $escBaseUrl ?>/#torneos">Torneos</a></li>
+            <li><a href="<?= $escBaseUrl ?>/#clasificacion">Clasificación</a></li>
+            <li><a href="<?= $escBaseUrl ?>/#programa" data-programa-filter="Día Indie">Día Indie</a></li>
+            <li><a href="<?= $escBaseUrl ?>/#programa" data-programa-filter="Novedades">Novedades</a></li>
           </ul>
         </li>
 
-        <li><a href="<?= $baseUrl ?>/Index.php#programa">Programa</a></li>
-        <li><a href="<?= $baseUrl ?>/Index.php#ponentes">Ponentes</a></li>
-        <li><a href="<?= $baseUrl ?>/Index.php#como-llegar">Cómo llegar</a></li>
+        <li><a href="<?= $escBaseUrl ?>/#programa">Programa</a></li>
+        <li><a href="<?= $escBaseUrl ?>/#ponentes">Ponentes</a></li>
+        <li><a href="<?= $escBaseUrl ?>/#como-llegar">Cómo llegar</a></li>
 
         <li class="menu-auth" id="header-auth">
           <button type="button" class="btn-header-auth" id="btn-open-login">Iniciar sesión</button>

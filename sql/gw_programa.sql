@@ -21,6 +21,9 @@ SET time_zone = "+00:00";
 -- Base de datos: `gw_programa`
 --
 
+CREATE DATABASE IF NOT EXISTS `gw_programa` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `gw_programa`;
+
 -- --------------------------------------------------------
 
 --
@@ -43,6 +46,8 @@ CREATE TABLE IF NOT EXISTS `actividades` (
   PRIMARY KEY (`id`),
   KEY `idx_actividades_fecha_inicio` (`fecha_inicio`),
   KEY `idx_actividades_tipo_inicio` (`tipo`,`fecha_inicio`),
+  KEY `idx_actividades_sala_inicio` (`sala_id`,`fecha_inicio`),
+  KEY `idx_actividades_tematica_inicio` (`tematica`,`fecha_inicio`),
   KEY `idx_actividades_tematica` (`tematica`),
   KEY `fk_actividades_sala` (`sala_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1,3 +1,9 @@
+<?php
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+?>
 <section id="como-llegar" class="section-block como-llegar-section">
   <div class="section-head">
     <div>
@@ -11,13 +17,13 @@
 
   <div class="llegar-grid">
     <article class="llegar-card">
-      <h3 class="llegar-sede"><?= htmlspecialchars(SEDE_NOMBRE) ?></h3>
+      <h3 class="llegar-sede"><?= e(SEDE_NOMBRE) ?></h3>
 
       <address class="llegar-direccion">
         <span class="llegar-icon" aria-hidden="true">📍</span>
         <span>
-          <strong><?= htmlspecialchars(SEDE_CALLE) ?></strong><br>
-          <?= htmlspecialchars(SEDE_CIUDAD) ?>
+          <strong><?= e(SEDE_CALLE) ?></strong><br>
+          <?= e(SEDE_CIUDAD) ?>
         </span>
       </address>
 
@@ -40,20 +46,27 @@
       </div>
 
       <a class="llegar-btn"
-         href="<?= htmlspecialchars(MAPA_RUTA_URL) ?>"
+         href="<?= e(MAPA_RUTA_URL) ?>"
          target="_blank"
          rel="noopener noreferrer">
         Abrir en Google Maps <span aria-hidden="true">↗</span>
       </a>
     </article>
 
-    <div class="llegar-mapa">
-      <iframe
-        src="<?= htmlspecialchars(MAPA_EMBED_URL) ?>"
-        title="Mapa de la sede: <?= htmlspecialchars(SEDE_NOMBRE) ?>, <?= htmlspecialchars(SEDE_CALLE) ?>"
-        allowfullscreen
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div
+      class="llegar-mapa"
+      id="llegar-mapa"
+      data-map-src="<?= e(MAPA_EMBED_URL) ?>"
+      data-map-title="Mapa de la sede: <?= e(SEDE_NOMBRE) ?>, <?= e(SEDE_CALLE) ?>"
+    >
+      <div class="llegar-mapa-placeholder" id="llegar-mapa-placeholder">
+        <p class="llegar-mapa-aviso">
+          El mapa interactivo utiliza servicios externos de Google Maps que pueden establecer cookies de terceros.
+        </p>
+        <button type="button" class="llegar-btn llegar-btn--mapa" id="btn-cargar-mapa">
+          Cargar mapa de Google Maps
+        </button>
+      </div>
     </div>
   </div>
 </section>

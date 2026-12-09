@@ -1,20 +1,27 @@
+<?php
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+$escBaseUrl = e($baseUrl ?? '');
+?>
 <footer class="pie-evento">
     <div class="pie-patrocinadores">
         <div class="contenedor-pie">
             <h3 class="titulo-patrocinadores">Patrocinadores Oficiales</h3>
             <div class="rejilla-patrocinadores">
                 
-                <a href="https://www.razer.com/es-es?srsltid=AYCX9vKlxOT8qStNzVIrSNnBM9vf8XBLA-Kjp4dVxndNSY2vDX4ZQQ66" target="_blank" rel="noopener" class="item-patrocinador" title="Patrocinador 1">
-                     <img src="<?= $baseUrl ?>/assets/img/patrocinador-1.png" alt="Logo Patrocinador 1">
+                <a href="https://www.razer.com/es-es?srsltid=AYCX9vKlxOT8qStNzVIrSNnBM9vf8XBLA-Kjp4dVxndNSY2vDX4ZQQ66" target="_blank" rel="noopener" class="item-patrocinador" aria-label="Razer">
+                     <img src="<?= $escBaseUrl ?>/assets/img/patrocinador-1.webp" alt="Logo Razer" width="200" height="200" loading="lazy" decoding="async">
                 </a>
-                <a href="https://grimey.com/?srsltid=AYCX9vL9qsH3IH7nLps02DPyI2XpMXhV-t4ceZtT83ifIuK5lkvfYwPH" target="_blank" rel="noopener" class="item-patrocinador" title="Patrocinador 2">
-                    <img src="<?= $baseUrl ?>/assets/img/patrocinador-2.png" alt="Logo Patrocinador 2">
+                <a href="https://grimey.com/?srsltid=AYCX9vL9qsH3IH7nLps02DPyI2XpMXhV-t4ceZtT83ifIuK5lkvfYwPH" target="_blank" rel="noopener" class="item-patrocinador" aria-label="Grimey">
+                    <img src="<?= $escBaseUrl ?>/assets/img/patrocinador-2.webp" alt="Logo Grimey" width="199" height="200" loading="lazy" decoding="async">
                 </a>
-                <a href="https://www.nvidia.com/es-es/" target="_blank" rel="noopener" class="item-patrocinador" title="Patrocinador 3">
-                    <img src="<?= $baseUrl ?>/assets/img/patrocinador-3.jfif" alt="Logo Patrocinador 3">
+                <a href="https://www.nvidia.com/es-es/" target="_blank" rel="noopener" class="item-patrocinador" aria-label="NVIDIA">
+                    <img src="<?= $escBaseUrl ?>/assets/img/patrocinador-3.webp" alt="Logo NVIDIA" width="200" height="200" loading="lazy" decoding="async">
                 </a>
-                <a href="https://www.playstation.com/es-es/ps5/?srsltid=AYCX9vKvjaGOwyqSYvZiqzjPf7J5FuUaK34DqAb5ZBpuQMaDnMeupAIl" target="_blank" rel="noopener" class="item-patrocinador" title="Patrocinador 4">
-                    <img src="<?= $baseUrl ?>/assets/img/patrocinador-4.jfif" alt="Logo Patrocinador 4">
+                <a href="https://www.playstation.com/es-es/ps5/?srsltid=AYCX9vKvjaGOwyqSYvZiqzjPf7J5FuUaK34DqAb5ZBpuQMaDnMeupAIl" target="_blank" rel="noopener" class="item-patrocinador" aria-label="PlayStation">
+                    <img src="<?= $escBaseUrl ?>/assets/img/patrocinador-4.webp" alt="Logo PlayStation" width="200" height="200" loading="lazy" decoding="async">
                 </a>
             </div>
         </div>
@@ -24,9 +31,11 @@
         <div class="contenedor-pie barra-inferior">
             <p>&copy; <?php echo date("Y"); ?> Evento Gaming &amp; Dev. Todos los derechos reservados.</p>
             <div class="enlaces-legales">
-                <a href="<?= $baseUrl ?>/legal/avisoLegal.php">Aviso Legal</a>
+                <a href="<?= $escBaseUrl ?>/legal/avisoLegal.php">Aviso Legal</a>
                 <span>·</span>
-                <a href="#">Política de Privacidad</a>
+                <a href="<?= $escBaseUrl ?>/legal/privacidad.php">Política de Privacidad</a>
+                <span>·</span>
+                <button type="button" id="btn-preferencias-cookies" class="btn-link-legal">Configurar cookies</button>
             </div>
         </div>
     </div>

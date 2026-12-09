@@ -1,13 +1,5 @@
 /* css/header.css */
 
-/* Colores del evento */
-:root {
-  --negro: #000001;
-  --rojo: #D2423E;
-  --blanco: #FDFDFD;
-  --amarillo: #F4B63C;
-}
-
 /* Scroll suave y espacio para que el header no tape los títulos */
 html {
   scroll-behavior: smooth;
@@ -23,9 +15,12 @@ html {
   max-width: none;
   margin: 0;
   height: 64px;
-  background: var(--negro);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  font-family: "Barlow", system-ui, -apple-system, sans-serif;
+  background: rgba(13, 14, 19, 0.72);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.8);
+  font-family: var(--font-body, "Barlow", system-ui, -apple-system, sans-serif);
 }
 
 .header-inner {
@@ -42,6 +37,7 @@ html {
 
 .site-header .brand img {
   display: block;
+  width: auto;
   height: 40px;
 }
 
@@ -56,7 +52,7 @@ html {
 .site-header .menu a {
   display: block;
   padding: 14px 20px;
-  color: var(--blanco);
+  color: var(--text, #fff);
   text-decoration: none;
   background: transparent;
   border: none;
@@ -70,7 +66,7 @@ html {
 }
 
 .site-header .menu a:hover {
-  color: var(--rojo);
+  color: var(--red, #d2433f);
   background: transparent;
 }
 
@@ -86,20 +82,24 @@ html {
   top: 64px;
   left: 0;
   right: 0;
-  background: var(--negro);
+  background: var(--bg-deep, #000001);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   padding-bottom: 12px;
 }
 
 .site-header .site-nav.is-open {
   display: block;
+  background: rgba(18, 20, 27, 0.88);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 /* Botón hamburguesa */
 .nav-toggle {
   background: none;
   border: none;
-  color: var(--blanco);
+  color: var(--text, #fff);
   font-size: 28px;
   cursor: pointer;
   padding: 4px 8px;
@@ -119,22 +119,22 @@ html {
 .btn-header-auth {
   width: 100%;
   padding: 10px 18px;
-  border: 1.5px solid var(--rojo);
-  border-radius: 999px;
-  background: var(--rojo);
-  color: var(--blanco);
-  font-family: "Barlow Condensed", sans-serif;
+  border: var(--cta-crystal-border, 1px solid rgba(255, 196, 194, 0.35));
+  border-radius: var(--radius-pill, 999px);
+  background: var(--cta-crystal-bg, linear-gradient(135deg, rgba(224, 82, 78, 0.92), rgba(190, 52, 48, 0.88)));
+  color: var(--text, #fff);
+  font-family: var(--font-body, "Barlow", sans-serif);
   font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.2px;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  box-shadow: var(--cta-crystal-shadow, 0 0 26px -6px rgba(210, 67, 63, 0.78));
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease, transform 0.15s ease;
 }
 
 .btn-header-auth:hover {
-  background: #e0524e;
-  border-color: #e0524e;
+  transform: translateY(-1px);
+  box-shadow: var(--cta-crystal-shadow-hover, 0 0 30px -4px rgba(210, 67, 63, 0.9));
 }
 
 .user-menu {
@@ -148,10 +148,10 @@ html {
   justify-content: center;
   gap: 8px;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill, 999px);
   border: 1.5px solid rgba(61, 224, 200, 0.55);
   background: rgba(28, 29, 34, 0.95);
-  color: var(--blanco);
+  color: var(--text, #fff);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -160,7 +160,7 @@ html {
 
 .user-menu-btn:hover,
 .user-menu.is-open .user-menu-btn {
-  border-color: #3de0c8;
+  border-color: var(--teal, #3de0c8);
   background: #23252c;
 }
 
@@ -168,8 +168,8 @@ html {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--rojo);
-  color: var(--blanco);
+  background: var(--red, #d2433f);
+  color: var(--text, #fff);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -188,7 +188,7 @@ html {
 
 .user-caret {
   font-size: 11px;
-  color: #a9abb3;
+  color: var(--muted, #a9abb3);
   transition: transform 0.2s ease;
 }
 
@@ -199,9 +199,11 @@ html {
 .user-dropdown {
   display: none;
   margin-top: 8px;
-  background: #16171d;
-  border: 1px solid #2c2e35;
-  border-radius: 12px;
+  background: rgba(18, 20, 27, 0.88);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md, 18px);
   padding: 8px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
 }
@@ -212,7 +214,7 @@ html {
 
 .user-dropdown-meta {
   padding: 8px 10px 10px;
-  border-bottom: 1px solid #2c2e35;
+  border-bottom: 1px solid var(--line, #2c2e35);
   margin-bottom: 6px;
 }
 
@@ -220,20 +222,20 @@ html {
   display: block;
   font-size: 13px;
   font-weight: 700;
-  color: #3de0c8;
+  color: var(--teal, #3de0c8);
 }
 
 .user-dropdown-fullname {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: var(--blanco);
+  color: var(--text, #fff);
 }
 
 .user-dropdown-email {
   display: block;
   font-size: 12px;
-  color: #a9abb3;
+  color: var(--muted, #a9abb3);
   word-break: break-all;
 }
 
@@ -247,7 +249,7 @@ html {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--blanco);
+  color: var(--text, #fff);
   font-size: 14px;
   font-weight: 500;
   text-align: left;
@@ -278,8 +280,8 @@ html {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: var(--rojo);
-  color: var(--blanco);
+  background: var(--red, #d2433f);
+  color: var(--text, #fff);
   font-size: 11px;
   font-weight: 700;
   display: inline-flex;
@@ -294,7 +296,7 @@ html {
 /* Anillo amarillo al navegar con teclado */
 .site-header a:focus-visible,
 .site-header button:focus-visible {
-  outline: 2px solid var(--amarillo);
+  outline: 2px solid var(--yellow, #f5b83d);
   outline-offset: 2px;
 }
 
@@ -333,7 +335,7 @@ html {
     display: block;
     background: none;
     border: none;
-    color: var(--blanco);
+    color: var(--text, #fff);
     font-size: 10px;
     cursor: pointer;
     padding: 6px 4px 6px 0;
@@ -345,9 +347,11 @@ html {
     top: 100%;
     left: 0;
     min-width: 190px;
-    background: #14151a;
-    border: 1px solid #2c2e35;
-    border-top: 2px solid var(--rojo);
+    background: rgba(18, 20, 27, 0.88);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 2px solid var(--red, #d2433f);
     border-radius: 0 0 10px 10px;
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
   }

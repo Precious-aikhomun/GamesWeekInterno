@@ -11,23 +11,24 @@
 }
 
 .act-pill {
-  font-family: "Barlow Condensed", Arial, sans-serif;
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 1px;
-  font-size: 15px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1.5px solid var(--line);
-  padding: 9px 20px;
-  border-radius: 999px;
+  font-family: var(--font-body, "Barlow", sans-serif);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 9px 18px;
+  border-radius: var(--radius-pill, 999px);
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .act-pill:hover {
-  border-color: var(--teal);
-  color: var(--teal);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(61, 224, 200, 0.55);
+  color: var(--text);
 }
 
 .act-pill:focus-visible {
@@ -36,9 +37,12 @@
 }
 
 .act-pill.is-active {
-  background: var(--red);
-  border-color: var(--red);
+  background: linear-gradient(145deg, rgba(210, 67, 63, 0.34), rgba(210, 67, 63, 0.14));
+  border-color: rgba(210, 67, 63, 0.8);
   color: var(--text);
+  box-shadow:
+    0 0 22px -6px rgba(210, 67, 63, 0.7),
+    inset 0 1px 0 rgba(255, 200, 198, 0.35);
 }
 
 .act-grid[hidden] {
@@ -48,14 +52,14 @@
 .act-badge {
   display: inline-block;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill, 999px);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.8px;
-  background: rgba(245, 184, 61, 0.14);
+  letter-spacing: 0.6px;
+  background: rgba(245, 184, 61, 0.18);
   color: var(--yellow);
-  border: 1px solid rgba(245, 184, 61, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .act-desc {
@@ -78,7 +82,7 @@
 .act-btn-sm {
   padding: 9px 18px;
   font-size: 14px;
-  letter-spacing: 1px;
+  letter-spacing: 0.2px;
   white-space: nowrap;
 }
 

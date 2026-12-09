@@ -21,6 +21,9 @@ SET time_zone = "+00:00";
 -- Base de datos: `gw_usuarios`
 --
 
+CREATE DATABASE IF NOT EXISTS `gw_usuarios` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `gw_usuarios`;
+
 -- --------------------------------------------------------
 
 --
@@ -55,6 +58,7 @@ CREATE TABLE IF NOT EXISTS `intentos_acceso` (
   PRIMARY KEY (`id`),
   KEY `idx_intentos_ip` (`tipo`,`ip`,`fecha`),
   KEY `idx_intentos_ip_email` (`tipo`,`ip`,`email_hash`,`fecha`),
+  KEY `idx_intentos_email_fecha` (`tipo`,`email_hash`,`fecha`),
   KEY `idx_intentos_fecha` (`fecha`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

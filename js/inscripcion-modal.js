@@ -19,16 +19,7 @@
   var btnVerMias = document.getElementById('btn-insc-ver-mias');
 
   var currentActividad = null;
-
-  function tipoLabel(tipo) {
-    var map = {
-      charla: 'Charla',
-      taller: 'Taller',
-      torneo: 'Torneo',
-      actividad_libre: 'Acceso libre',
-    };
-    return map[tipo] || tipo;
-  }
+  var modalSessionSeq = 0;
 
   function findOverlappingActivities(actividad) {
     var start = GW.parseDateTime(actividad.fecha_inicio);
@@ -52,7 +43,7 @@
       badges += '<span class="badge-tag">' + GW.escapeHtml(actividad.codigo_programa) + '</span>';
     }
     badges += '<span class="badge-tag ' + (actividad.tipo === 'torneo' ? 'is-torneo' : '') + '">'
-      + GW.escapeHtml(tipoLabel(actividad.tipo)) + '</span>';
+      + GW.escapeHtml(GW.getTipoLabel(actividad.tipo)) + '</span>';
 
     if (actividad.torneo && actividad.torneo.videojuego && actividad.torneo.videojuego.pegi) {
       badges += '<span class="badge-tag is-pegi">PEGI ' + GW.escapeHtml(actividad.torneo.videojuego.pegi) + '</span>';
@@ -66,7 +57,7 @@
     if (actividad.aforo_maximo === null) {
       plazasHtml = '<strong>Plazas:</strong> Aforo ilimitado';
     } else if (actividad.aforo_completo) {
-      plazasHtml = '<strong style="color: var(--yellow);">Estado:</strong> Aforo completo — entrarás en lista de espera ('
+      plazasHtml = '<strong class="is-waitlist-label">Estado:</strong> Aforo completo — entrarás en lista de espera ('
         + GW.escapeHtml(actividad.lista_espera_count) + ' en cola)';
     } else {
       plazasHtml = '<strong>Plazas disponibles:</strong> '
@@ -96,6 +87,7 @@
   function openInscripcionModal(actividad) {
     if (!actividad) return;
     currentActividad = actividad;
+    modalSessionSeq += 1;
 
     GW.hideAlert(errorEl);
     GW.hideAlert(successEl);
@@ -178,6 +170,9 @@
         }
       }
 
+      var actividadSnapshot = currentActividad;
+      var submitSeq = modalSessionSeq;
+
       btnSubmit.disabled = true;
       btnSubmit.textContent = 'Procesando...';
 
@@ -189,38 +184,61 @@
           GW.updateHeaderAuth();
         }
 
-        if (successEl) {
-          successEl.classList.remove('is-hidden', 'is-error', 'is-warning');
-          successEl.classList.add('is-success');
-          var badgeEstado = res.estado === 'lista_espera'
-            ? 'Lista de espera (#' + GW.escapeHtml(res.posicion_lista_espera || '-') + ')'
-            : 'Plaza confirmada';
-          successEl.innerHTML =
-            '<strong>' + GW.escapeHtml(res.mensaje) + '</strong>'
-            + '<div class="insc-ticket">'
-            + '<span>' + badgeEstado + ' · Código de acceso:</span>'
-            + '<code>' + GW.escapeHtml(res.codigo_acceso) + '</code>'
-            + '</div>';
+        if (submitSeq === modalSessionSeq && currentActividad && currentActividad.id === actividadSnapshot.id) {
+          if (successEl) {
+            successEl.classList.remove('is-hidden', 'is-error', 'is-warning');
+            successEl.classList.add('is-success');
+            var badgeEstado = res.estado === 'lista_espera'
+              ? 'Lista de espera (#' + GW.escapeHtml(res.posicion_lista_espera || '-') + ')'
+              : 'Plaza confirmada';
+            successEl.innerHTML =
+              '<strong>' + GW.escapeHtml(res.mensaje) + '</strong>'
+              + '<div class="insc-ticket">'
+              + '<span>' + badgeEstado + ' · Código de acceso:</span>'
+              + '<code>' + GW.escapeHtml(res.codigo_acceso) + '</code>'
+              + '</div>';
+          }
+
+          if (actionsPending) actionsPending.classList.add('is-hidden');
+          if (actionsDone) actionsDone.classList.remove('is-hidden');
         }
 
-        if (actionsPending) actionsPending.classList.add('is-hidden');
-        if (actionsDone) actionsDone.classList.remove('is-hidden');
+        var actLocal = GW.findActividadById(actividadSnapshot.id);
+        if (actLocal) {
+          actLocal.mi_inscripcion = {
+            inscripcion_id: res.inscripcion_id,
+            estado: res.estado,
+            codigo_acceso: res.codigo_acceso,
+            nombre_equipo: payload.nombre_equipo || null,
+          };
+          if (res.estado === 'confirmada') {
+            actLocal.plazas_ocupadas = (Number(actLocal.plazas_ocupadas) || 0) + 1;
+            if (actLocal.aforo_maximo !== null) {
+              actLocal.plazas_disponibles = Math.max(0, Number(actLocal.aforo_maximo) - actLocal.plazas_ocupadas);
+              actLocal.aforo_completo = actLocal.plazas_disponibles <= 0;
+            }
+          } else if (res.estado === 'lista_espera') {
+            actLocal.lista_espera_count = (Number(actLocal.lista_espera_count) || 0) + 1;
+            actLocal.aforo_completo = true;
+          }
+          GW.emit('gw:activities-updated', { actividades: GW.AppState.actividades });
+        }
 
-        await Promise.all([
-          GW.loadActividades().catch(function () { return []; }),
-          GW.loadMisInscripciones(false).catch(function () { return []; }),
-        ]);
+        await GW.loadMisInscripciones(false).catch(function () { return []; });
       } catch (err) {
-        if (err.payload && err.payload.requiere_autenticacion) {
+        if (submitSeq !== modalSessionSeq || !currentActividad || currentActividad.id !== actividadSnapshot.id) {
+          return;
+        }
+        if (err.sessionExpired || (err.payload && err.payload.requiere_autenticacion)) {
           GW.AppState.usuario = null;
-          GW.AppState.pendingActivityId = Number(currentActividad.id);
+          GW.AppState.pendingActivityId = Number(actividadSnapshot.id);
           GW.updateHeaderAuth();
-          GW.openAuthForEnroll(currentActividad);
+          GW.openAuthForEnroll(actividadSnapshot);
           return;
         }
         GW.showAlert(errorEl, err.message, 'error');
         btnSubmit.disabled = false;
-        btnSubmit.textContent = currentActividad.aforo_completo
+        btnSubmit.textContent = actividadSnapshot.aforo_completo
           ? 'Apuntarme a lista de espera'
           : 'Confirmar inscripción';
       }

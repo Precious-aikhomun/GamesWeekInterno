@@ -1,3 +1,9 @@
+<?php
+if (!defined('GW_APP')) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+?>
 <section id="programa" class="section-block">
   <div class="section-head">
     <div>

@@ -170,5 +170,19 @@
     });
   }
 
+  function renderError() {
+    if (torneosGrid) {
+      torneosGrid.innerHTML = '<div class="programa-empty">No se pudieron cargar los torneos en este momento.</div>';
+    }
+    if (clasifContent) {
+      clasifContent.innerHTML = '<div class="programa-empty">No se han podido cargar los cuadros de clasificación.</div>';
+    }
+  }
+
   document.addEventListener('gw:activities-updated', renderAll);
+  document.addEventListener('gw:activities-error', renderError);
+
+  if (Array.isArray(GW.AppState.actividades) && GW.AppState.actividades.length > 0) {
+    renderAll();
+  }
 })();
