@@ -8,22 +8,23 @@ $hasSessionUser = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_IN
     && (int) ($_SESSION['usuario_id'] ?? 0) > 0;
 ?>
 <!-- includes/header.php -->
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 <header class="site-header">
   <div class="header-inner">
 
     <a class="brand" href="<?= $escBaseUrl ?>/#inicio">
-      <img src="<?= $escBaseUrl ?>/assets/img/logo.png" alt="GamesWeek" width="300" height="118" decoding="async">
+      <img src="<?= $escBaseUrl ?>/assets/img/logo.png" alt="" width="300" height="118" decoding="async">
       <b class="d">Game <i>Week</i></b>
     </a>
 
     <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">☰</button>
 
-    <nav class="site-nav" id="menu-principal">
+    <nav class="site-nav" id="menu-principal" aria-label="Navegación principal">
       <ul class="menu">
         <li class="has-sub">
           <a href="<?= $escBaseUrl ?>/#actividades">Actividades</a>
-          <button class="sub-toggle" type="button" aria-label="Mostrar subapartados" aria-expanded="false">▼</button>
-          <ul class="submenu">
+          <button class="sub-toggle" type="button" aria-label="Mostrar subapartados" aria-expanded="false" aria-controls="submenu-actividades">▼</button>
+          <ul class="submenu" id="submenu-actividades">
             <li><a href="<?= $escBaseUrl ?>/#torneos">Torneos</a></li>
             <li><a href="<?= $escBaseUrl ?>/#clasificacion">Clasificación</a></li>
             <li><a href="<?= $escBaseUrl ?>/#programa" data-programa-filter="Día Indie">Día Indie</a></li>
@@ -53,25 +54,25 @@ $hasSessionUser = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_IN
               <span class="user-caret" aria-hidden="true">▾</span>
             </button>
 
-            <div class="user-dropdown" id="user-dropdown" role="menu">
+            <div class="user-dropdown" id="user-dropdown">
               <div class="user-dropdown-meta">
                 <span class="user-dropdown-nick is-hidden" id="user-dropdown-nick"></span>
                 <span class="user-dropdown-fullname" id="user-dropdown-fullname"></span>
                 <span class="user-dropdown-email" id="user-dropdown-email"></span>
               </div>
 
-              <button type="button" class="user-dropdown-item" role="menuitem" data-open-modal="mis-inscripciones">
+              <button type="button" class="user-dropdown-item" data-open-modal="mis-inscripciones">
                 <span>Mis inscripciones</span>
                 <span class="badge-count is-hidden" id="badge-mis-inscripciones">0</span>
               </button>
 
-              <button type="button" class="user-dropdown-item" role="menuitem" data-open-modal="perfil">
+              <button type="button" class="user-dropdown-item" data-open-modal="perfil">
                 <span>Mi perfil</span>
               </button>
 
               <hr class="user-dropdown-sep">
 
-              <button type="button" class="user-dropdown-item is-danger" role="menuitem" id="btn-logout">
+              <button type="button" class="user-dropdown-item is-danger" id="btn-logout">
                 <span>Cerrar sesión</span>
               </button>
             </div>

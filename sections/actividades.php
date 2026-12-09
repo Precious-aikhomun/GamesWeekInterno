@@ -5,9 +5,9 @@ if (!defined('GW_APP')) {
 }
 /* Actividades: resumen filtrable de torneos, clasificación y temáticas */
 ?>
-<section id="actividades">
+<section id="actividades" aria-labelledby="act-heading">
 
-  <div class="section-block actividades-section" aria-labelledby="act-heading">
+  <div class="section-block actividades-section">
     <div class="section-head">
       <div>
         <div class="section-eyebrow">Explora el evento · CCC Madrid</div>

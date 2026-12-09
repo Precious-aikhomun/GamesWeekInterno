@@ -119,6 +119,7 @@
     GW.hideAlert(errorEl);
     GW.hideAlert(successEl);
     GW.hideAlert(overlapWarningEl);
+    GW.clearFieldErrors(formEl);
     if (successEl) successEl.innerHTML = '';
 
     if (inputActId) inputActId.value = String(actividad.id);
@@ -196,6 +197,12 @@
     GW.openModal('modal-inscripcion');
   }
 
+  if (inputNickname) {
+    inputNickname.addEventListener('input', function () {
+      GW.clearFieldError(inputNickname);
+    });
+  }
+
   if (formEl) {
     formEl.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -203,6 +210,7 @@
 
       GW.hideAlert(errorEl);
       GW.hideAlert(successEl);
+      GW.clearFieldErrors(formEl);
 
       var payload = {
         actividad_id: Number(currentActividad.id),
@@ -211,7 +219,9 @@
       if (currentActividad.tipo === 'torneo') {
         var nick = inputNickname ? inputNickname.value.trim() : '';
         if (!nick) {
-          GW.showAlert(errorEl, 'Necesitas indicar tu Nickname / Gamer Tag para apuntarte a un torneo.', 'error');
+          var msgNick = 'Necesitas indicar tu Nickname / Gamer Tag para apuntarte a un torneo.';
+          if (inputNickname) GW.setFieldError(inputNickname, msgNick);
+          GW.showAlert(errorEl, msgNick, 'error');
           if (inputNickname) inputNickname.focus();
           return;
         }
@@ -254,7 +264,11 @@
           }
 
           if (actionsPending) actionsPending.classList.add('is-hidden');
-          if (actionsDone) actionsDone.classList.remove('is-hidden');
+          if (actionsDone) {
+            actionsDone.classList.remove('is-hidden');
+            var doneBtn = actionsDone.querySelector('[data-close-modal]');
+            if (doneBtn) doneBtn.focus();
+          }
         }
 
         var actLocal = GW.findActividadById(actividadSnapshot.id);

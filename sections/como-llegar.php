@@ -49,7 +49,7 @@ if (!defined('GW_APP')) {
          href="<?= e(MAPA_RUTA_URL) ?>"
          target="_blank"
          rel="noopener noreferrer">
-        Abrir en Google Maps <span aria-hidden="true">↗</span>
+        Abrir en Google Maps <span aria-hidden="true">↗</span><span class="sr-only"> (abre en nueva pestaña)</span>
       </a>
     </article>
 

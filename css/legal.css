@@ -21,6 +21,7 @@
   color: var(--text);
 }
 
+.avisoLegal h2,
 .avisoLegal h3 {
   margin: 26px 0 8px;
   font-family: var(--font-body);

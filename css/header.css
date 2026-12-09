@@ -89,10 +89,19 @@ html {
 
 .site-header .site-nav.is-open {
   display: block;
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: rgba(18, 20, 27, 0.88);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   border-color: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 640px) {
+  .header-inner {
+    padding: 0 16px;
+  }
 }
 
 /* Botón hamburguesa */
@@ -379,7 +388,7 @@ html {
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
   }
 
-  .site-header .has-sub:hover .submenu,
+  .site-header .has-sub:not(.is-dismissed):hover .submenu,
   .site-header .has-sub.open .submenu {
     display: block;
   }

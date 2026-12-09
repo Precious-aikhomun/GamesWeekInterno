@@ -20,6 +20,15 @@
     btnUserMenu.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   }
 
+  function setSubmenu(isOpen) {
+    if (!itemActividades || !botonSub) return;
+    itemActividades.classList.toggle('open', isOpen);
+    if (isOpen) {
+      itemActividades.classList.remove('is-dismissed');
+    }
+    botonSub.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
   if (botonMenu && menu) {
     botonMenu.addEventListener('click', function () {
       setMobileMenu(!menu.classList.contains('is-open'));
@@ -35,8 +44,11 @@
 
   if (botonSub && itemActividades) {
     botonSub.addEventListener('click', function () {
-      var opened = itemActividades.classList.toggle('open');
-      botonSub.setAttribute('aria-expanded', opened ? 'true' : 'false');
+      setSubmenu(!itemActividades.classList.contains('open'));
+    });
+
+    itemActividades.addEventListener('mouseleave', function () {
+      itemActividades.classList.remove('is-dismissed');
     });
   }
 
@@ -60,15 +72,26 @@
       setUserDropdown(false);
     }
     if (itemActividades && itemActividades.classList.contains('open') && !itemActividades.contains(e.target)) {
-      itemActividades.classList.remove('open');
-      if (botonSub) botonSub.setAttribute('aria-expanded', 'false');
+      setSubmenu(false);
     }
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      setUserDropdown(false);
-      setMobileMenu(false);
+      if (userMenu && userMenu.classList.contains('is-open')) {
+        setUserDropdown(false);
+        if (btnUserMenu) btnUserMenu.focus();
+      }
+      if (itemActividades && (itemActividades.classList.contains('open') || itemActividades.matches(':hover'))) {
+        var focusInsideSub = itemActividades.contains(document.activeElement);
+        setSubmenu(false);
+        itemActividades.classList.add('is-dismissed');
+        if (focusInsideSub && botonSub) botonSub.focus();
+      }
+      if (menu && menu.classList.contains('is-open')) {
+        setMobileMenu(false);
+        if (botonMenu) botonMenu.focus();
+      }
     }
   });
 

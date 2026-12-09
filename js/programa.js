@@ -10,6 +10,7 @@
   var selectedDay = null;
   var selectedFilter = 'all';
   var lastDaysSignature = '';
+  var liveStatusEl = document.getElementById('programa-live-status');
 
   function getUniqueDays(actividades) {
     var seen = {};
@@ -45,6 +46,19 @@
     return act.tematica === selectedFilter;
   }
 
+  function syncDayTabsState() {
+    if (!daysContainer) return;
+    daysContainer.querySelectorAll('[data-day]').forEach(function (btn) {
+      var isSelected = btn.getAttribute('data-day') === selectedDay;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      btn.setAttribute('tabindex', isSelected ? '0' : '-1');
+    });
+    if (gridContainer && selectedDay) {
+      gridContainer.setAttribute('aria-labelledby', 'programa-day-tab-' + selectedDay);
+    }
+  }
+
   function renderDayTabs(days) {
     if (!daysContainer) return;
 
@@ -54,29 +68,39 @@
 
     var signature = days.join('|');
     if (signature === lastDaysSignature && daysContainer.children.length > 0) {
-      daysContainer.querySelectorAll('[data-day]').forEach(function (btn) {
-        btn.classList.toggle('is-active', btn.getAttribute('data-day') === selectedDay);
-      });
+      syncDayTabsState();
       return;
     }
 
     lastDaysSignature = signature;
     var html = days.map(function (dayKey) {
-      var active = selectedDay === dayKey ? 'is-active' : '';
-      return '<button type="button" class="pill-btn ' + active + '" data-day="' + GW.escapeHtml(dayKey) + '">'
+      var isSelected = selectedDay === dayKey;
+      return '<button type="button" role="tab" id="programa-day-tab-' + GW.escapeHtml(dayKey)
+        + '" class="pill-btn ' + (isSelected ? 'is-active' : '')
+        + '" data-day="' + GW.escapeHtml(dayKey)
+        + '" aria-selected="' + (isSelected ? 'true' : 'false')
+        + '" tabindex="' + (isSelected ? '0' : '-1')
+        + '" aria-controls="programa-grid">'
         + GW.escapeHtml(GW.formatDayTab(dayKey)) + '</button>';
     }).join('');
 
-    html += '<button type="button" class="pill-btn ' + (selectedDay === 'all' ? 'is-active' : '')
-      + '" data-day="all">Todos los días</button>';
+    var allSelected = selectedDay === 'all';
+    html += '<button type="button" role="tab" id="programa-day-tab-all" class="pill-btn '
+      + (allSelected ? 'is-active' : '')
+      + '" data-day="all" aria-selected="' + (allSelected ? 'true' : 'false')
+      + '" tabindex="' + (allSelected ? '0' : '-1')
+      + '" aria-controls="programa-grid">Todos los días</button>';
 
     daysContainer.innerHTML = html;
+    syncDayTabsState();
   }
 
   function renderFilterButtons() {
     if (!filtersContainer) return;
     filtersContainer.querySelectorAll('[data-filter-key]').forEach(function (btn) {
-      btn.classList.toggle('is-active', btn.getAttribute('data-filter-key') === selectedFilter);
+      var isActive = btn.getAttribute('data-filter-key') === selectedFilter;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
     });
   }
 
@@ -120,21 +144,23 @@
     }
 
     var btnHtml = '';
+    var escTitle = GW.escapeHtml(act.titulo);
     if (act.finalizada) {
       btnHtml = '<button type="button" class="btn-apuntarme" disabled>Finalizada</button>';
     } else if (!act.requiere_inscripcion) {
       btnHtml = '<span class="badge-tag is-track">Entrada libre</span>';
     } else if (miInsc) {
       var cls = miInsc.estado === 'lista_espera' ? 'is-waitlist' : 'is-enrolled';
-      var lbl = miInsc.estado === 'lista_espera' ? 'En espera' : '✓ Apuntado';
+      var lbl = miInsc.estado === 'lista_espera' ? 'En espera' : '<span aria-hidden="true">✓</span> Apuntado';
       btnHtml = '<button type="button" class="btn-apuntarme ' + cls + '" data-enroll-id="'
-        + GW.escapeHtml(act.id) + '">' + lbl + '</button>';
+        + GW.escapeHtml(act.id) + '" aria-label="Gestionar inscripción en ' + escTitle + '">' + lbl + '</button>';
     } else if (act.inscripcion_cerrada) {
       btnHtml = '<button type="button" class="btn-apuntarme" disabled>En curso / Cerrado</button>';
     } else {
       var ctaLbl = act.aforo_completo ? 'Lista de espera' : 'Apuntarme';
+      var ariaCta = (act.aforo_completo ? 'Apuntarme a lista de espera en ' : 'Apuntarme a ') + escTitle;
       btnHtml = '<button type="button" class="btn-apuntarme" data-enroll-id="'
-        + GW.escapeHtml(act.id) + '">' + ctaLbl + '</button>';
+        + GW.escapeHtml(act.id) + '" aria-label="' + ariaCta + '">' + ctaLbl + '</button>';
     }
 
     var codeTxt = act.codigo_programa
@@ -231,6 +257,14 @@
       });
     }
 
+    if (liveStatusEl) {
+      liveStatusEl.textContent = filtered.length === 0
+        ? 'No hay actividades que coincidan con los filtros seleccionados.'
+        : (filtered.length === 1
+          ? '1 actividad mostrada en el programa.'
+          : filtered.length + ' actividades mostradas en el programa.');
+    }
+
     if (filtered.length === 0) {
       var recoveryBtns = '';
       if (selectedDay !== 'all') {
@@ -263,6 +297,27 @@
       if (!btn) return;
       selectedDay = btn.getAttribute('data-day');
       renderPrograma();
+    });
+
+    daysContainer.addEventListener('keydown', function (e) {
+      var tabs = Array.prototype.slice.call(daysContainer.querySelectorAll('[role="tab"]'));
+      if (tabs.length === 0) return;
+      var idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+
+      var nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+      if (nextIdx === -1) return;
+
+      e.preventDefault();
+      var targetTab = tabs[nextIdx];
+      selectedDay = targetTab.getAttribute('data-day');
+      renderPrograma();
+      var updatedTab = document.getElementById(targetTab.id);
+      if (updatedTab) updatedTab.focus();
     });
   }
 

@@ -5,7 +5,7 @@ if (!defined('GW_APP')) {
 }
 $escBaseUrl = e($baseUrl ?? '');
 ?>
-<div id="banner-cookies" class="banner-cookies" hidden>
+<div id="banner-cookies" class="banner-cookies" role="region" aria-label="Preferencias de cookies" tabindex="-1" hidden>
     <div class="banner-cookies__contenido">
         <p class="banner-cookies__texto">
             Usamos cookies propias y de terceros para analizar el tráfico y mejorar tu experiencia. 

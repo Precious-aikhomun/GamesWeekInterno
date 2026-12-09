@@ -24,12 +24,14 @@ include __DIR__ . '/includes/layout_head.php';
 ?>
 <body>
   <?php include __DIR__ . '/includes/header.php'; ?>
-  <?php include __DIR__ . '/sections/inicio.php'; ?>
-  <?php include __DIR__ . '/sections/actividades.php'; ?>
-  <?php include __DIR__ . '/sections/programa.php'; ?>
-  <?php include __DIR__ . '/sections/torneos.php'; ?>
-  <?php include __DIR__ . '/sections/ponentes.php'; ?>
-  <?php include __DIR__ . '/sections/como-llegar.php'; ?>
+  <main id="contenido-principal">
+    <?php include __DIR__ . '/sections/inicio.php'; ?>
+    <?php include __DIR__ . '/sections/actividades.php'; ?>
+    <?php include __DIR__ . '/sections/programa.php'; ?>
+    <?php include __DIR__ . '/sections/torneos.php'; ?>
+    <?php include __DIR__ . '/sections/ponentes.php'; ?>
+    <?php include __DIR__ . '/sections/como-llegar.php'; ?>
+  </main>
   <?php include __DIR__ . '/includes/footer.php'; ?>
   <?php include __DIR__ . '/includes/modals.php'; ?>
   <?php include __DIR__ . '/includes/cookies.php'; ?>

@@ -54,6 +54,8 @@
         cancelBtn =
           '<button type="button" class="btn-danger-modal btn-cancelar-insc" data-insc-id="'
           + GW.escapeHtml(item.inscripcion_id) + '" data-item-estado="' + GW.escapeHtml(item.estado)
+          + '" data-item-titulo="' + GW.escapeHtml(item.titulo)
+          + '" aria-label="Cancelar inscripción en ' + GW.escapeHtml(item.titulo)
           + '">Cancelar inscripción</button>';
       } else if (!cancelled && !item.finalizada && item.inscripcion_cerrada) {
         cancelBtn = '<span class="capacity-text">En curso / Cerrada</span>';
@@ -69,7 +71,7 @@
         + (item.codigo_programa ? '<span class="badge-tag">' + GW.escapeHtml(item.codigo_programa) + '</span>' : '')
         + '      <span class="badge-tag">' + GW.escapeHtml(GW.getTipoLabel(item.tipo)) + '</span>'
         + '    </div>'
-        + '    <h4>' + GW.escapeHtml(item.titulo) + '</h4>'
+        + '    <h3>' + GW.escapeHtml(item.titulo) + '</h3>'
         + '  </div>'
         + '  <span class="status-pill is-' + GW.escapeHtml(item.estado) + '">' + GW.escapeHtml(estadoLabel(item)) + '</span>'
         + '</div>'
@@ -161,10 +163,15 @@
         if (boxToAbort && bottomToRestore) {
           var inscIdAbort = boxToAbort.getAttribute('data-insc-id');
           var estadoAbort = boxToAbort.getAttribute('data-item-estado') || '';
+          var tituloAbort = boxToAbort.getAttribute('data-item-titulo') || '';
           bottomToRestore.innerHTML =
             '<button type="button" class="btn-danger-modal btn-cancelar-insc" data-insc-id="'
             + GW.escapeHtml(inscIdAbort) + '" data-item-estado="' + GW.escapeHtml(estadoAbort)
+            + '" data-item-titulo="' + GW.escapeHtml(tituloAbort)
+            + '" aria-label="Cancelar inscripción en ' + GW.escapeHtml(tituloAbort)
             + '">Cancelar inscripción</button>';
+          var restoredBtn = bottomToRestore.querySelector('.btn-cancelar-insc');
+          if (restoredBtn) restoredBtn.focus();
         }
         return;
       }
@@ -174,18 +181,23 @@
         var bottomEl = btn.closest('.mis-insc-bottom');
         var idToConfirm = btn.getAttribute('data-insc-id');
         var itemEstado = btn.getAttribute('data-item-estado') || '';
+        var itemTitulo = btn.getAttribute('data-item-titulo') || '';
         if (!bottomEl) return;
         var avisoTxt = itemEstado === 'lista_espera'
           ? 'Saldrás de la lista de espera de esta actividad.'
           : 'Perderás tu plaza y pasará a la siguiente persona en lista de espera.';
         bottomEl.innerHTML =
-          '<div class="cancel-confirm-box" data-insc-id="' + GW.escapeHtml(idToConfirm) + '" data-item-estado="' + GW.escapeHtml(itemEstado) + '">'
+          '<div class="cancel-confirm-box" data-insc-id="' + GW.escapeHtml(idToConfirm)
+          + '" data-item-estado="' + GW.escapeHtml(itemEstado)
+          + '" data-item-titulo="' + GW.escapeHtml(itemTitulo) + '">'
           + '<p>' + avisoTxt + '</p>'
           + '<div class="cancel-confirm-actions">'
           + '  <button type="button" class="btn-secondary-modal" data-abort-cancel="1">Mantener</button>'
           + '  <button type="button" class="btn-danger-modal is-armed" data-confirm-cancel-id="' + GW.escapeHtml(idToConfirm) + '">Sí, cancelar</button>'
           + '</div>'
           + '</div>';
+        var keepBtn = bottomEl.querySelector('[data-abort-cancel]');
+        if (keepBtn) keepBtn.focus();
         return;
       }
 

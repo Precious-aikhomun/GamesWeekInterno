@@ -12,15 +12,15 @@ include __DIR__ . '/../includes/layout_head.php';
 ?>
 <body>
   <?php include __DIR__ . '/../includes/header.php'; ?>
-  <main class="avisoLegal">
+  <main id="contenido-principal" class="avisoLegal">
     <h1>POLÍTICA DE PRIVACIDAD</h1>
 
-    <h3>1. Responsable del tratamiento</h3>
+    <h2>1. Responsable del tratamiento</h2>
     <p>
       En cumplimiento del Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD), te informamos de que los datos personales recabados a través del portal de <strong>Game Week 2027</strong> serán tratados por el equipo organizador vinculado al <strong>Centro de Formación Profesional CCC</strong> (Calle de San Sotero, 3, 28037 Madrid, España).
     </p>
 
-    <h3>2. Datos tratados y finalidad</h3>
+    <h2>2. Datos tratados y finalidad</h2>
     <p>Tratamos exclusivamente los datos necesarios para gestionar tu participación en el evento:</p>
     <ul>
       <li><strong>Registro y cuenta de usuario:</strong> nombre, apellidos, correo electrónico, fecha de nacimiento, teléfono opcional y contraseña cifrada para autenticar tu sesión y verificar requisitos de edad (PEGI) en torneos.</li>
@@ -28,19 +28,19 @@ include __DIR__ . '/../includes/layout_head.php';
       <li><strong>Seguridad técnica:</strong> dirección IP y registro temporal de intentos de acceso para prevenir abusos y accesos no autorizados.</li>
     </ul>
 
-    <h3>3. Base jurídica del tratamiento</h3>
+    <h2>3. Base jurídica del tratamiento</h2>
     <ul>
       <li><strong>Ejecución de la solicitud de inscripción:</strong> gestión de tu alta, plazas en actividades, lista de espera y control de acceso al recinto.</li>
       <li><strong>Consentimiento expreso:</strong> aceptación de esta política durante el registro y gestión opcional de cookies no esenciales.</li>
       <li><strong>Interés legítimo en seguridad:</strong> protección de la plataforma frente a intentos automatizados de intrusión.</li>
     </ul>
 
-    <h3>4. Conservación y destinatarios</h3>
+    <h2>4. Conservación y destinatarios</h2>
     <p>
       Tus datos se conservarán mientras mantengas activa tu cuenta o mientras sea necesario para la organización de Game Week 2027, y podrás eliminar tu cuenta y sus inscripciones asociadas en cualquier momento desde el apartado <em>Mi perfil</em>. No cedemos tus datos a terceros con fines comerciales.
     </p>
 
-    <h3>5. Derechos de las personas interesadas</h3>
+    <h2>5. Derechos de las personas interesadas</h2>
     <p>
       Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad directamente desde tu área de perfil o contactando con la organización del evento en la sede indicada en el Aviso Legal. Asimismo, tienes derecho a presentar una reclamación ante la Agencia Española de Protección de Datos (AEPD).
     </p>

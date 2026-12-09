@@ -58,7 +58,7 @@ $ponentes = $pdo->query($sqlPonentes)->fetchAll();
             ?>
               <img 
                 src="<?= e($fotoSrc) ?>" 
-                alt="<?= e($nombreCompleto) ?>" 
+                alt="Retrato de <?= e($nombreCompleto) ?>" 
                 class="ponente-foto"
                 width="400"
                 height="400"

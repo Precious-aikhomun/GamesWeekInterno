@@ -201,6 +201,36 @@ body.modal-open {
   accent-color: var(--red);
 }
 
+.gw-checkbox.is-invalid {
+  color: var(--red-text, #ff8580);
+}
+
+.gw-form-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.gw-form-help {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.gw-field input[aria-invalid="true"] {
+  border-color: var(--red-text, #ff8580);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.4),
+    0 0 0 2px rgba(255, 133, 128, 0.2);
+}
+
+.gw-field-error {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--red-text, #ff8580);
+}
+
 .gw-alert {
   padding: 10px 12px;
   border-radius: var(--radius-sm, 12px);
@@ -521,6 +551,7 @@ body.modal-open {
   gap: 10px;
 }
 
+.mis-insc-top h3,
 .mis-insc-top h4 {
   margin: 4px 0 0;
   font-size: 17px;

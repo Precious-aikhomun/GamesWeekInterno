@@ -56,6 +56,8 @@ document.addEventListener('DOMContentLoaded', () => {
     cargarMapaGoogle();
   }
 
+  let openedFromPrefs = false;
+
   const consentimiento = leerConsentimiento();
   if (banner && !consentimiento) {
     banner.hidden = false;
@@ -68,6 +70,10 @@ document.addEventListener('DOMContentLoaded', () => {
       guardarConsentimiento('aceptadas');
       if (banner) banner.hidden = true;
       cargarScriptsOpcionales();
+      if (openedFromPrefs && btnPreferencias) {
+        openedFromPrefs = false;
+        btnPreferencias.focus();
+      }
     });
   }
 
@@ -76,6 +82,10 @@ document.addEventListener('DOMContentLoaded', () => {
       guardarConsentimiento('rechazadas');
       if (banner) banner.hidden = true;
       retirarMapaGoogle();
+      if (openedFromPrefs && btnPreferencias) {
+        openedFromPrefs = false;
+        btnPreferencias.focus();
+      }
     });
   }
 
@@ -89,7 +99,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnPreferencias && banner) {
     btnPreferencias.addEventListener('click', () => {
+      openedFromPrefs = true;
       banner.hidden = false;
+      banner.focus();
     });
   }
 });

@@ -151,13 +151,25 @@
         btn.textContent = 'Finalizada';
       } else if (act.mi_inscripcion) {
         btn.classList.add(act.mi_inscripcion.estado === 'lista_espera' ? 'is-waitlist' : 'is-enrolled');
-        btn.textContent = act.mi_inscripcion.estado === 'lista_espera' ? 'En espera' : '✓ Apuntado';
+        if (act.mi_inscripcion.estado === 'lista_espera') {
+          btn.textContent = 'En espera';
+        } else {
+          const check = document.createElement('span');
+          check.setAttribute('aria-hidden', 'true');
+          check.textContent = '✓ ';
+          btn.append(check, document.createTextNode('Apuntado'));
+        }
+        btn.setAttribute('aria-label', `Gestionar inscripción en ${act.titulo}`);
         btn.dataset.enrollId = String(act.id);
       } else if (act.inscripcion_cerrada) {
         btn.disabled = true;
         btn.textContent = 'En curso / Cerrado';
       } else {
         btn.textContent = act.aforo_completo ? 'Lista de espera' : 'Apuntarme';
+        btn.setAttribute(
+          'aria-label',
+          `${act.aforo_completo ? 'Apuntarme a lista de espera en' : 'Apuntarme a'} ${act.titulo}`
+        );
         btn.dataset.enrollId = String(act.id);
       }
       ctaSlot.appendChild(btn);
