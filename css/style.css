@@ -145,6 +145,9 @@ body {
   overflow-x: hidden;
   overflow-x: clip;
 }
+[hidden] {
+  display: none !important;
+}
 button,
 input,
 select,

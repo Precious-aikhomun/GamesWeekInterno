@@ -202,6 +202,8 @@
     });
 
     dom.grid.replaceChildren(fragmento);
+    dom.estado.classList.remove('gw-loading-state');
+    dom.estado.replaceChildren();
     dom.estado.hidden = true;
     dom.grid.hidden = false;
   }
