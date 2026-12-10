@@ -8,6 +8,7 @@
   var hh = document.getElementById('hh');
   var mm = document.getElementById('mm');
   var ss = document.getElementById('ss');
+  var cdLabel = document.getElementById('cd-label');
   var timerId = null;
 
   function pad(n) {
@@ -29,6 +30,9 @@
     if (ss) ss.textContent = pad(s % 60);
 
     if (s <= 0) {
+      if (cdLabel) {
+        cdLabel.textContent = '¡Evento en marcha!';
+      }
       stopTimer();
     }
   }

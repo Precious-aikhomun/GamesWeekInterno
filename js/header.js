@@ -20,6 +20,15 @@
     btnUserMenu.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   }
 
+  function setSubmenu(isOpen) {
+    if (!itemActividades || !botonSub) return;
+    itemActividades.classList.toggle('open', isOpen);
+    if (isOpen) {
+      itemActividades.classList.remove('is-dismissed');
+    }
+    botonSub.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
   if (botonMenu && menu) {
     botonMenu.addEventListener('click', function () {
       setMobileMenu(!menu.classList.contains('is-open'));
@@ -35,8 +44,11 @@
 
   if (botonSub && itemActividades) {
     botonSub.addEventListener('click', function () {
-      var opened = itemActividades.classList.toggle('open');
-      botonSub.setAttribute('aria-expanded', opened ? 'true' : 'false');
+      setSubmenu(!itemActividades.classList.contains('open'));
+    });
+
+    itemActividades.addEventListener('mouseleave', function () {
+      itemActividades.classList.remove('is-dismissed');
     });
   }
 
@@ -60,15 +72,26 @@
       setUserDropdown(false);
     }
     if (itemActividades && itemActividades.classList.contains('open') && !itemActividades.contains(e.target)) {
-      itemActividades.classList.remove('open');
-      if (botonSub) botonSub.setAttribute('aria-expanded', 'false');
+      setSubmenu(false);
     }
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      setUserDropdown(false);
-      setMobileMenu(false);
+      if (userMenu && userMenu.classList.contains('is-open')) {
+        setUserDropdown(false);
+        if (btnUserMenu) btnUserMenu.focus();
+      }
+      if (itemActividades && (itemActividades.classList.contains('open') || itemActividades.matches(':hover'))) {
+        var focusInsideSub = itemActividades.contains(document.activeElement);
+        setSubmenu(false);
+        itemActividades.classList.add('is-dismissed');
+        if (focusInsideSub && botonSub) botonSub.focus();
+      }
+      if (menu && menu.classList.contains('is-open')) {
+        setMobileMenu(false);
+        if (botonMenu) botonMenu.focus();
+      }
     }
   });
 
@@ -77,4 +100,72 @@
       setMobileMenu(false);
     }
   });
+
+  // Scrollspy ligero para resaltar la sección activa de portada en el header
+  if ('IntersectionObserver' in window) {
+    var sectionIds = ['actividades', 'programa', 'torneos', 'ponentes', 'como-llegar'];
+    var sectionLinkMap = {
+      actividades: document.querySelector('.site-header .menu > li > a[href*="#actividades"]'),
+      torneos: document.querySelector('.site-header .menu > li > a[href*="#actividades"]'),
+      programa: document.querySelector('.site-header .menu > li > a[href*="#programa"]'),
+      ponentes: document.querySelector('.site-header .menu > li > a[href*="#ponentes"]'),
+      'como-llegar': document.querySelector('.site-header .menu > li > a[href*="#como-llegar"]'),
+    };
+    var navTopLinks = Array.prototype.slice.call(
+      document.querySelectorAll('.site-header .menu > li > a')
+    );
+    var observedSections = sectionIds
+      .map(function (id) { return document.getElementById(id); })
+      .filter(Boolean);
+
+    if (observedSections.length > 0 && navTopLinks.length > 0) {
+      var visibleSections = {};
+
+      var setCurrentNavLink = function (activeLink) {
+        navTopLinks.forEach(function (link) {
+          var isMatch = link === activeLink;
+          link.classList.toggle('is-current', isMatch);
+          if (isMatch) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      };
+
+      var refreshScrollspy = function () {
+        if (window.scrollY < 200) {
+          setCurrentNavLink(null);
+          return;
+        }
+        for (var i = 0; i < observedSections.length; i++) {
+          var id = observedSections[i].id;
+          if (visibleSections[id]) {
+            setCurrentNavLink(sectionLinkMap[id] || null);
+            return;
+          }
+        }
+      };
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          visibleSections[entry.target.id] = entry.isIntersecting;
+        });
+        refreshScrollspy();
+      }, {
+        rootMargin: '-20% 0px -65% 0px',
+        threshold: 0,
+      });
+
+      observedSections.forEach(function (section) {
+        observer.observe(section);
+      });
+
+      window.addEventListener('scroll', function () {
+        if (window.scrollY < 200) {
+          setCurrentNavLink(null);
+        }
+      }, { passive: true });
+    }
+  }
 })();

@@ -17,20 +17,22 @@ if (!defined('GW_APP')) {
 
   <div class="programa-controls">
     <div class="programa-days" id="programa-days" role="tablist" aria-label="Días del evento"></div>
-    <div class="programa-filters" id="programa-filters" aria-label="Filtrar actividades">
-      <button type="button" class="pill-btn is-filter is-active" data-filter-key="all">Todo</button>
-      <button type="button" class="pill-btn is-filter" data-filter-key="charla">Charlas</button>
-      <button type="button" class="pill-btn is-filter" data-filter-key="taller">Talleres</button>
-      <button type="button" class="pill-btn is-filter" data-filter-key="torneo">Torneos</button>
-      <button type="button" class="pill-btn is-filter" data-filter-key="Día Indie" id="dia-indie">Día Indie</button>
-      <button type="button" class="pill-btn is-filter" data-filter-key="Cosplay">Cosplay</button>
-      <button type="button" class="pill-btn is-filter" data-filter-key="Novedades" id="novedades">Novedades</button>
+    <div class="programa-filters" id="programa-filters" role="group" aria-label="Filtrar actividades">
+      <span class="programa-filter-label">Filtrar:</span>
+      <button type="button" class="pill-btn is-filter is-active" data-filter-key="all" aria-pressed="true">Todo</button>
+      <button type="button" class="pill-btn is-filter" data-filter-key="charla" aria-pressed="false">Charlas</button>
+      <button type="button" class="pill-btn is-filter" data-filter-key="taller" aria-pressed="false">Talleres</button>
+      <button type="button" class="pill-btn is-filter" data-filter-key="torneo" aria-pressed="false">Torneos</button>
+      <button type="button" class="pill-btn is-filter" data-filter-key="Día Indie" id="dia-indie" aria-pressed="false">Día Indie</button>
+      <button type="button" class="pill-btn is-filter" data-filter-key="Cosplay" aria-pressed="false">Cosplay</button>
+      <button type="button" class="pill-btn is-filter" data-filter-key="Novedades" id="novedades" aria-pressed="false">Novedades</button>
     </div>
   </div>
 
+  <div id="programa-live-status" class="sr-only" aria-live="polite"></div>
   <div class="inline-feedback is-hidden" id="programa-feedback" role="status" aria-live="polite"></div>
 
-  <div id="programa-grid">
-    <div class="programa-empty">Cargando programación oficial de Game Week 2027...</div>
+  <div id="programa-grid" role="tabpanel">
+    <div class="programa-empty gw-loading-state"><span class="gw-spinner" aria-hidden="true"></span><span>Cargando programación oficial de Game Week 2027...</span></div>
   </div>
 </section>

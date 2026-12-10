@@ -39,10 +39,21 @@
 
     GW.hideAlert(perfilFeedback);
     GW.hideAlert(deleteError);
+    GW.clearFieldErrors(formPerfil);
+    GW.clearFieldErrors(formDeleteAccount);
     if (dangerZone) dangerZone.open = false;
     populatePerfilForm();
     GW.openModal('modal-perfil');
   }
+
+  [formPerfil, formDeleteAccount].forEach(function (form) {
+    if (!form) return;
+    form.addEventListener('input', function (e) {
+      if (e.target && e.target.matches('input')) {
+        GW.clearFieldError(e.target);
+      }
+    });
+  });
 
   document.addEventListener('click', function (e) {
     var trigger = e.target.closest('[data-open-modal="perfil"]');
@@ -55,38 +66,68 @@
     formPerfil.addEventListener('submit', async function (e) {
       e.preventDefault();
       GW.hideAlert(perfilFeedback);
+      GW.clearFieldErrors(formPerfil);
+
+      var nickEl = document.getElementById('perfil-nickname');
+      var nombreEl = document.getElementById('perfil-nombre');
+      var apellidosEl = document.getElementById('perfil-apellidos');
+      var emailEl = document.getElementById('perfil-email');
+      var fechaEl = document.getElementById('perfil-fecha');
+      var telEl = document.getElementById('perfil-telefono');
+      var passActualEl = document.getElementById('perfil-pass-actual');
+      var passNuevaEl = document.getElementById('perfil-pass-nueva');
 
       var payload = {
-        nickname: document.getElementById('perfil-nickname').value.trim(),
-        nombre: document.getElementById('perfil-nombre').value.trim(),
-        apellidos: document.getElementById('perfil-apellidos').value.trim(),
-        email: document.getElementById('perfil-email').value.trim(),
-        fecha_nacimiento: document.getElementById('perfil-fecha').value.trim(),
-        telefono: document.getElementById('perfil-telefono').value.trim(),
-        password_actual: document.getElementById('perfil-pass-actual').value,
-        password_nueva: document.getElementById('perfil-pass-nueva').value,
+        nickname: nickEl.value.trim(),
+        nombre: nombreEl.value.trim(),
+        apellidos: apellidosEl.value.trim(),
+        email: emailEl.value.trim(),
+        fecha_nacimiento: fechaEl.value.trim(),
+        telefono: telEl.value.trim(),
+        password_actual: passActualEl.value,
+        password_nueva: passNuevaEl.value,
       };
 
-      if (!payload.nombre || !payload.apellidos || !payload.email || !payload.fecha_nacimiento) {
-        GW.showAlert(perfilFeedback, 'Completa todos los campos obligatorios: nombre, apellidos, correo y fecha de nacimiento.', 'error');
-        return;
+      var firstInvalid = null;
+      if (!payload.nombre) {
+        GW.setFieldError(nombreEl, 'Introduce tu nombre.');
+        firstInvalid = firstInvalid || nombreEl;
       }
-      if (!GW.isValidEmail(payload.email)) {
-        GW.showAlert(perfilFeedback, 'El formato del correo electrónico no es válido.', 'error');
-        return;
+      if (!payload.apellidos) {
+        GW.setFieldError(apellidosEl, 'Introduce tus apellidos.');
+        firstInvalid = firstInvalid || apellidosEl;
       }
-      if (!GW.isValidBirthDate(payload.fecha_nacimiento)) {
-        GW.showAlert(perfilFeedback, 'Introduce una fecha de nacimiento válida.', 'error');
-        return;
+      if (!payload.email) {
+        GW.setFieldError(emailEl, 'Introduce tu correo electrónico.');
+        firstInvalid = firstInvalid || emailEl;
+      } else if (!GW.isValidEmail(payload.email)) {
+        GW.setFieldError(emailEl, 'El formato del correo electrónico no es válido.');
+        firstInvalid = firstInvalid || emailEl;
+      }
+      if (!payload.fecha_nacimiento) {
+        GW.setFieldError(fechaEl, 'Introduce tu fecha de nacimiento.');
+        firstInvalid = firstInvalid || fechaEl;
+      } else if (!GW.isValidBirthDate(payload.fecha_nacimiento)) {
+        GW.setFieldError(fechaEl, 'Introduce una fecha de nacimiento válida.');
+        firstInvalid = firstInvalid || fechaEl;
       }
 
       var emailCambiado = GW.AppState.usuario && String(GW.AppState.usuario.email || '').toLowerCase() !== payload.email.toLowerCase();
       if ((emailCambiado || payload.password_nueva !== '') && !payload.password_actual) {
-        GW.showAlert(perfilFeedback, 'Introduce tu contraseña actual para cambiar tu correo o contraseña.', 'error');
-        return;
+        GW.setFieldError(passActualEl, 'Introduce tu contraseña actual para confirmar este cambio.');
+        firstInvalid = firstInvalid || passActualEl;
       }
-      if (payload.password_nueva !== '' && (payload.password_nueva.length < 8 || payload.password_nueva.length > 255)) {
-        GW.showAlert(perfilFeedback, 'La nueva contraseña debe tener entre 8 y 255 caracteres.', 'error');
+      if (payload.password_nueva !== '') {
+        var pwdError = GW.validatePasswordStrength(payload.password_nueva);
+        if (pwdError) {
+          GW.setFieldError(passNuevaEl, pwdError);
+          firstInvalid = firstInvalid || passNuevaEl;
+        }
+      }
+
+      if (firstInvalid) {
+        GW.showAlert(perfilFeedback, 'Revisa los campos marcados antes de guardar.', 'error');
+        firstInvalid.focus();
         return;
       }
 
@@ -123,10 +164,14 @@
     formDeleteAccount.addEventListener('submit', async function (e) {
       e.preventDefault();
       GW.hideAlert(deleteError);
+      GW.clearFieldErrors(formDeleteAccount);
 
-      var password = document.getElementById('delete-account-password').value;
+      var passwordEl = document.getElementById('delete-account-password');
+      var password = passwordEl.value;
       if (!password) {
+        GW.setFieldError(passwordEl, 'Introduce tu contraseña actual para confirmar.');
         GW.showAlert(deleteError, 'Introduce tu contraseña actual para confirmar.', 'error');
+        passwordEl.focus();
         return;
       }
 
@@ -137,24 +182,7 @@
         var res = await GW.apiPost('api/auth.php?action=delete_account', { password: password });
         GW.clearLocalSessionState();
         GW.closeAllModals();
-
-        var progFeedback = document.getElementById('programa-feedback');
-        if (progFeedback) {
-          GW.showAlert(progFeedback, res.mensaje, 'success');
-          progFeedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          setTimeout(function () {
-            GW.hideAlert(progFeedback);
-          }, 6000);
-        } else {
-          var toast = document.createElement('div');
-          toast.className = 'gw-alert is-success gw-toast';
-          toast.setAttribute('role', 'status');
-          toast.textContent = res.mensaje;
-          document.body.appendChild(toast);
-          setTimeout(function () {
-            toast.remove();
-          }, 6000);
-        }
+        GW.showToast(res.mensaje, 'success');
 
         await GW.loadActividades().catch(function () { return []; });
         GW.emit('gw:auth-changed', { usuario: null });

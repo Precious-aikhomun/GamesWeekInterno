@@ -16,15 +16,15 @@ if (!defined('GW_APP')) {
   </div>
 
   <div id="torneos-grid" class="torneos-grid">
-    <div class="programa-empty">Cargando torneos oficiales...</div>
+    <div class="programa-empty gw-loading-state"><span class="gw-spinner" aria-hidden="true"></span><span>Cargando torneos oficiales...</span></div>
   </div>
 
   <div id="clasificacion" class="clasificacion-block">
     <div class="clasificacion-head">
       <h3>Cuadros y clasificación</h3>
-      <div class="clasificacion-tabs" id="clasificacion-tabs"></div>
+      <div class="clasificacion-tabs" id="clasificacion-tabs" role="tablist" aria-label="Torneos en clasificación"></div>
     </div>
-    <div id="clasificacion-content">
+    <div id="clasificacion-content" role="tabpanel">
       <div class="programa-empty">Selecciona un torneo para consultar sus rondas.</div>
     </div>
   </div>

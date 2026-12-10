@@ -88,12 +88,14 @@
 
   function openLoginModal(contextText) {
     GW.hideAlert(loginError);
+    GW.clearFieldErrors(formLogin);
     setContextMessage(contextText || '');
     GW.openModal('modal-login');
   }
 
   function openRegisterModal(contextText) {
     GW.hideAlert(registerError);
+    GW.clearFieldErrors(formRegister);
     setContextMessage(contextText || '');
     GW.openModal('modal-register');
   }
@@ -105,14 +107,19 @@
     openLoginModal(msg);
   }
 
-  async function handlePostAuthSuccess(usuario) {
+  async function handlePostAuthSuccess(usuario, activeSubmitBtn) {
     var pendingId = GW.AppState.pendingActivityId;
     GW.AppState.pendingActivityId = null;
 
     GW.AppState.usuario = usuario;
     updateHeaderAuth();
-    GW.closeAllModals();
-    setContextMessage('');
+
+    if (pendingId && activeSubmitBtn) {
+      activeSubmitBtn.textContent = 'Cargando inscripción...';
+    } else {
+      GW.closeAllModals();
+      setContextMessage('');
+    }
 
     await Promise.all([
       GW.loadActividades().catch(function () { return []; }),
@@ -122,11 +129,14 @@
     GW.emit('gw:auth-changed', { usuario: usuario });
 
     if (pendingId) {
+      setContextMessage('');
       var actividad = GW.findActividadById(pendingId);
       if (actividad && !actividad.mi_inscripcion && typeof GW.openInscripcionModal === 'function') {
         GW.openInscripcionModal(actividad);
       } else if (actividad && actividad.mi_inscripcion && typeof GW.openMisInscripciones === 'function') {
         GW.openMisInscripciones();
+      } else {
+        GW.closeAllModals();
       }
     }
   }
@@ -165,22 +175,51 @@
     var showing = input.type === 'text';
     input.type = showing ? 'password' : 'text';
     toggle.textContent = showing ? 'Ver' : 'Ocultar';
+    toggle.setAttribute('aria-pressed', showing ? 'false' : 'true');
+    toggle.setAttribute('aria-label', showing ? 'Mostrar contraseña' : 'Ocultar contraseña');
+  });
+
+  [formLogin, formRegister].forEach(function (form) {
+    if (!form) return;
+    form.addEventListener('input', function (e) {
+      if (e.target && e.target.matches('input')) {
+        GW.clearFieldError(e.target);
+      }
+    });
+    form.addEventListener('change', function (e) {
+      if (e.target && e.target.matches('input')) {
+        GW.clearFieldError(e.target);
+      }
+    });
   });
 
   if (formLogin) {
     formLogin.addEventListener('submit', async function (e) {
       e.preventDefault();
       GW.hideAlert(loginError);
+      GW.clearFieldErrors(formLogin);
 
-      var email = document.getElementById('login-email').value.trim();
-      var password = document.getElementById('login-password').value;
+      var emailEl = document.getElementById('login-email');
+      var passwordEl = document.getElementById('login-password');
+      var email = emailEl.value.trim();
+      var password = passwordEl.value;
 
-      if (!email || !password) {
-        GW.showAlert(loginError, 'Introduce tu correo electrónico y contraseña.', 'error');
-        return;
+      var firstInvalid = null;
+      if (!email) {
+        GW.setFieldError(emailEl, 'Introduce tu correo electrónico.');
+        firstInvalid = firstInvalid || emailEl;
+      } else if (!GW.isValidEmail(email)) {
+        GW.setFieldError(emailEl, 'Introduce un correo electrónico válido.');
+        firstInvalid = firstInvalid || emailEl;
       }
-      if (!GW.isValidEmail(email)) {
-        GW.showAlert(loginError, 'Introduce un correo electrónico válido.', 'error');
+      if (!password) {
+        GW.setFieldError(passwordEl, 'Introduce tu contraseña.');
+        firstInvalid = firstInvalid || passwordEl;
+      }
+
+      if (firstInvalid) {
+        GW.showAlert(loginError, 'Revisa los campos marcados antes de continuar.', 'error');
+        firstInvalid.focus();
         return;
       }
 
@@ -193,7 +232,7 @@
           password: password,
         });
         formLogin.reset();
-        await handlePostAuthSuccess(res.usuario);
+        await handlePostAuthSuccess(res.usuario, btnSubmitLogin);
       } catch (err) {
         GW.showAlert(loginError, err.message, 'error');
       } finally {
@@ -207,36 +246,62 @@
     formRegister.addEventListener('submit', async function (e) {
       e.preventDefault();
       GW.hideAlert(registerError);
+      GW.clearFieldErrors(formRegister);
+
+      var nombreEl = document.getElementById('reg-nombre');
+      var apellidosEl = document.getElementById('reg-apellidos');
+      var emailEl = document.getElementById('reg-email');
+      var fechaEl = document.getElementById('reg-fecha');
+      var telefonoEl = document.getElementById('reg-telefono');
+      var passwordEl = document.getElementById('reg-password');
+      var privacidadEl = document.getElementById('reg-privacidad');
 
       var payload = {
-        nombre: document.getElementById('reg-nombre').value.trim(),
-        apellidos: document.getElementById('reg-apellidos').value.trim(),
-        email: document.getElementById('reg-email').value.trim(),
-        fecha_nacimiento: document.getElementById('reg-fecha').value.trim(),
-        telefono: document.getElementById('reg-telefono').value.trim(),
-        password: document.getElementById('reg-password').value,
-        acepta_privacidad: Boolean(document.getElementById('reg-privacidad').checked),
+        nombre: nombreEl.value.trim(),
+        apellidos: apellidosEl.value.trim(),
+        email: emailEl.value.trim(),
+        fecha_nacimiento: fechaEl.value.trim(),
+        telefono: telefonoEl.value.trim(),
+        password: passwordEl.value,
+        acepta_privacidad: Boolean(privacidadEl.checked),
       };
-      var privacidad = payload.acepta_privacidad;
 
-      if (!payload.nombre || !payload.apellidos || !payload.email || !payload.fecha_nacimiento || !payload.password) {
-        GW.showAlert(registerError, 'Completa todos los campos obligatorios.', 'error');
-        return;
+      var firstInvalid = null;
+      if (!payload.nombre) {
+        GW.setFieldError(nombreEl, 'Introduce tu nombre.');
+        firstInvalid = firstInvalid || nombreEl;
       }
-      if (!GW.isValidEmail(payload.email)) {
-        GW.showAlert(registerError, 'El formato del correo electrónico no es válido.', 'error');
-        return;
+      if (!payload.apellidos) {
+        GW.setFieldError(apellidosEl, 'Introduce tus apellidos.');
+        firstInvalid = firstInvalid || apellidosEl;
       }
-      if (!GW.isValidBirthDate(payload.fecha_nacimiento)) {
-        GW.showAlert(registerError, 'Introduce una fecha de nacimiento válida.', 'error');
-        return;
+      if (!payload.email) {
+        GW.setFieldError(emailEl, 'Introduce tu correo electrónico.');
+        firstInvalid = firstInvalid || emailEl;
+      } else if (!GW.isValidEmail(payload.email)) {
+        GW.setFieldError(emailEl, 'El formato del correo electrónico no es válido.');
+        firstInvalid = firstInvalid || emailEl;
       }
-      if (payload.password.length < 8 || payload.password.length > 255) {
-        GW.showAlert(registerError, 'La contraseña debe tener entre 8 y 255 caracteres.', 'error');
-        return;
+      if (!payload.fecha_nacimiento) {
+        GW.setFieldError(fechaEl, 'Introduce tu fecha de nacimiento.');
+        firstInvalid = firstInvalid || fechaEl;
+      } else if (!GW.isValidBirthDate(payload.fecha_nacimiento)) {
+        GW.setFieldError(fechaEl, 'Introduce una fecha de nacimiento válida.');
+        firstInvalid = firstInvalid || fechaEl;
       }
-      if (!privacidad) {
-        GW.showAlert(registerError, 'Debes aceptar la Política de Privacidad para registrarte.', 'error');
+      var pwdError = GW.validatePasswordStrength(payload.password);
+      if (pwdError) {
+        GW.setFieldError(passwordEl, pwdError);
+        firstInvalid = firstInvalid || passwordEl;
+      }
+      if (!payload.acepta_privacidad) {
+        GW.setFieldError(privacidadEl, 'Debes aceptar la Política de Privacidad para registrarte.');
+        firstInvalid = firstInvalid || privacidadEl;
+      }
+
+      if (firstInvalid) {
+        GW.showAlert(registerError, 'Revisa los campos marcados antes de crear la cuenta.', 'error');
+        firstInvalid.focus();
         return;
       }
 
@@ -246,7 +311,7 @@
       try {
         var res = await GW.apiPost('api/auth.php?action=register', payload);
         formRegister.reset();
-        await handlePostAuthSuccess(res.usuario);
+        await handlePostAuthSuccess(res.usuario, btnSubmitRegister);
       } catch (err) {
         GW.showAlert(registerError, err.message, 'error');
       } finally {
@@ -269,6 +334,7 @@
       }
       GW.clearLocalSessionState();
       GW.closeAllModals();
+      GW.showToast('Has cerrado sesión correctamente.', 'success');
       await GW.loadActividades().catch(function () { return []; });
       GW.emit('gw:auth-changed', { usuario: null });
     });

@@ -44,7 +44,16 @@
   }
 
   async function requestJson(url, options) {
-    var resp = await fetch(resolveUrl(url), Object.assign({ credentials: 'same-origin' }, options || {}));
+    var resp;
+    try {
+      resp = await fetch(resolveUrl(url), Object.assign({ credentials: 'same-origin' }, options || {}));
+    } catch (networkErr) {
+      var netError = new Error('No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.');
+      netError.status = 0;
+      netError.isNetworkError = true;
+      throw netError;
+    }
+
     var data = null;
     try {
       data = await resp.json();
@@ -61,7 +70,14 @@
     }
 
     if (!resp.ok || !data || data.success === false) {
-      var error = new Error((data && data.error) || 'Ha ocurrido un error inesperado.');
+      var rawMsg = (data && data.error) || 'Ha ocurrido un error inesperado.';
+      var isCsrfError = resp.status === 403 && data && (
+        data.code === 'csrf_invalid' || /csrf|token de seguridad/i.test(String(rawMsg))
+      );
+      var msg = isCsrfError
+        ? 'Tu sesión de seguridad ha caducado. Recarga la página e inténtalo de nuevo.'
+        : rawMsg;
+      var error = new Error(msg);
       error.status = resp.status;
       error.payload = data || {};
       if (resp.status === 401 && data && data.requiere_autenticacion) {
@@ -125,17 +141,74 @@
     document.dispatchEvent(new CustomEvent(name, { detail: detail || {} }));
   }
 
+  var lastFocusedElement = null;
+  var activeModalId = null;
+
+  function getVisibleFocusables(container) {
+    if (!container) return [];
+    var selector = 'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+    return Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (el) {
+      if (el.hidden) return false;
+      var hiddenParent = el.closest('.is-hidden, [hidden]');
+      if (hiddenParent && container.contains(hiddenParent) && hiddenParent !== container) {
+        return false;
+      }
+      var detailsParent = el.closest('details:not([open])');
+      if (detailsParent && el.tagName !== 'SUMMARY') {
+        return false;
+      }
+      return el.getClientRects().length > 0;
+    });
+  }
+
+  function setBackgroundInert(isInert) {
+    Array.prototype.slice.call(document.body.children).forEach(function (child) {
+      if (child.classList.contains('gw-modal') || child.id === 'gw-toast-region') return;
+      if ('inert' in child) {
+        child.inert = isInert;
+      } else if (isInert) {
+        child.setAttribute('aria-hidden', 'true');
+      } else {
+        child.removeAttribute('aria-hidden');
+      }
+    });
+  }
+
+  function restoreLastFocus() {
+    var target = lastFocusedElement;
+    lastFocusedElement = null;
+    if (target && target.isConnected && typeof target.focus === 'function') {
+      target.focus();
+    }
+  }
+
   function openModal(modalId) {
-    closeAllModals();
+    if (!activeModalId && document.activeElement && document.activeElement !== document.body) {
+      lastFocusedElement = document.activeElement;
+    }
+    closeAllModals(true);
     var modal = document.getElementById(modalId);
     if (!modal) return;
     modal.classList.remove('is-hidden');
+    if ('inert' in modal) modal.inert = false;
+    activeModalId = modalId;
     document.body.classList.add('modal-open');
+    setBackgroundInert(true);
 
-    var firstInput = modal.querySelector('input:not([type="hidden"]):not([disabled]), button:not(.gw-modal-close)');
-    if (firstInput) {
+    var focusables = getVisibleFocusables(modal);
+    var firstField = focusables.find(function (el) {
+      return el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA';
+    });
+    var firstButton = focusables.find(function (el) {
+      return !el.classList.contains('gw-modal-close');
+    });
+    var targetFocus = firstField || firstButton || focusables[0] || modal.querySelector('.gw-modal-dialog');
+
+    if (targetFocus && typeof targetFocus.focus === 'function') {
       setTimeout(function () {
-        firstInput.focus();
+        if (!modal.classList.contains('is-hidden')) {
+          targetFocus.focus();
+        }
       }, 30);
     }
   }
@@ -147,15 +220,25 @@
 
     var anyOpen = document.querySelector('.gw-modal:not(.is-hidden)');
     if (!anyOpen) {
+      activeModalId = null;
       document.body.classList.remove('modal-open');
+      setBackgroundInert(false);
+      restoreLastFocus();
+    } else {
+      activeModalId = anyOpen.id || null;
     }
   }
 
-  function closeAllModals() {
+  function closeAllModals(preserveReturnFocus) {
     document.querySelectorAll('.gw-modal').forEach(function (m) {
       m.classList.add('is-hidden');
     });
+    activeModalId = null;
     document.body.classList.remove('modal-open');
+    setBackgroundInert(false);
+    if (!preserveReturnFocus) {
+      restoreLastFocus();
+    }
   }
 
   function showAlert(el, message, type) {
@@ -194,6 +277,97 @@
       return false;
     }
     return value >= '1900-01-01' && value <= getTodayLocalIso();
+  }
+
+  function validatePasswordStrength(password) {
+    var pwd = String(password || '');
+    if (pwd.length < 8 || pwd.length > 255) {
+      return 'La contraseña debe tener entre 8 y 255 caracteres.';
+    }
+    var triviales = [
+      '12345678', '123456789', '1234567890', 'password', 'password123',
+      'qwerty123', 'admin123', 'gameweek', 'gameweek2027', '00000000', '11111111',
+    ];
+    if (triviales.indexOf(pwd.toLowerCase()) !== -1) {
+      return 'Elige una contraseña menos predecible.';
+    }
+    var tieneLetra = false;
+    var tieneNumeroOSimbolo = false;
+    try {
+      tieneLetra = /\p{L}/u.test(pwd);
+      tieneNumeroOSimbolo = /[0-9]|[^\p{L}\s]/u.test(pwd);
+    } catch (err) {
+      tieneLetra = /[a-zA-Z\u00C0-\u024F]/.test(pwd);
+      tieneNumeroOSimbolo = /[0-9!-/:-@\[-`{-~_]/.test(pwd);
+    }
+    if (!tieneLetra || !tieneNumeroOSimbolo) {
+      return 'La contraseña debe combinar al menos letras y números o símbolos.';
+    }
+    return '';
+  }
+
+  function clearFieldErrors(formEl) {
+    if (!formEl) return;
+    formEl.querySelectorAll('[aria-invalid="true"]').forEach(function (input) {
+      input.removeAttribute('aria-invalid');
+      var baseDesc = input.getAttribute('data-base-describedby');
+      if (baseDesc !== null) {
+        if (baseDesc) input.setAttribute('aria-describedby', baseDesc);
+        else input.removeAttribute('aria-describedby');
+      }
+    });
+    formEl.querySelectorAll('.gw-checkbox.is-invalid').forEach(function (lbl) {
+      lbl.classList.remove('is-invalid');
+    });
+    formEl.querySelectorAll('.gw-field-error').forEach(function (errEl) {
+      errEl.remove();
+    });
+  }
+
+  function clearFieldError(inputEl) {
+    if (!inputEl) return;
+    inputEl.removeAttribute('aria-invalid');
+    var baseDesc = inputEl.getAttribute('data-base-describedby');
+    if (baseDesc !== null) {
+      if (baseDesc) inputEl.setAttribute('aria-describedby', baseDesc);
+      else inputEl.removeAttribute('aria-describedby');
+    }
+    var errId = (inputEl.id || 'field') + '-err';
+    var errEl = document.getElementById(errId);
+    if (errEl) errEl.remove();
+    var checkboxLabel = inputEl.closest('.gw-checkbox');
+    if (checkboxLabel) checkboxLabel.classList.remove('is-invalid');
+  }
+
+  function setFieldError(inputEl, message) {
+    if (!inputEl || !message) return;
+    if (inputEl.getAttribute('data-base-describedby') === null) {
+      inputEl.setAttribute('data-base-describedby', inputEl.getAttribute('aria-describedby') || '');
+    }
+    inputEl.setAttribute('aria-invalid', 'true');
+
+    var errId = (inputEl.id || 'field') + '-err';
+    var errEl = document.getElementById(errId);
+    if (!errEl) {
+      errEl = document.createElement('span');
+      errEl.id = errId;
+      errEl.className = 'gw-field-error';
+      var fieldWrap = inputEl.closest('.gw-field');
+      var checkboxWrap = inputEl.closest('.gw-checkbox');
+      if (fieldWrap) {
+        fieldWrap.appendChild(errEl);
+      } else if (checkboxWrap) {
+        checkboxWrap.classList.add('is-invalid');
+        checkboxWrap.insertAdjacentElement('afterend', errEl);
+      } else {
+        inputEl.insertAdjacentElement('afterend', errEl);
+      }
+    }
+    errEl.textContent = message;
+
+    var base = inputEl.getAttribute('data-base-describedby') || '';
+    var combined = base ? (base + ' ' + errId) : errId;
+    inputEl.setAttribute('aria-describedby', combined.trim());
   }
 
   function parseDateTime(sqlDateTime) {
@@ -288,18 +462,72 @@
   }
 
   function updateInscripcionesBadge() {
-    var badge = document.getElementById('badge-mis-inscripciones');
-    if (!badge) return;
     var activas = AppState.misInscripciones.filter(function (i) {
       return i.estado !== 'cancelada';
     }).length;
-    if (AppState.usuario && activas > 0) {
-      badge.textContent = String(activas);
-      badge.classList.remove('is-hidden');
-    } else {
-      badge.textContent = '0';
-      badge.classList.add('is-hidden');
+    var show = Boolean(AppState.usuario && activas > 0);
+    ['badge-mis-inscripciones', 'badge-header-user'].forEach(function (id) {
+      var badge = document.getElementById(id);
+      if (!badge) return;
+      badge.textContent = show ? String(activas) : '0';
+      badge.classList.toggle('is-hidden', !show);
+    });
+  }
+
+  function getToastRegion() {
+    var region = document.getElementById('gw-toast-region');
+    if (!region) {
+      region = document.createElement('div');
+      region.id = 'gw-toast-region';
+      region.className = 'gw-toast-region';
+      region.setAttribute('role', 'status');
+      region.setAttribute('aria-live', 'polite');
+      document.body.appendChild(region);
     }
+    return region;
+  }
+
+  function showToast(message, type) {
+    if (!message) return;
+    var region = getToastRegion();
+    var item = document.createElement('div');
+    var kind = type === 'error' ? 'is-error' : (type === 'warning' ? 'is-warning' : 'is-success');
+    item.className = 'gw-alert ' + kind;
+    item.textContent = message;
+    region.replaceChildren(item);
+    setTimeout(function () {
+      if (item.isConnected) {
+        item.remove();
+      }
+    }, 5500);
+  }
+
+  async function copyText(text) {
+    var value = String(text || '');
+    if (!value) return false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch (err) {
+        // Fallback con textarea temporal
+      }
+    }
+    var temp = document.createElement('textarea');
+    temp.value = value;
+    temp.setAttribute('readonly', '');
+    temp.style.position = 'fixed';
+    temp.style.opacity = '0';
+    document.body.appendChild(temp);
+    temp.select();
+    var ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (err) {
+      ok = false;
+    }
+    temp.remove();
+    return ok;
   }
 
   async function requestEnroll(actividadId) {
@@ -330,8 +558,37 @@
     }
   }
 
-  // Cierre global de modales por backdrop, botón data-close-modal y Escape
+  // Cierre global de modales, copia de código y reintento de actividades
   document.addEventListener('click', function (e) {
+    var copyBtn = e.target.closest('[data-copy-code]');
+    if (copyBtn) {
+      var code = copyBtn.getAttribute('data-copy-code') || '';
+      copyText(code).then(function (ok) {
+        if (!ok) {
+          showToast('No se pudo copiar el código al portapapeles.', 'error');
+          return;
+        }
+        copyBtn.classList.add('is-copied');
+        copyBtn.textContent = 'Copiado ✓';
+        setTimeout(function () {
+          if (copyBtn.isConnected) {
+            copyBtn.classList.remove('is-copied');
+            copyBtn.textContent = 'Copiar';
+          }
+        }, 2000);
+      });
+      return;
+    }
+
+    var retryBtn = e.target.closest('[data-retry-activities]');
+    if (retryBtn) {
+      emit('gw:activities-loading');
+      loadActividades().catch(function (err) {
+        emit('gw:activities-error', { error: err });
+      });
+      return;
+    }
+
     var closer = e.target.closest('[data-close-modal]');
     if (closer) {
       var id = closer.getAttribute('data-close-modal');
@@ -343,19 +600,42 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    var openModalEl = document.querySelector('.gw-modal:not(.is-hidden)');
+    if (!openModalEl) return;
+
     if (e.key === 'Escape') {
-      var openModalEl = document.querySelector('.gw-modal:not(.is-hidden)');
-      if (openModalEl) {
-        if (openModalEl.id === 'modal-login' || openModalEl.id === 'modal-register') {
-          AppState.pendingActivityId = null;
+      if (openModalEl.id === 'modal-login' || openModalEl.id === 'modal-register') {
+        AppState.pendingActivityId = null;
+      }
+      closeModal(openModalEl.id);
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      var focusables = getVisibleFocusables(openModalEl);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        var dialog = openModalEl.querySelector('.gw-modal-dialog');
+        if (dialog) dialog.focus();
+        return;
+      }
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !openModalEl.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
         }
-        closeModal(openModalEl.id);
+      } else if (document.activeElement === last || !openModalEl.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
       }
     }
   });
 
   window.GW = Object.assign(window.GW || {}, {
     AppState: AppState,
+    resolveUrl: resolveUrl,
     getCsrfToken: getCsrfToken,
     setCsrfToken: setCsrfToken,
     escapeHtml: escapeHtml,
@@ -367,12 +647,18 @@
     closeAllModals: closeAllModals,
     showAlert: showAlert,
     hideAlert: hideAlert,
+    showToast: showToast,
+    copyText: copyText,
     getTipoLabel: getTipoLabel,
     clearLocalSessionState: clearLocalSessionState,
     handleSessionExpired: handleSessionExpired,
     getTodayLocalIso: getTodayLocalIso,
     isValidEmail: isValidEmail,
     isValidBirthDate: isValidBirthDate,
+    validatePasswordStrength: validatePasswordStrength,
+    clearFieldErrors: clearFieldErrors,
+    clearFieldError: clearFieldError,
+    setFieldError: setFieldError,
     parseDateTime: parseDateTime,
     formatDayTab: formatDayTab,
     formatDayHeading: formatDayHeading,

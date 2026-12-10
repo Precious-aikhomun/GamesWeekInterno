@@ -10,6 +10,22 @@
   var selectedDay = null;
   var selectedFilter = 'all';
   var lastDaysSignature = '';
+  var liveStatusEl = document.getElementById('programa-live-status');
+
+  (function applyInitialFilterFromUrl() {
+    var paramFilter = new URLSearchParams(window.location.search).get('filtro');
+    if (!paramFilter || !filtersContainer) return;
+    var matchingBtn = Array.prototype.find.call(
+      filtersContainer.querySelectorAll('[data-filter-key]'),
+      function (btn) {
+        return btn.getAttribute('data-filter-key') === paramFilter;
+      }
+    );
+    if (matchingBtn) {
+      selectedFilter = paramFilter;
+      selectedDay = 'all';
+    }
+  })();
 
   function getUniqueDays(actividades) {
     var seen = {};
@@ -45,6 +61,19 @@
     return act.tematica === selectedFilter;
   }
 
+  function syncDayTabsState() {
+    if (!daysContainer) return;
+    daysContainer.querySelectorAll('[data-day]').forEach(function (btn) {
+      var isSelected = btn.getAttribute('data-day') === selectedDay;
+      btn.classList.toggle('is-active', isSelected);
+      btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+      btn.setAttribute('tabindex', isSelected ? '0' : '-1');
+    });
+    if (gridContainer && selectedDay) {
+      gridContainer.setAttribute('aria-labelledby', 'programa-day-tab-' + selectedDay);
+    }
+  }
+
   function renderDayTabs(days) {
     if (!daysContainer) return;
 
@@ -54,29 +83,39 @@
 
     var signature = days.join('|');
     if (signature === lastDaysSignature && daysContainer.children.length > 0) {
-      daysContainer.querySelectorAll('[data-day]').forEach(function (btn) {
-        btn.classList.toggle('is-active', btn.getAttribute('data-day') === selectedDay);
-      });
+      syncDayTabsState();
       return;
     }
 
     lastDaysSignature = signature;
     var html = days.map(function (dayKey) {
-      var active = selectedDay === dayKey ? 'is-active' : '';
-      return '<button type="button" class="pill-btn ' + active + '" data-day="' + GW.escapeHtml(dayKey) + '">'
+      var isSelected = selectedDay === dayKey;
+      return '<button type="button" role="tab" id="programa-day-tab-' + GW.escapeHtml(dayKey)
+        + '" class="pill-btn ' + (isSelected ? 'is-active' : '')
+        + '" data-day="' + GW.escapeHtml(dayKey)
+        + '" aria-selected="' + (isSelected ? 'true' : 'false')
+        + '" tabindex="' + (isSelected ? '0' : '-1')
+        + '" aria-controls="programa-grid">'
         + GW.escapeHtml(GW.formatDayTab(dayKey)) + '</button>';
     }).join('');
 
-    html += '<button type="button" class="pill-btn ' + (selectedDay === 'all' ? 'is-active' : '')
-      + '" data-day="all">Todos los días</button>';
+    var allSelected = selectedDay === 'all';
+    html += '<button type="button" role="tab" id="programa-day-tab-all" class="pill-btn '
+      + (allSelected ? 'is-active' : '')
+      + '" data-day="all" aria-selected="' + (allSelected ? 'true' : 'false')
+      + '" tabindex="' + (allSelected ? '0' : '-1')
+      + '" aria-controls="programa-grid">Todos los días</button>';
 
     daysContainer.innerHTML = html;
+    syncDayTabsState();
   }
 
   function renderFilterButtons() {
     if (!filtersContainer) return;
     filtersContainer.querySelectorAll('[data-filter-key]').forEach(function (btn) {
-      btn.classList.toggle('is-active', btn.getAttribute('data-filter-key') === selectedFilter);
+      var isActive = btn.getAttribute('data-filter-key') === selectedFilter;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
     });
   }
 
@@ -86,9 +125,6 @@
     var enrolledCls = miInsc ? 'is-enrolled' : '';
 
     var badges = '';
-    if (act.codigo_programa) {
-      badges += '<span class="badge-tag">' + GW.escapeHtml(act.codigo_programa) + '</span>';
-    }
     if (act.tematica) {
       badges += '<span class="badge-tag is-track">' + GW.escapeHtml(act.tematica) + '</span>';
     }
@@ -105,6 +141,9 @@
         + act.ponentes.map(function (p) { return GW.escapeHtml(p.nombre + ' ' + p.apellidos); }).join(', ')
         + '</div>';
     }
+    var salaTxt = (act.sala && act.sala.nombre)
+      ? '<div class="activity-room">Sala: ' + GW.escapeHtml(act.sala.nombre) + '</div>'
+      : '';
 
     var capacityTxt = '';
     var capacityCls = 'capacity-text';
@@ -120,28 +159,37 @@
     }
 
     var btnHtml = '';
+    var escTitle = GW.escapeHtml(act.titulo);
     if (act.finalizada) {
       btnHtml = '<button type="button" class="btn-apuntarme" disabled>Finalizada</button>';
     } else if (!act.requiere_inscripcion) {
-      btnHtml = '<button type="button" class="btn-apuntarme is-free" disabled>Entrada libre</button>';
+      btnHtml = '<span class="badge-tag is-track">Entrada libre</span>';
     } else if (miInsc) {
       var cls = miInsc.estado === 'lista_espera' ? 'is-waitlist' : 'is-enrolled';
-      var lbl = miInsc.estado === 'lista_espera' ? 'En espera' : '✓ Apuntado';
+      var lbl = miInsc.estado === 'lista_espera' ? 'En espera' : '<span aria-hidden="true">✓</span> Apuntado';
       btnHtml = '<button type="button" class="btn-apuntarme ' + cls + '" data-enroll-id="'
-        + GW.escapeHtml(act.id) + '">' + lbl + '</button>';
+        + GW.escapeHtml(act.id) + '" aria-label="Gestionar inscripción en ' + escTitle + '">' + lbl + '</button>';
+    } else if (act.inscripcion_cerrada) {
+      btnHtml = '<button type="button" class="btn-apuntarme" disabled>En curso / Cerrado</button>';
     } else {
       var ctaLbl = act.aforo_completo ? 'Lista de espera' : 'Apuntarme';
+      var ariaCta = (act.aforo_completo ? 'Apuntarme a lista de espera en ' : 'Apuntarme a ') + escTitle;
       btnHtml = '<button type="button" class="btn-apuntarme" data-enroll-id="'
-        + GW.escapeHtml(act.id) + '">' + ctaLbl + '</button>';
+        + GW.escapeHtml(act.id) + '" aria-label="' + ariaCta + '">' + ctaLbl + '</button>';
     }
+
+    var codeTxt = act.codigo_programa
+      ? '<span class="activity-code">' + GW.escapeHtml(act.codigo_programa) + '</span>'
+      : '';
 
     return (
       '<article class="activity-card ' + featured + ' ' + enrolledCls + '">'
       + '<div>'
-      + '  <div class="activity-time">' + GW.escapeHtml(GW.formatTimeRange(act.fecha_inicio, act.fecha_fin)) + '</div>'
+      + '  <div class="activity-time">' + GW.escapeHtml(GW.formatTimeRange(act.fecha_inicio, act.fecha_fin)) + codeTxt + '</div>'
       + '  <div class="activity-badges">' + badges + '</div>'
       + '  <h4 class="activity-title">' + GW.escapeHtml(act.titulo) + '</h4>'
       + '  <p class="activity-desc">' + GW.escapeHtml(act.descripcion) + '</p>'
+      + salaTxt
       + ponentesTxt
       + '</div>'
       + '<div class="activity-footer">'
@@ -180,9 +228,9 @@
 
     var html = '<div class="programa-day-block">'
       + '<h3 class="programa-day-heading">' + GW.escapeHtml(GW.formatDayHeading(dayKey)) + '</h3>'
-      + '<div class="schedule-table-wrap">'
+      + '<div class="schedule-table-wrap" tabindex="0" aria-label="Horario por salas">'
       + '<div class="schedule-grid" data-cols="' + activeRooms.length + '">'
-      + '<div class="schedule-time-label">Hora</div>';
+      + '<div class="schedule-time-label schedule-corner-label">Hora</div>';
 
     activeRooms.forEach(function (room) {
       html += '<div class="schedule-col-header">'
@@ -224,9 +272,27 @@
       });
     }
 
+    if (liveStatusEl) {
+      liveStatusEl.textContent = filtered.length === 0
+        ? 'No hay actividades que coincidan con los filtros seleccionados.'
+        : (filtered.length === 1
+          ? '1 actividad mostrada en el programa.'
+          : filtered.length + ' actividades mostradas en el programa.');
+    }
+
     if (filtered.length === 0) {
+      var recoveryBtns = '';
+      if (selectedDay !== 'all') {
+        recoveryBtns += '<button type="button" class="btn-secondary-modal" data-programa-action="all-days">Ver en todos los días</button>';
+      }
+      if (selectedFilter !== 'all') {
+        recoveryBtns += '<button type="button" class="btn-secondary-modal" data-programa-action="reset">Restablecer filtros</button>';
+      }
       gridContainer.innerHTML =
-        '<div class="programa-empty">No hay actividades que coincidan con el día o filtro seleccionado.</div>';
+        '<div class="programa-empty">'
+        + '<p>No hay actividades que coincidan con el día o filtro seleccionado.</p>'
+        + (recoveryBtns ? '<div class="programa-empty-actions">' + recoveryBtns + '</div>' : '')
+        + '</div>';
       return;
     }
 
@@ -247,6 +313,27 @@
       selectedDay = btn.getAttribute('data-day');
       renderPrograma();
     });
+
+    daysContainer.addEventListener('keydown', function (e) {
+      var tabs = Array.prototype.slice.call(daysContainer.querySelectorAll('[role="tab"]'));
+      if (tabs.length === 0) return;
+      var idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+
+      var nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+      if (nextIdx === -1) return;
+
+      e.preventDefault();
+      var targetTab = tabs[nextIdx];
+      selectedDay = targetTab.getAttribute('data-day');
+      renderPrograma();
+      var updatedTab = document.getElementById(targetTab.id);
+      if (updatedTab) updatedTab.focus();
+    });
   }
 
   if (filtersContainer) {
@@ -254,40 +341,98 @@
       var btn = e.target.closest('[data-filter-key]');
       if (!btn) return;
       selectedFilter = btn.getAttribute('data-filter-key');
+      if (selectedDay !== 'all') {
+        var acts = GW.AppState.actividades;
+        var hasInSelectedDay = acts.some(function (a) {
+          return matchesFilter(a) && String(a.fecha_inicio || '').slice(0, 10) === selectedDay;
+        });
+        if (!hasInSelectedDay && acts.some(matchesFilter)) {
+          selectedDay = 'all';
+        }
+      }
       renderPrograma();
     });
   }
 
   if (gridContainer) {
     gridContainer.addEventListener('click', function (e) {
+      var actionBtn = e.target.closest('[data-programa-action]');
+      if (actionBtn) {
+        var action = actionBtn.getAttribute('data-programa-action');
+        if (action === 'all-days') {
+          selectedDay = 'all';
+        } else if (action === 'reset') {
+          selectedDay = 'all';
+          selectedFilter = 'all';
+        }
+        renderPrograma();
+        return;
+      }
+
       var btn = e.target.closest('[data-enroll-id]');
       if (!btn || btn.disabled) return;
       GW.requestEnroll(btn.getAttribute('data-enroll-id'));
     });
   }
 
+  function scrollBehavior() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+  }
+
   // Enlaces del submenú del header (Día Indie / Novedades) filtran el programa automáticamente
   document.addEventListener('click', function (e) {
     var link = e.target.closest('[data-programa-filter]');
-    if (!link) return;
+    if (!link || !gridContainer) return;
+    e.preventDefault();
     selectedFilter = link.getAttribute('data-programa-filter') || 'all';
     selectedDay = 'all';
     renderPrograma();
+    var progSection = document.getElementById('programa');
+    if (progSection) {
+      progSection.scrollIntoView({ behavior: scrollBehavior() });
+    }
   });
 
-  document.addEventListener('gw:activities-updated', renderPrograma);
+  function renderLoading() {
+    if (feedbackEl) {
+      GW.hideAlert(feedbackEl);
+    }
+    if (gridContainer) {
+      gridContainer.innerHTML =
+        '<div class="programa-empty gw-loading-state"><span class="gw-spinner" aria-hidden="true"></span><span>Cargando programación oficial de Game Week 2027...</span></div>';
+    }
+  }
+
+  function renderError(err) {
+    if (gridContainer) {
+      gridContainer.innerHTML =
+        '<div class="programa-empty">'
+        + '<p>No se ha podido cargar el programa en este momento.</p>'
+        + '<div class="programa-empty-actions">'
+        + '<button type="button" class="btn-secondary-modal" data-retry-activities="1">Reintentar</button>'
+        + '</div>'
+        + '</div>';
+    }
+    if (feedbackEl && err && err.message) {
+      GW.showAlert(feedbackEl, err.message, 'error');
+    }
+  }
+
+  document.addEventListener('gw:activities-loading', renderLoading);
+  document.addEventListener('gw:activities-updated', function () {
+    if (feedbackEl) GW.hideAlert(feedbackEl);
+    renderPrograma();
+  });
+  document.addEventListener('gw:activities-error', function (e) {
+    renderError(e.detail && e.detail.error);
+  });
 
   document.addEventListener('DOMContentLoaded', async function () {
     try {
       await GW.loadActividades();
     } catch (err) {
-      if (gridContainer) {
-        gridContainer.innerHTML =
-          '<div class="programa-empty">No se ha podido cargar el programa en este momento. Comprueba la conexión con la base de datos.</div>';
-      }
-      if (feedbackEl) {
-        GW.showAlert(feedbackEl, err.message, 'error');
-      }
       GW.emit('gw:activities-error', { error: err });
     }
   });

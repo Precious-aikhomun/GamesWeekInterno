@@ -3,13 +3,14 @@ if (!defined('GW_APP')) {
     http_response_code(403);
     exit('Acceso denegado.');
 }
+$escBaseUrl = e($baseUrl ?? '');
 ?>
 <!-- includes/modals.php -->
 
 <!-- 1. MODAL INICIAR SESIÓN -->
 <div class="gw-modal is-hidden" id="modal-login" role="dialog" aria-modal="true" aria-labelledby="title-modal-login">
   <div class="gw-modal-backdrop" data-close-modal="modal-login"></div>
-  <div class="gw-modal-dialog">
+  <div class="gw-modal-dialog" tabindex="-1">
     <div class="gw-modal-header">
       <h2 id="title-modal-login">Iniciar sesión</h2>
       <button type="button" class="gw-modal-close" data-close-modal="modal-login" aria-label="Cerrar ventana">&times;</button>
@@ -27,9 +28,11 @@ if (!defined('GW_APP')) {
         <label for="login-password">Contraseña</label>
         <div class="password-wrap">
           <input type="password" id="login-password" name="password" maxlength="255" autocomplete="current-password" required placeholder="Tu contraseña">
-          <button type="button" class="btn-toggle-pass" data-toggle-pass="login-password">Ver</button>
+          <button type="button" class="btn-toggle-pass" data-toggle-pass="login-password" aria-pressed="false" aria-label="Mostrar contraseña">Ver</button>
         </div>
       </div>
+
+      <p class="gw-form-help">¿Problemas para acceder o has olvidado tu contraseña? Escribe a <a href="mailto:organizacion@gameweek-ccc.es" class="lnk">organizacion@gameweek-ccc.es</a>.</p>
 
       <div class="gw-alert is-error is-hidden" id="login-error" role="alert" aria-live="polite"></div>
 
@@ -48,7 +51,7 @@ if (!defined('GW_APP')) {
 <!-- 2. MODAL REGISTRO -->
 <div class="gw-modal is-hidden" id="modal-register" role="dialog" aria-modal="true" aria-labelledby="title-modal-register">
   <div class="gw-modal-backdrop" data-close-modal="modal-register"></div>
-  <div class="gw-modal-dialog">
+  <div class="gw-modal-dialog" tabindex="-1">
     <div class="gw-modal-header">
       <h2 id="title-modal-register">Crear cuenta</h2>
       <button type="button" class="gw-modal-close" data-close-modal="modal-register" aria-label="Cerrar ventana">&times;</button>
@@ -57,6 +60,8 @@ if (!defined('GW_APP')) {
     <p class="gw-modal-context is-hidden" id="register-context-msg"></p>
 
     <form class="gw-form" id="form-register" novalidate>
+      <p class="gw-form-note">Los campos marcados con <span aria-hidden="true">*</span><span class="sr-only">asterisco</span> son obligatorios.</p>
+
       <div class="gw-form-row">
         <div class="gw-field">
           <label for="reg-nombre">Nombre *</label>
@@ -76,8 +81,8 @@ if (!defined('GW_APP')) {
       <div class="gw-form-row">
         <div class="gw-field">
           <label for="reg-fecha">Fecha de nacimiento *</label>
-          <input type="date" id="reg-fecha" name="fecha_nacimiento" min="1900-01-01" required>
-          <small>Necesaria para validar edad PEGI en torneos.</small>
+          <input type="date" id="reg-fecha" name="fecha_nacimiento" min="1900-01-01" aria-describedby="reg-fecha-hint" required>
+          <small id="reg-fecha-hint">Necesaria para validar edad PEGI en torneos.</small>
         </div>
         <div class="gw-field">
           <label for="reg-telefono">Teléfono (opcional)</label>
@@ -88,14 +93,15 @@ if (!defined('GW_APP')) {
       <div class="gw-field">
         <label for="reg-password">Contraseña *</label>
         <div class="password-wrap">
-          <input type="password" id="reg-password" name="password" minlength="8" maxlength="255" autocomplete="new-password" required placeholder="Mínimo 8 caracteres">
-          <button type="button" class="btn-toggle-pass" data-toggle-pass="reg-password">Ver</button>
+          <input type="password" id="reg-password" name="password" minlength="8" maxlength="255" autocomplete="new-password" aria-describedby="reg-password-hint" required placeholder="Mínimo 8 caracteres">
+          <button type="button" class="btn-toggle-pass" data-toggle-pass="reg-password" aria-pressed="false" aria-label="Mostrar contraseña">Ver</button>
         </div>
+        <small id="reg-password-hint">Mínimo 8 caracteres, combinando letras con al menos un número o símbolo (sin claves comunes).</small>
       </div>
 
       <label class="gw-checkbox">
         <input type="checkbox" id="reg-privacidad" required>
-        <span>He leído y acepto la Política de Privacidad para gestionar mis inscripciones en Game Week 2027.</span>
+        <span>He leído y acepto la <a href="<?= $escBaseUrl ?>/legal/privacidad.php" target="_blank" rel="noopener" class="lnk">Política de Privacidad<span class="sr-only"> (abre en nueva pestaña)</span></a> para gestionar mis inscripciones en Game Week 2027.</span>
       </label>
 
       <div class="gw-alert is-error is-hidden" id="register-error" role="alert" aria-live="polite"></div>
@@ -115,7 +121,7 @@ if (!defined('GW_APP')) {
 <!-- 3. MODAL CONFIRMACIÓN DE INSCRIPCIÓN A ACTIVIDAD -->
 <div class="gw-modal is-hidden" id="modal-inscripcion" role="dialog" aria-modal="true" aria-labelledby="title-modal-inscripcion">
   <div class="gw-modal-backdrop" data-close-modal="modal-inscripcion"></div>
-  <div class="gw-modal-dialog">
+  <div class="gw-modal-dialog" tabindex="-1">
     <div class="gw-modal-header">
       <h2 id="title-modal-inscripcion">Confirmar inscripción</h2>
       <button type="button" class="gw-modal-close" data-close-modal="modal-inscripcion" aria-label="Cerrar ventana">&times;</button>
@@ -131,14 +137,14 @@ if (!defined('GW_APP')) {
       <div class="is-hidden" id="insc-torneo-fields">
         <div class="gw-field">
           <label for="insc-nickname">Nickname / Gamer Tag *</label>
-          <input type="text" id="insc-nickname" name="nickname" maxlength="50" placeholder="Ej. ShadowK">
+          <input type="text" id="insc-nickname" name="nickname" maxlength="50" aria-describedby="insc-nickname-hint" placeholder="Ej. ShadowK">
           <small id="insc-nickname-hint">Obligatorio para participar en torneos y mostrarse en tu perfil.</small>
         </div>
 
         <div class="gw-field gw-field--spaced is-hidden" id="insc-equipo-group">
           <label for="insc-equipo">Nombre del equipo (opcional)</label>
-          <input type="text" id="insc-equipo" name="nombre_equipo" maxlength="100" placeholder="Ej. CCC Legends">
-          <small>Indica el nombre de tu equipo si compites con escuadra.</small>
+          <input type="text" id="insc-equipo" name="nombre_equipo" maxlength="100" aria-describedby="insc-equipo-hint" placeholder="Ej. CCC Legends">
+          <small id="insc-equipo-hint">Opcional si compites en solitario (te asignaremos equipo) o indica el nombre de tu escuadra si ya tienes equipo.</small>
         </div>
       </div>
 
@@ -161,7 +167,7 @@ if (!defined('GW_APP')) {
 <!-- 4. MODAL MIS INSCRIPCIONES -->
 <div class="gw-modal is-hidden" id="modal-mis-inscripciones" role="dialog" aria-modal="true" aria-labelledby="title-modal-mis-insc">
   <div class="gw-modal-backdrop" data-close-modal="modal-mis-inscripciones"></div>
-  <div class="gw-modal-dialog is-wide">
+  <div class="gw-modal-dialog is-wide" tabindex="-1">
     <div class="gw-modal-header">
       <h2 id="title-modal-mis-insc">Mis inscripciones</h2>
       <button type="button" class="gw-modal-close" data-close-modal="modal-mis-inscripciones" aria-label="Cerrar ventana">&times;</button>
@@ -184,17 +190,19 @@ if (!defined('GW_APP')) {
 <!-- 5. MODAL MI PERFIL / CUENTA -->
 <div class="gw-modal is-hidden" id="modal-perfil" role="dialog" aria-modal="true" aria-labelledby="title-modal-perfil">
   <div class="gw-modal-backdrop" data-close-modal="modal-perfil"></div>
-  <div class="gw-modal-dialog">
+  <div class="gw-modal-dialog" tabindex="-1">
     <div class="gw-modal-header">
       <h2 id="title-modal-perfil">Mi perfil</h2>
       <button type="button" class="gw-modal-close" data-close-modal="modal-perfil" aria-label="Cerrar ventana">&times;</button>
     </div>
 
     <form class="gw-form" id="form-perfil" novalidate>
+      <p class="gw-form-note">Los campos marcados con <span aria-hidden="true">*</span><span class="sr-only">asterisco</span> son obligatorios.</p>
+
       <div class="gw-field">
         <label for="perfil-nickname">Nickname gamer</label>
-        <input type="text" id="perfil-nickname" name="nickname" maxlength="50" placeholder="Sin nickname aún">
-        <small>Si lo defines, aparecerá en el header en lugar de tu nombre.</small>
+        <input type="text" id="perfil-nickname" name="nickname" maxlength="50" aria-describedby="perfil-nickname-hint" placeholder="Sin nickname aún">
+        <small id="perfil-nickname-hint">Si lo defines, aparecerá en el header en lugar de tu nombre.</small>
       </div>
 
       <div class="gw-form-row">
@@ -227,11 +235,18 @@ if (!defined('GW_APP')) {
       <div class="gw-form-row">
         <div class="gw-field">
           <label for="perfil-pass-actual">Contraseña actual (si cambias email o clave)</label>
-          <input type="password" id="perfil-pass-actual" name="password_actual" maxlength="255" autocomplete="current-password">
+          <div class="password-wrap">
+            <input type="password" id="perfil-pass-actual" name="password_actual" maxlength="255" autocomplete="current-password">
+            <button type="button" class="btn-toggle-pass" data-toggle-pass="perfil-pass-actual" aria-pressed="false" aria-label="Mostrar contraseña">Ver</button>
+          </div>
         </div>
         <div class="gw-field">
           <label for="perfil-pass-nueva">Nueva contraseña</label>
-          <input type="password" id="perfil-pass-nueva" name="password_nueva" minlength="8" maxlength="255" autocomplete="new-password" placeholder="Mín. 8 caracteres">
+          <div class="password-wrap">
+            <input type="password" id="perfil-pass-nueva" name="password_nueva" minlength="8" maxlength="255" autocomplete="new-password" aria-describedby="perfil-pass-nueva-hint" placeholder="Mín. 8 caracteres">
+            <button type="button" class="btn-toggle-pass" data-toggle-pass="perfil-pass-nueva" aria-pressed="false" aria-label="Mostrar contraseña">Ver</button>
+          </div>
+          <small id="perfil-pass-nueva-hint">Mínimo 8 caracteres, combinando letras y números o símbolos.</small>
         </div>
       </div>
 
@@ -248,7 +263,10 @@ if (!defined('GW_APP')) {
         <p>Esta acción eliminará tu perfil y cancelará todas tus inscripciones, liberando tus plazas automáticamente.</p>
         <div class="gw-field">
           <label for="delete-account-password">Confirma con tu contraseña actual *</label>
-          <input type="password" id="delete-account-password" name="password" maxlength="255" required placeholder="Tu contraseña">
+          <div class="password-wrap">
+            <input type="password" id="delete-account-password" name="password" maxlength="255" required placeholder="Tu contraseña">
+            <button type="button" class="btn-toggle-pass" data-toggle-pass="delete-account-password" aria-pressed="false" aria-label="Mostrar contraseña">Ver</button>
+          </div>
         </div>
         <div class="gw-alert is-error is-hidden" id="delete-account-error" role="alert"></div>
         <div class="gw-modal-actions">
