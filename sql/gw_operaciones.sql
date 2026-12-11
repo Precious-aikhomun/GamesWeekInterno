@@ -61,17 +61,7 @@ CREATE TABLE IF NOT EXISTS `inscripciones` (
   UNIQUE KEY `uk_usuario_actividad` (`usuario_id`,`actividad_id`),
   KEY `idx_inscripciones_usuario_estado` (`usuario_id`,`estado`),
   KEY `idx_inscripciones_act_estado_fecha` (`actividad_id`,`estado`,`fecha_inscripcion`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Volcado de datos para la tabla `inscripciones`
---
-
-INSERT INTO `inscripciones` (`id`, `usuario_id`, `actividad_id`, `nombre_equipo`, `fecha_inscripcion`, `estado`, `codigo_acceso`) VALUES
-(1, 2, 1, NULL, '2026-11-27 13:29:01', 'confirmada', 'GW27-LAU1'),
-(2, 2, 3, NULL, '2026-11-27 13:29:01', 'confirmada', 'GW27-LAU3'),
-(3, 3, 3, NULL, '2026-11-27 13:29:01', 'confirmada', 'GW27-DAV3'),
-(4, 2, 2, NULL, '2026-11-30 12:31:59', 'cancelada', 'GW-02-9E058B');
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -88,16 +78,6 @@ CREATE TABLE IF NOT EXISTS `torneos_detalle` (
   PRIMARY KEY (`actividad_id`),
   KEY `idx_torneos_videojuego` (`videojuego_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Volcado de datos para la tabla `torneos_detalle`
---
-
-INSERT INTO `torneos_detalle` (`actividad_id`, `videojuego_id`, `formato`, `premios`, `reglas`) VALUES
-(3, 1, '1v1 Eliminación directa', 'Trofeo Game Week 2027 + Periférico gaming para el 1.º y 2.º puesto', 'Partidos de 5 minutos por parte. Controles estándar, equipos de club oficiales, empate resuelto en prórroga y penaltis.'),
-(5, 2, '1v1 Al mejor de 3 (BO3)', 'Trofeo Game Week 2027 + Tarjeta regalo PlayStation Store', 'Combates estándar a 3 rondas de 60 segundos. Prohibido pausar durante la ronda. Final al mejor de 5.'),
-(8, 3, 'Grupos de 4 jugadores (150cc)', 'Trofeo Game Week 2027 + Merchandising oficial', 'Copa de 4 carreras por ronda, objetos normales y sin ayuda de volante inteligente.'),
-(10, 4, '5v5 Eliminación directa', 'Trofeo al equipo campeón + Packs gaming para el quinteto ganador', 'Formato Swiftplay hasta semifinales; gran final a 13 rondas en mapa elegido por veto.');
 
 -- --------------------------------------------------------
 
@@ -121,19 +101,7 @@ CREATE TABLE IF NOT EXISTS `torneo_partidas` (
   KEY `fk_partidas_insc_1` (`inscripcion_1_id`),
   KEY `fk_partidas_insc_2` (`inscripcion_2_id`),
   KEY `fk_partidas_ganador` (`ganador_inscripcion_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Volcado de datos para la tabla `torneo_partidas`
---
-
-INSERT INTO `torneo_partidas` (`id`, `actividad_id`, `ronda`, `numero_partida`, `inscripcion_1_id`, `inscripcion_2_id`, `puntos_1`, `puntos_2`, `ganador_inscripcion_id`, `estado_partida`) VALUES
-(1, 3, 'Semifinal', 1, 2, 3, 0, 0, NULL, 'pendiente'),
-(2, 3, 'Semifinal', 2, NULL, NULL, 0, 0, NULL, 'pendiente'),
-(3, 3, 'Final', 1, NULL, NULL, 0, 0, NULL, 'pendiente'),
-(4, 5, 'Semifinal', 1, NULL, NULL, 0, 0, NULL, 'pendiente'),
-(5, 5, 'Semifinal', 2, NULL, NULL, 0, 0, NULL, 'pendiente'),
-(6, 5, 'Final', 1, NULL, NULL, 0, 0, NULL, 'pendiente');
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Restricciones para tablas volcadas

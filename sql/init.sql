@@ -1,6 +1,9 @@
 -- Script maestro de inicialización reproducible para Game Week 2027
+-- Crea la estructura limpia (esquemas, tablas, índices y claves foráneas sin datos ficticios).
 -- Ejecutar desde la carpeta sql/:
---   mysql -u root -p < init.sql
+--   Bash/CMD:   mysql -u root -p < init.sql
+--   PowerShell: Get-Content init.sql | mysql -u root -p
+-- Opcional (solo desarrollo/demo): ejecutar después seed_demo.sql para cargar datos de prueba.
 
 SOURCE gw_usuarios.sql;
 SOURCE gw_programa.sql;
