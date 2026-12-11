@@ -21,10 +21,10 @@ if (!defined('GW_APP')) {
       <div><strong class="d" id="ss">--</strong><small>Seg</small></div>
     </div>
     <div class="rows">
-      <div class="row"><small>Horario</small><span>12:00 – 17:00 cada día</span></div>
-      <div class="row"><small>Incluye</small><span>Torneos · Cosplay · Día Indie</span></div>
+      <div class="row"><small>Acceso</small><span>CCC Madrid · Gratis · Plazas limitadas</span></div>
+      <div class="row"><small>Incluye</small><span>Torneos · Charlas · Talleres · Cosplay</span></div>
     </div>
-    <div class="btns"><a class="btn" href="#torneos">Competir <span aria-hidden="true">→</span></a><a class="lnk" href="#programa">Ver programa</a></div>
+    <div class="btns"><a class="btn" id="btn-hero-apuntate" href="#programa">Apúntate <span aria-hidden="true">→</span></a><a class="lnk" href="#programa">Ver programa</a></div>
   </section>
   </div>
 </div>

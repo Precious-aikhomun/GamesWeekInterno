@@ -3,19 +3,16 @@
   'use strict';
 
   const MAPA_HASH_FILTRO = Object.freeze({
+    '#eventos-destacados': 'destacados',
+    '#eventos-ponentes': 'ponentes',
+    '#eventos-torneos': 'torneos',
+    '#eventos-dia-indie': 'dia_indie',
     '#actividades-torneos': 'torneos',
     '#actividades-dia-indie': 'dia_indie',
-    '#actividades-novedades': 'novedades',
-  });
-
-  const FILTROS_PREDICADOS = Object.freeze({
-    torneos: (act) => act.tipo === 'torneo',
-    dia_indie: (act) => normalizar(act.tematica) === 'dia indie',
-    novedades: (act) => normalizar(act.tematica) === 'novedades',
   });
 
   const dom = {
-    seccion: document.getElementById('actividades'),
+    seccion: document.getElementById('eventos') || document.getElementById('actividades'),
     grid: document.getElementById('actividades-grid'),
     estado: document.getElementById('actividades-estado'),
     filtros: document.getElementById('actividades-filtros'),
@@ -27,8 +24,62 @@
   }
 
   const state = {
-    filtroActivo: 'dia_indie',
+    filtroActivo: 'destacados',
   };
+
+  function esConPonentes(act) {
+    return Array.isArray(act.ponentes) && act.ponentes.length > 0;
+  }
+
+  function obtenerDestacadosCurados(actividades) {
+    const ponentesPool = actividades
+      .filter(esConPonentes)
+      .slice()
+      .sort((a, b) => {
+        const destA = a.datos_extra && a.datos_extra.destacada ? 0 : 1;
+        const destB = b.datos_extra && b.datos_extra.destacada ? 0 : 1;
+        if (destA !== destB) return destA - destB;
+        const indieA = normalizar(a.tematica) === 'dia indie' ? 1 : 0;
+        const indieB = normalizar(b.tematica) === 'dia indie' ? 1 : 0;
+        if (indieA !== indieB) return indieA - indieB;
+        return String(a.fecha_inicio || '').localeCompare(String(b.fecha_inicio || ''));
+      })
+      .slice(0, 3);
+
+    const torneosPool = actividades
+      .filter((act) => act.tipo === 'torneo')
+      .slice(0, 3);
+
+    const mezcla = [];
+    const vistos = new Set();
+    const maxLen = Math.max(ponentesPool.length, torneosPool.length);
+
+    for (let i = 0; i < maxLen; i++) {
+      if (ponentesPool[i] && !vistos.has(ponentesPool[i].id)) {
+        vistos.add(ponentesPool[i].id);
+        mezcla.push(ponentesPool[i]);
+      }
+      if (torneosPool[i] && !vistos.has(torneosPool[i].id)) {
+        vistos.add(torneosPool[i].id);
+        mezcla.push(torneosPool[i]);
+      }
+    }
+
+    return mezcla;
+  }
+
+  function obtenerEventosPorFiltro(actividades, filtro) {
+    if (filtro === 'ponentes') {
+      return actividades.filter(esConPonentes);
+    }
+    if (filtro === 'torneos') {
+      return actividades.filter((act) => act.tipo === 'torneo');
+    }
+    if (filtro === 'dia_indie') {
+      return actividades.filter((act) => normalizar(act.tematica) === 'dia indie');
+    }
+    return obtenerDestacadosCurados(actividades);
+  }
 
   function obtenerActividades() {
     return Array.isArray(window.GW?.AppState?.actividades) ? window.GW.AppState.actividades : [];
@@ -79,7 +130,7 @@
 
   function mostrarCargando() {
     dom.estado.classList.add('gw-loading-state');
-    dom.estado.innerHTML = '<span class="gw-spinner" aria-hidden="true"></span><span>Cargando actividades...</span>';
+    dom.estado.innerHTML = '<span class="gw-spinner" aria-hidden="true"></span><span>Cargando eventos destacados...</span>';
     dom.estado.hidden = false;
     dom.grid.hidden = true;
   }
@@ -188,11 +239,10 @@
   }
 
   function renderizar() {
-    const predicado = FILTROS_PREDICADOS[state.filtroActivo] || FILTROS_PREDICADOS.dia_indie;
-    const items = obtenerActividades().filter(predicado);
+    const items = obtenerEventosPorFiltro(obtenerActividades(), state.filtroActivo);
 
     if (items.length === 0) {
-      mostrarEstado('No hay actividades disponibles en esta categoría.', false);
+      mostrarEstado('No hay eventos disponibles en esta categoría.', false);
       return;
     }
 
@@ -259,7 +309,7 @@
   });
 
   document.addEventListener('click', (event) => {
-    const enlace = event.target.closest('a[href*="#actividades-"]');
+    const enlace = event.target.closest('a[href*="#actividades-"], a[href*="#eventos-"]');
     if (!enlace) return;
     if (enlace.hash === '#actividades-clasificacion') {
       event.preventDefault();
@@ -279,7 +329,7 @@
   document.addEventListener('gw:activities-loading', mostrarCargando);
   document.addEventListener('gw:activities-updated', renderizar);
   document.addEventListener('gw:activities-error', () => {
-    mostrarEstado('No se pudieron cargar las actividades en este momento.', true);
+    mostrarEstado('No se pudieron cargar los eventos en este momento.', true);
   });
 
   sincronizarConHash();

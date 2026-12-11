@@ -85,36 +85,25 @@
   transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease, transform 0.15s ease;
 }
 
-.btn-cookie--primario {
-  background: #1f7a6d;
-  border: 1px solid rgba(61, 224, 200, 0.55);
-  color: #fff;
-  box-shadow: none;
-}
-
-.btn-cookie--primario:hover {
-  background: #248b7c;
-  transform: translateY(-1px);
-  box-shadow: none;
-}
-
-.btn-cookie--primario:active:not(:disabled) {
-  transform: translateY(0) scale(0.98);
-}
-
+.btn-cookie--primario,
 .btn-cookie--secundario {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--border-control, rgba(255, 255, 255, 0.34));
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   color: var(--text, #fff);
+  box-shadow: none;
 }
 
+.btn-cookie--primario:hover,
 .btn-cookie--secundario:hover {
-  border-color: var(--muted, #a9abb3);
-  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.54);
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-1px);
+  box-shadow: none;
 }
 
+.btn-cookie--primario:active:not(:disabled),
 .btn-cookie--secundario:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translateY(0) scale(0.98);
 }

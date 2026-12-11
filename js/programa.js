@@ -11,6 +11,11 @@
   var selectedFilter = 'all';
   var lastDaysSignature = '';
   var liveStatusEl = document.getElementById('programa-live-status');
+  var userSelectedDayManually = false;
+  var lastAutoTodayKey = null;
+  var midnightTimerId = null;
+  var pendingFocusActivity = null;
+  var highlightTimerId = null;
 
   (function applyInitialFilterFromUrl() {
     var paramFilter = new URLSearchParams(window.location.search).get('filtro');
@@ -24,8 +29,55 @@
     if (matchingBtn) {
       selectedFilter = paramFilter;
       selectedDay = 'all';
+      userSelectedDayManually = true;
     }
   })();
+
+  function getMadridTodayKey() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Madrid',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(new Date());
+    } catch (e) {
+      return GW.getTodayLocalIso();
+    }
+  }
+
+  function getMillisUntilNextMadridMidnight() {
+    try {
+      var parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Madrid',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      }).formatToParts(new Date());
+      var map = {};
+      parts.forEach(function (p) { map[p.type] = Number(p.value); });
+      var h = isNaN(map.hour) ? 0 : (map.hour % 24);
+      var m = isNaN(map.minute) ? 0 : map.minute;
+      var s = isNaN(map.second) ? 0 : map.second;
+      var elapsedSec = h * 3600 + m * 60 + s;
+      return Math.max(1000, (86400 - elapsedSec + 1) * 1000);
+    } catch (e) {
+      var now = new Date();
+      var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+      return Math.max(1000, next.getTime() - now.getTime());
+    }
+  }
+
+  function getDefaultDayForEvent(days) {
+    if (!days || days.length === 0) return 'all';
+    var todayKey = getMadridTodayKey();
+    lastAutoTodayKey = todayKey;
+    if (days.indexOf(todayKey) !== -1) {
+      return todayKey;
+    }
+    return days[0];
+  }
 
   function getUniqueDays(actividades) {
     var seen = {};
@@ -78,7 +130,7 @@
     if (!daysContainer) return;
 
     if (!selectedDay || (selectedDay !== 'all' && days.indexOf(selectedDay) === -1)) {
-      selectedDay = days.length > 0 ? days[0] : 'all';
+      selectedDay = getDefaultDayForEvent(days);
     }
 
     var signature = days.join('|');
@@ -183,7 +235,7 @@
       : '';
 
     return (
-      '<article class="activity-card ' + featured + ' ' + enrolledCls + '">'
+      '<article class="activity-card ' + featured + ' ' + enrolledCls + '" data-activity-id="' + GW.escapeHtml(act.id) + '" tabindex="-1">'
       + '<div>'
       + '  <div class="activity-time">' + GW.escapeHtml(GW.formatTimeRange(act.fecha_inicio, act.fecha_fin)) + codeTxt + '</div>'
       + '  <div class="activity-badges">' + badges + '</div>'
@@ -311,6 +363,7 @@
       var btn = e.target.closest('[data-day]');
       if (!btn) return;
       selectedDay = btn.getAttribute('data-day');
+      userSelectedDayManually = true;
       renderPrograma();
     });
 
@@ -330,6 +383,7 @@
       e.preventDefault();
       var targetTab = tabs[nextIdx];
       selectedDay = targetTab.getAttribute('data-day');
+      userSelectedDayManually = true;
       renderPrograma();
       var updatedTab = document.getElementById(targetTab.id);
       if (updatedTab) updatedTab.focus();
@@ -361,9 +415,11 @@
         var action = actionBtn.getAttribute('data-programa-action');
         if (action === 'all-days') {
           selectedDay = 'all';
+          userSelectedDayManually = true;
         } else if (action === 'reset') {
           selectedDay = 'all';
           selectedFilter = 'all';
+          userSelectedDayManually = true;
         }
         renderPrograma();
         return;
@@ -381,13 +437,68 @@
       : 'smooth';
   }
 
-  // Enlaces del submenú del header (Día Indie / Novedades) filtran el programa automáticamente
+  function focusProgramaActivity(activityId, dayKey) {
+    if (!gridContainer) return;
+    var numericId = Number(activityId);
+    var acts = GW.AppState.actividades;
+
+    if (!Array.isArray(acts) || acts.length === 0) {
+      pendingFocusActivity = { id: numericId, dayKey: dayKey || null };
+      var progFallback = document.getElementById('programa');
+      if (progFallback) {
+        progFallback.scrollIntoView({ behavior: scrollBehavior() });
+      }
+      return;
+    }
+
+    var act = GW.findActividadById(numericId);
+    var resolvedDay = (act && String(act.fecha_inicio || '').slice(0, 10)) || dayKey || 'all';
+    selectedFilter = 'all';
+    selectedDay = resolvedDay;
+    userSelectedDayManually = true;
+    renderPrograma();
+
+    var cardEl = gridContainer.querySelector('.activity-card[data-activity-id="' + numericId + '"]');
+    var scrollTarget = cardEl || document.getElementById('programa');
+    if (cardEl) {
+      gridContainer.querySelectorAll('.activity-card.is-highlighted').forEach(function (el) {
+        el.classList.remove('is-highlighted');
+      });
+      cardEl.classList.add('is-highlighted');
+      if (highlightTimerId) clearTimeout(highlightTimerId);
+      highlightTimerId = setTimeout(function () {
+        cardEl.classList.remove('is-highlighted');
+      }, 2600);
+    }
+    window.requestAnimationFrame(function () {
+      if (scrollTarget) {
+        scrollTarget.scrollIntoView({ behavior: scrollBehavior(), block: cardEl ? 'center' : 'start' });
+      }
+      if (cardEl) {
+        cardEl.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  // Enlaces clicables en Ponentes navegan directamente a esa actividad en Programa
+  document.addEventListener('click', function (e) {
+    var actLink = e.target.closest('a[data-programa-activity-id]');
+    if (!actLink || !gridContainer) return;
+    e.preventDefault();
+    focusProgramaActivity(
+      actLink.getAttribute('data-programa-activity-id'),
+      actLink.getAttribute('data-programa-day')
+    );
+  });
+
+  // Enlaces externos de filtro (si existen) filtran el programa automáticamente
   document.addEventListener('click', function (e) {
     var link = e.target.closest('[data-programa-filter]');
     if (!link || !gridContainer) return;
     e.preventDefault();
     selectedFilter = link.getAttribute('data-programa-filter') || 'all';
     selectedDay = 'all';
+    userSelectedDayManually = true;
     renderPrograma();
     var progSection = document.getElementById('programa');
     if (progSection) {
@@ -420,14 +531,56 @@
     }
   }
 
+  function checkAndAdvanceDayAtMidnight() {
+    var currentTodayKey = getMadridTodayKey();
+    if (!lastAutoTodayKey) {
+      lastAutoTodayKey = currentTodayKey;
+      return;
+    }
+    if (currentTodayKey === lastAutoTodayKey) return;
+
+    var prevTodayKey = lastAutoTodayKey;
+    lastAutoTodayKey = currentTodayKey;
+
+    var days = getUniqueDays(GW.AppState.actividades);
+    if (days.indexOf(currentTodayKey) !== -1 && (!userSelectedDayManually || selectedDay === prevTodayKey)) {
+      selectedDay = currentTodayKey;
+      userSelectedDayManually = false;
+      renderPrograma();
+    }
+  }
+
+  function scheduleMidnightAdvance() {
+    if (midnightTimerId) {
+      clearTimeout(midnightTimerId);
+    }
+    midnightTimerId = setTimeout(function () {
+      checkAndAdvanceDayAtMidnight();
+      scheduleMidnightAdvance();
+    }, getMillisUntilNextMadridMidnight());
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) {
+      checkAndAdvanceDayAtMidnight();
+    }
+  });
+
   document.addEventListener('gw:activities-loading', renderLoading);
   document.addEventListener('gw:activities-updated', function () {
     if (feedbackEl) GW.hideAlert(feedbackEl);
     renderPrograma();
+    if (pendingFocusActivity) {
+      var req = pendingFocusActivity;
+      pendingFocusActivity = null;
+      focusProgramaActivity(req.id, req.dayKey);
+    }
   });
   document.addEventListener('gw:activities-error', function (e) {
     renderError(e.detail && e.detail.error);
   });
+
+  scheduleMidnightAdvance();
 
   document.addEventListener('DOMContentLoaded', async function () {
     try {

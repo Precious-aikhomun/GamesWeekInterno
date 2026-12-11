@@ -3,6 +3,7 @@
   var GW = window.GW;
 
   var btnOpenLogin = document.getElementById('btn-open-login');
+  var btnHeroApuntate = document.getElementById('btn-hero-apuntate');
   var userMenu = document.getElementById('user-menu');
   var userAvatarInitial = document.getElementById('user-avatar-initial');
   var userDisplayName = document.getElementById('user-display-name');
@@ -107,9 +108,19 @@
     openLoginModal(msg);
   }
 
+  function scrollToHashTarget(hash) {
+    if (!hash || hash.charAt(0) !== '#') return;
+    var target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  }
+
   async function handlePostAuthSuccess(usuario, activeSubmitBtn) {
     var pendingId = GW.AppState.pendingActivityId;
+    var pendingHash = GW.AppState.pendingRedirectHash;
     GW.AppState.pendingActivityId = null;
+    GW.AppState.pendingRedirectHash = null;
 
     GW.AppState.usuario = usuario;
     updateHeaderAuth();
@@ -138,13 +149,30 @@
       } else {
         GW.closeAllModals();
       }
+    } else if (pendingHash) {
+      scrollToHashTarget(pendingHash);
     }
   }
 
   if (btnOpenLogin) {
     btnOpenLogin.addEventListener('click', function () {
       GW.AppState.pendingActivityId = null;
+      GW.AppState.pendingRedirectHash = null;
       openLoginModal('');
+    });
+  }
+
+  if (btnHeroApuntate) {
+    btnHeroApuntate.addEventListener('click', async function (e) {
+      e.preventDefault();
+      await sessionReady;
+      if (GW.AppState.usuario) {
+        scrollToHashTarget('#programa');
+        return;
+      }
+      GW.AppState.pendingActivityId = null;
+      GW.AppState.pendingRedirectHash = '#programa';
+      openLoginModal('Inicia sesión o regístrate para apuntarte a las charlas, talleres y torneos del programa.');
     });
   }
 

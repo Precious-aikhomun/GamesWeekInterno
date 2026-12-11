@@ -362,8 +362,9 @@ html {
     gap: 2px;
   }
 
-  .site-header .menu a {
-    padding: 8px 13px;
+  .site-header .menu > li > a {
+    padding: 8px clamp(8px, 1vw, 12px);
+    white-space: nowrap;
   }
 
   .site-header .menu > li > a.is-current,
@@ -376,8 +377,8 @@ html {
   .site-header .menu > li > a[aria-current="location"]::after {
     content: "";
     position: absolute;
-    left: 13px;
-    right: 13px;
+    left: clamp(8px, 1vw, 12px);
+    right: clamp(8px, 1vw, 12px);
     bottom: 2px;
     height: 2px;
     border-radius: 2px;
@@ -446,7 +447,8 @@ html {
 
   .btn-header-auth {
     width: auto;
-    padding: 9px 20px;
+    padding: 9px 18px;
+    white-space: nowrap;
   }
 
   .user-menu-btn {

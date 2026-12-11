@@ -38,8 +38,8 @@
 }
 
 .item-patrocinador img {
-    height: 48px;
-    max-width: 150px;
+    height: 76px;
+    max-width: 190px;
     width: auto;
     object-fit: contain;
     filter: grayscale(100%) brightness(1.65);
@@ -94,8 +94,8 @@
     }
 
     .item-patrocinador img {
-        height: 40px;
-        max-width: 130px;
+        height: 54px;
+        max-width: 155px;
     }
 
     .barra-inferior {

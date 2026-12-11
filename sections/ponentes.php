@@ -12,26 +12,53 @@ $dbPrograma = DB_NAME_PROGRAMA;
 $pdo        = dbPrograma();
 
 $sqlPonentes = "
-    SELECT 
+    SELECT
         p.id,
         p.nombre,
         p.apellidos,
         p.empresa_o_rol,
-        p.foto_url,
-        GROUP_CONCAT(
-            DISTINCT a.codigo_programa 
-            ORDER BY a.fecha_inicio ASC 
-            SEPARATOR '||'
-        ) AS etiquetas
+        p.foto_url
     FROM `{$dbPrograma}`.ponentes p
-    LEFT JOIN `{$dbPrograma}`.actividad_ponentes ap ON p.id = ap.ponente_id
-    LEFT JOIN `{$dbPrograma}`.actividades a ON ap.actividad_id = a.id
-    GROUP BY p.id
     ORDER BY p.id ASC
     LIMIT 50
 ";
 
 $ponentes = $pdo->query($sqlPonentes)->fetchAll();
+
+$sesionesPorPonente = [];
+if (!empty($ponentes)) {
+    $sqlSesiones = "
+        SELECT
+            ap.ponente_id,
+            a.id AS actividad_id,
+            a.titulo,
+            a.tipo,
+            a.fecha_inicio
+        FROM `{$dbPrograma}`.actividad_ponentes ap
+        INNER JOIN `{$dbPrograma}`.actividades a ON a.id = ap.actividad_id
+        ORDER BY a.fecha_inicio ASC, a.id ASC
+    ";
+    foreach ($pdo->query($sqlSesiones)->fetchAll() as $sesion) {
+        $pId = (int) $sesion['ponente_id'];
+        $sesionesPorPonente[$pId][] = $sesion;
+    }
+}
+
+if (!function_exists('etiquetaActividadPonente')) {
+    function etiquetaActividadPonente(string $tipo, string $titulo): string
+    {
+        $tituloLimpio = trim($titulo);
+        $prefijo = match ($tipo) {
+            'taller' => 'Taller',
+            'torneo' => 'Torneo',
+            default  => 'Charla',
+        };
+        if (mb_stripos($tituloLimpio, $prefijo) === 0) {
+            return $tituloLimpio;
+        }
+        return $prefijo . ' · ' . $tituloLimpio;
+    }
+}
 ?>
 
 <section id="ponentes" class="section-block ponentes-section">
@@ -48,9 +75,10 @@ $ponentes = $pdo->query($sqlPonentes)->fetchAll();
   <div class="ponentes-grid">
       <?php foreach ($ponentes as $ponente): ?>
         <?php
+          $ponenteId      = (int) $ponente['id'];
           $nombreCompleto = trim($ponente['nombre'] . ' ' . $ponente['apellidos']);
-          $etiquetas = !empty($ponente['etiquetas']) ? explode('||', $ponente['etiquetas']) : [];
-          $iniciales = mb_strtoupper(
+          $sesiones       = $sesionesPorPonente[$ponenteId] ?? [];
+          $iniciales      = mb_strtoupper(
               mb_substr($ponente['nombre'], 0, 1) . mb_substr($ponente['apellidos'], 0, 1)
           );
         ?>
@@ -82,10 +110,23 @@ $ponentes = $pdo->query($sqlPonentes)->fetchAll();
           <h3 class="ponente-nombre"><?= e($nombreCompleto) ?></h3>
           <p class="ponente-rol"><?= e($ponente['empresa_o_rol']) ?></p>
 
-          <?php if (!empty($etiquetas)): ?>
+          <?php if (!empty($sesiones)): ?>
             <div class="ponente-badges">
-              <?php foreach ($etiquetas as $etiqueta): ?>
-                <span class="ponente-badge"><?= e($etiqueta) ?></span>
+              <?php foreach ($sesiones as $sesion): ?>
+                <?php
+                  $etiqueta = etiquetaActividadPonente((string) ($sesion['tipo'] ?? 'charla'), (string) $sesion['titulo']);
+                  $diaClave = substr((string) $sesion['fecha_inicio'], 0, 10);
+                ?>
+                <a
+                  class="ponente-badge"
+                  href="#programa"
+                  data-programa-activity-id="<?= (int) $sesion['actividad_id'] ?>"
+                  data-programa-day="<?= e($diaClave) ?>"
+                  aria-label="Ver en el programa: <?= e($sesion['titulo']) ?>"
+                >
+                  <span><?= e($etiqueta) ?></span>
+                  <span class="ponente-badge-arrow" aria-hidden="true">→</span>
+                </a>
               <?php endforeach; ?>
             </div>
           <?php endif; ?>

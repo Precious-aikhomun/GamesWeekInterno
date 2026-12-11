@@ -5,6 +5,7 @@
     actividades: [],
     misInscripciones: [],
     pendingActivityId: null,
+    pendingRedirectHash: null,
   };
 
   function escapeHtml(value) {

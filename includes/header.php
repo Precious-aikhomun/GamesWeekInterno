@@ -21,18 +21,17 @@ $hasSessionUser = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_IN
 
     <nav class="site-nav" id="menu-principal" aria-label="Navegación principal">
       <ul class="menu">
+        <li><a href="<?= $escBaseUrl ?>/#eventos">Eventos destacados</a></li>
+        <li><a href="<?= $escBaseUrl ?>/#programa">Programa</a></li>
+
         <li class="has-sub">
-          <a href="<?= $escBaseUrl ?>/#actividades">Actividades</a>
-          <button class="sub-toggle" type="button" aria-label="Mostrar subapartados" aria-expanded="false" aria-controls="submenu-actividades"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
-          <ul class="submenu" id="submenu-actividades">
-            <li><a href="<?= $escBaseUrl ?>/#torneos">Torneos</a></li>
+          <a href="<?= $escBaseUrl ?>/#torneos">Torneos</a>
+          <button class="sub-toggle" type="button" aria-label="Mostrar subapartados de Torneos" aria-expanded="false" aria-controls="submenu-torneos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
+          <ul class="submenu" id="submenu-torneos">
             <li><a href="<?= $escBaseUrl ?>/#clasificacion">Clasificación</a></li>
-            <li><a href="<?= $escBaseUrl ?>/?filtro=D%C3%ADa%20Indie#programa" data-programa-filter="Día Indie">Día Indie</a></li>
-            <li><a href="<?= $escBaseUrl ?>/?filtro=Novedades#programa" data-programa-filter="Novedades">Novedades</a></li>
           </ul>
         </li>
 
-        <li><a href="<?= $escBaseUrl ?>/#programa">Programa</a></li>
         <li><a href="<?= $escBaseUrl ?>/#ponentes">Ponentes</a></li>
         <li><a href="<?= $escBaseUrl ?>/#como-llegar">Cómo llegar</a></li>
 

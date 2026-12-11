@@ -103,11 +103,11 @@
 
   // Scrollspy ligero para resaltar la sección activa de portada en el header
   if ('IntersectionObserver' in window) {
-    var sectionIds = ['actividades', 'programa', 'torneos', 'ponentes', 'como-llegar'];
+    var sectionIds = ['eventos', 'programa', 'torneos', 'ponentes', 'como-llegar'];
     var sectionLinkMap = {
-      actividades: document.querySelector('.site-header .menu > li > a[href*="#actividades"]'),
-      torneos: document.querySelector('.site-header .menu > li > a[href*="#actividades"]'),
+      eventos: document.querySelector('.site-header .menu > li > a[href*="#eventos"]'),
       programa: document.querySelector('.site-header .menu > li > a[href*="#programa"]'),
+      torneos: document.querySelector('.site-header .menu > li > a[href*="#torneos"]'),
       ponentes: document.querySelector('.site-header .menu > li > a[href*="#ponentes"]'),
       'como-llegar': document.querySelector('.site-header .menu > li > a[href*="#como-llegar"]'),
     };

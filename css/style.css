@@ -181,6 +181,7 @@ textarea {
 .brand b {
   font-size: 26px;
   letter-spacing: 0.5px;
+  white-space: nowrap;
 }
 .brand b i {
   font-style: normal;
