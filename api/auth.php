@@ -111,7 +111,7 @@ function validarFortalezaPassword(string $password): void
 
     $clavesTriviales = [
         '12345678', '123456789', '1234567890', 'password', 'password123',
-        'qwerty123', 'admin123', 'gameweek', 'gameweek2027', '00000000', '11111111',
+        'qwerty123', 'admin123', 'gamingweek', 'gamingweek2027', 'gamingweekccc', '00000000', '11111111',
     ];
     if (in_array(strtolower($password), $clavesTriviales, true)) {
         jsonError('Elige una contraseña menos predecible.', 400);

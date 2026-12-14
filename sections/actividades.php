@@ -13,7 +13,7 @@ if (!defined('GW_APP')) {
         <div class="section-eyebrow">Lo más destacado · CCC Madrid</div>
         <h2 id="eventos-heading" class="section-title d">Eventos destacados</h2>
         <p class="section-subtitle">
-          Descubre a nuestros ponentes invitados y los torneos principales de Game Week 2027. Para ver el horario completo por días, visita <a href="#programa" class="lnk">Programa del evento</a>.
+          Descubre a nuestros ponentes invitados y los torneos principales de Gaming Week by CCC 2027. Para ver el horario completo por días, visita <a href="#programa" class="lnk">Programa del evento</a>.
         </p>
       </div>
     </div>

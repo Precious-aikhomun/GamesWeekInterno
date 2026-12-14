@@ -13,7 +13,7 @@ ini_set('log_errors', '1');
 // =========================================================================
 // 1. CONFIGURACIÓN GENERAL DEL EVENTO
 // =========================================================================
-define('SITE_TITLE', 'Game Week 2027 · CCC Madrid');
+define('SITE_TITLE', 'Gaming Week by CCC 2027');
 define('SITE_TIMEZONE', 'Europe/Madrid');
 define('EVENT_START', '2027-01-18T12:00:00+01:00');
 

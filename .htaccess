@@ -34,3 +34,8 @@ DirectoryIndex index.php
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 </IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^qr/?$ qr/index.php [L,QSA]
+</IfModule>

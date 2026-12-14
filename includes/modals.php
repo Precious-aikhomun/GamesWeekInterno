@@ -32,7 +32,7 @@ $escBaseUrl = e($baseUrl ?? '');
         </div>
       </div>
 
-      <p class="gw-form-help">¿Problemas para acceder o has olvidado tu contraseña? Escribe a <a href="mailto:organizacion@gameweek-ccc.es" class="lnk">organizacion@gameweek-ccc.es</a>.</p>
+      <p class="gw-form-help">¿Problemas para acceder o has olvidado tu contraseña? Escribe a <a href="mailto:organizacion@gamingweek-ccc.es" class="lnk">organizacion@gamingweek-ccc.es</a>.</p>
 
       <div class="gw-alert is-error is-hidden" id="login-error" role="alert" aria-live="polite"></div>
 
@@ -101,7 +101,7 @@ $escBaseUrl = e($baseUrl ?? '');
 
       <label class="gw-checkbox">
         <input type="checkbox" id="reg-privacidad" required>
-        <span>He leído y acepto la <a href="<?= $escBaseUrl ?>/legal/privacidad.php" target="_blank" rel="noopener" class="lnk">Política de Privacidad<span class="sr-only"> (abre en nueva pestaña)</span></a> para gestionar mis inscripciones en Game Week 2027.</span>
+        <span>He leído y acepto la <a href="<?= $escBaseUrl ?>/legal/privacidad.php" target="_blank" rel="noopener" class="lnk">Política de Privacidad<span class="sr-only"> (abre en nueva pestaña)</span></a> para gestionar mis inscripciones en Gaming Week by CCC 2027.</span>
       </label>
 
       <div class="gw-alert is-error is-hidden" id="register-error" role="alert" aria-live="polite"></div>

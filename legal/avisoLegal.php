@@ -4,7 +4,7 @@ declare(strict_types=1);
 define('GW_APP', true);
 require_once __DIR__ . '/../includes/config.php';
 
-$pageTitle    = 'Aviso Legal · ' . (SITE_TITLE ?? 'Game Week 2027');
+$pageTitle    = 'Aviso Legal · ' . (SITE_TITLE ?? 'Gaming Week by CCC 2027');
 $extraStyles  = ['css/legal.css'];
 $extraScripts = [];
 
@@ -13,7 +13,7 @@ include __DIR__ . '/../includes/layout_head.php';
 <body>
   <?php include __DIR__ . '/../includes/header.php'; ?>
   <main id="contenido-principal" class="avisoLegal">
-      <a class="legal-back-link" href="<?= e($baseUrl ?? '') ?>/#inicio"><span aria-hidden="true">←</span> Volver a Game Week</a>
+      <a class="legal-back-link" href="<?= e($baseUrl ?? '') ?>/#inicio"><span aria-hidden="true">←</span> Volver a Gaming Week by CCC</a>
       <h1>AVISO LEGAL</h1>
 
       <h2>1. Datos identificativos del titular</h2>
@@ -23,13 +23,13 @@ include __DIR__ . '/../includes/layout_head.php';
       <ul>
         <li><strong>Titular / Organización:</strong> Proyecto educativo <?= e(SITE_TITLE) ?> (<?= e(SEDE_NOMBRE) ?>)</li>
         <li><strong>Sede del evento:</strong> <?= e(SEDE_CALLE) ?>, <?= e(SEDE_CIUDAD) ?></li>
-        <li><strong>Correo electrónico de contacto:</strong> organizacion@gameweek-ccc.es</li>
+        <li><strong>Correo electrónico de contacto:</strong> organizacion@gamingweek-ccc.es</li>
         <li><strong>Ámbito:</strong> Portal académico y de gestión de actividades (TFG 2º DAW)</li>
       </ul>
 
       <h2>2. Objeto y ámbito de aplicación</h2>
       <p>
-        El presente Aviso Legal regula el acceso, la navegación y el uso del sitio web de <strong><?= e(SITE_TITLE) ?></strong> (en adelante, el "Sitio Web"), dedicado a la difusión de información, programación, ponentes, actividades, torneos y gestión de inscripciones del evento Game Week 2027.
+        El presente Aviso Legal regula el acceso, la navegación y el uso del sitio web de <strong><?= e(SITE_TITLE) ?></strong> (en adelante, el "Sitio Web"), dedicado a la difusión de información, programación, ponentes, actividades, torneos y gestión de inscripciones del evento Gaming Week by CCC 2027.
       </p>
       <p>
         El acceso y uso del Sitio Web atribuye la condición de usuario e implica la aceptación de todas las disposiciones incluidas en este Aviso Legal desde el momento en que se accede al mismo.

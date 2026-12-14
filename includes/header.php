@@ -13,8 +13,8 @@ $hasSessionUser = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_IN
   <div class="header-inner">
 
     <a class="brand" href="<?= $escBaseUrl ?>/#inicio">
-      <img src="<?= $escBaseUrl ?>/assets/img/logo.png" alt="" width="300" height="118" decoding="async">
-      <b class="d">Game <i>Week</i></b>
+      <img src="<?= e(assetUrl($baseUrl ?? '', 'assets/img/logo.png')) ?>" alt="" width="300" height="118" decoding="async">
+      <b class="d">Gaming <i>Week</i> <small>by CCC</small></b>
     </a>
 
     <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>

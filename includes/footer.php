@@ -29,7 +29,7 @@ $escBaseUrl = e($baseUrl ?? '');
           
     <div class="pie-inferior">
         <div class="contenedor-pie barra-inferior">
-            <p>&copy; <?php echo date("Y"); ?> Game Week 2027 · CCC Madrid. Todos los derechos reservados.</p>
+            <p>&copy; <?php echo date("Y"); ?> Gaming Week by CCC 2027. Todos los derechos reservados.</p>
             <div class="enlaces-legales">
                 <a href="<?= $escBaseUrl ?>/legal/avisoLegal.php">Aviso Legal</a>
                 <span>·</span>

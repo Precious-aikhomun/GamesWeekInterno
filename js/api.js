@@ -287,7 +287,7 @@
     }
     var triviales = [
       '12345678', '123456789', '1234567890', 'password', 'password123',
-      'qwerty123', 'admin123', 'gameweek', 'gameweek2027', '00000000', '11111111',
+      'qwerty123', 'admin123', 'gamingweek', 'gamingweek2027', 'gamingweekccc', '00000000', '11111111',
     ];
     if (triviales.indexOf(pwd.toLowerCase()) !== -1) {
       return 'Elige una contraseña menos predecible.';

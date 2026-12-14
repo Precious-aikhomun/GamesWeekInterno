@@ -1,4 +1,4 @@
--- Script maestro de inicialización reproducible para Game Week 2027
+-- Script maestro de inicialización reproducible para Gaming Week by CCC 2027
 -- Crea la estructura limpia (esquemas, tablas, índices y claves foráneas sin datos ficticios).
 -- Ejecutar desde la carpeta sql/:
 --   Bash/CMD:   mysql -u root -p < init.sql

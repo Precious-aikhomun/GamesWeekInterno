@@ -1,6 +1,6 @@
-# Game Week 2027 · CCC Madrid
+# Gaming Week by CCC 2027
 
-Portal web y sistema de gestión de programa, aforo, inscripciones, lista de espera y torneos para el evento **Game Week 2027** (TFG de Desarrollo de Aplicaciones Web).
+Portal web y sistema de gestión de programa, aforo, inscripciones, lista de espera y torneos para el evento **Gaming Week by CCC 2027** (TFG de Desarrollo de Aplicaciones Web).
 
 ## Funcionalidades principales
 
@@ -58,7 +58,7 @@ Portal web y sistema de gestión de programa, aforo, inscripciones, lista de esp
      Get-Content seed_demo.sql | mysql -u root -p
      ```
 
-   > **Solo para desarrollo/demo:** no ejecutes `seed_demo.sql` en producción. Incluye tres cuentas ficticias (`admin@gameweek.es`, `laura.gomez@alumno.es` y `david.ruiz@alumno.es`) cuya contraseña común es `Demo2027!`.
+   > **Solo para desarrollo/demo:** no ejecutes `seed_demo.sql` en producción. Incluye tres cuentas ficticias (`admin@gamingweek.es`, `laura.gomez@alumno.es` y `david.ruiz@alumno.es`) cuya contraseña común es `Demo2027!`.
 
 4. **Arrancar en desarrollo:**
    - **Apache (Laragon/XAMPP):** apunta el `DocumentRoot` a la raíz del proyecto o accede a su carpeta desde el navegador.
