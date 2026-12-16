@@ -174,7 +174,7 @@ if ($panelNoConfig) {
   <main class="panel-auth-wrap">
     <section class="panel-card panel-auth-card">
       <div class="brand panel-brand">
-        <img src="<?= e(assetUrl($rawBaseUrl, 'assets/img/logo.png')) ?>" alt="Gaming Week by CCC" width="144" height="30">
+        <img src="<?= e(assetUrl($rawBaseUrl, 'assets/img/logo.png')) ?>" alt="Gaming Week" width="144" height="30">
       </div>
       <h1 class="d">Panel no configurado</h1>
       <p class="panel-muted">
@@ -326,7 +326,7 @@ if (!$autenticado) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Acceso Marketing · Captación QR · Gaming Week by CCC 2027</title>
+  <title>Acceso Marketing · Captación QR · Gaming Week 2027</title>
   <link rel="preload" as="font" type="font/ttf" crossorigin href="<?= e(assetUrl($rawBaseUrl, 'assets/fonts/Barlow/BarlowCondensed-ExtraBold.ttf')) ?>">
   <link rel="preload" as="font" type="font/ttf" crossorigin href="<?= e(assetUrl($rawBaseUrl, 'assets/fonts/Barlow/Barlow-Regular.ttf')) ?>">
   <link rel="stylesheet" href="<?= e(assetUrl($rawBaseUrl, 'css/style.css')) ?>">
@@ -336,7 +336,7 @@ if (!$autenticado) {
   <main class="panel-auth-wrap">
     <section class="panel-card panel-auth-card" aria-labelledby="panel-login-title">
       <div class="brand panel-brand">
-        <img src="<?= e(assetUrl($rawBaseUrl, 'assets/img/logo.png')) ?>" alt="Gaming Week by CCC" width="144" height="30">
+        <img src="<?= e(assetUrl($rawBaseUrl, 'assets/img/logo.png')) ?>" alt="Gaming Week" width="144" height="30">
       </div>
       <span class="panel-badge d">Uso interno · Marketing</span>
       <h1 id="panel-login-title" class="d">Panel de Captación QR</h1>
@@ -433,7 +433,7 @@ $hayFiltrosActivos = $filtros['q'] !== '' || $filtros['origen'] !== '' || $filtr
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Panel Captación QR · Gaming Week by CCC 2027</title>
+  <title>Panel Captación QR · Gaming Week 2027</title>
   <link rel="preload" as="font" type="font/ttf" crossorigin href="<?= e(assetUrl($rawBaseUrl, 'assets/fonts/Barlow/BarlowCondensed-ExtraBold.ttf')) ?>">
   <link rel="preload" as="font" type="font/ttf" crossorigin href="<?= e(assetUrl($rawBaseUrl, 'assets/fonts/Barlow/Barlow-Regular.ttf')) ?>">
   <link rel="stylesheet" href="<?= e(assetUrl($rawBaseUrl, 'css/style.css')) ?>">
@@ -443,8 +443,8 @@ $hayFiltrosActivos = $filtros['q'] !== '' || $filtros['origen'] !== '' || $filtr
   <header class="panel-header">
     <div class="panel-header-inner">
       <div class="panel-header-left">
-        <div class="brand" aria-label="Gaming Week by CCC">
-          <img src="<?= e(assetUrl($rawBaseUrl, 'assets/img/logo.png')) ?>" alt="Gaming Week by CCC" width="144" height="30">
+        <div class="brand" aria-label="Gaming Week">
+          <img src="<?= e(assetUrl($rawBaseUrl, 'assets/img/logo.png')) ?>" alt="Gaming Week" width="144" height="30">
         </div>
         <span class="panel-badge d">Panel Marketing · QR</span>
       </div>

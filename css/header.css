@@ -41,6 +41,18 @@ html {
   height: 40px;
 }
 
+.site-header .brand-title {
+  display: inline-block;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+.site-header.is-hero-title-visible .brand-title {
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* ---------- Menú (versión móvil) ---------- */
 .site-header .menu,
 .site-header .submenu {

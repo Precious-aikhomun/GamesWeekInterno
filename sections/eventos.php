@@ -3,7 +3,7 @@ if (!defined('GW_APP')) {
     http_response_code(403);
     exit('Acceso denegado.');
 }
-/* Eventos destacados: mezcla curada de ponentes, torneos y temáticas clave */
+/* Eventos: mezcla curada de ponentes, torneos y temáticas clave */
 ?>
 <section id="eventos" aria-labelledby="eventos-heading">
 
@@ -11,23 +11,23 @@ if (!defined('GW_APP')) {
     <div class="section-head">
       <div>
         <div class="section-eyebrow">Lo más destacado · CCC Madrid</div>
-        <h2 id="eventos-heading" class="section-title d">Eventos destacados</h2>
+        <h2 id="eventos-heading" class="section-title d">Eventos</h2>
         <p class="section-subtitle">
-          Descubre a nuestros ponentes invitados y los torneos principales de Gaming Week by CCC 2027. Para ver el horario completo por días, visita <a href="#programa" class="lnk">Programa del evento</a>.
+          Descubre a nuestros ponentes invitados y los torneos principales de Gaming Week 2027. Para ver el horario completo por días, visita <a href="#programa" class="lnk">Programa del evento</a>.
         </p>
       </div>
     </div>
 
-    <div id="actividades-filtros" class="act-filtros" role="group" aria-label="Filtrar eventos destacados">
+    <div id="actividades-filtros" class="act-filtros" role="group" aria-label="Filtrar eventos">
       <button type="button" class="act-pill is-active" data-filtro="destacados" aria-pressed="true">Destacados</button>
-      <button type="button" class="act-pill" data-filtro="ponentes" aria-pressed="false">Ponentes</button>
-      <button type="button" class="act-pill" data-filtro="torneos" aria-pressed="false">Torneos</button>
+      <a href="#ponentes" class="act-pill act-pill--link">Ponentes</a>
+      <a href="#torneos" class="act-pill act-pill--link">Torneos</a>
       <button type="button" class="act-pill" data-filtro="dia_indie" aria-pressed="false">Día Indie</button>
     </div>
 
     <div id="actividades-estado" class="programa-empty gw-loading-state" role="status" aria-live="polite">
       <span class="gw-spinner" aria-hidden="true"></span>
-      <span>Cargando eventos destacados...</span>
+      <span>Cargando eventos...</span>
     </div>
 
     <div id="actividades-grid" class="torneos-grid act-grid" hidden></div>

@@ -1,5 +1,5 @@
 -- sql/gw_captacion.sql
--- Base de datos independiente para la captación por QR de Gaming Week by CCC 2027.
+-- Base de datos independiente para la captación por QR de Gaming Week 2027.
 -- IMPORTANTE: Este archivo queda fuera de sql/init.sql para evitar que reinicios de desarrollo
 -- afecten a registros reales captados por QR.
 

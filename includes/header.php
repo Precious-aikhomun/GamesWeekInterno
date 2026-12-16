@@ -12,16 +12,16 @@ $hasSessionUser = filter_var($_SESSION['usuario_id'] ?? null, FILTER_VALIDATE_IN
 <header class="site-header">
   <div class="header-inner">
 
-    <a class="brand" href="<?= $escBaseUrl ?>/#inicio">
+    <a class="brand" href="<?= $escBaseUrl ?>/#inicio" aria-label="Gaming Week">
       <img src="<?= e(assetUrl($baseUrl ?? '', 'assets/img/logo.png')) ?>" alt="" width="300" height="118" decoding="async">
-      <b class="d">Gaming <i>Week</i> <small>by CCC</small></b>
+      <b class="d brand-title">Gaming <i>Week</i></b>
     </a>
 
     <button class="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
 
     <nav class="site-nav" id="menu-principal" aria-label="Navegación principal">
       <ul class="menu">
-        <li><a href="<?= $escBaseUrl ?>/#eventos">Eventos destacados</a></li>
+        <li><a href="<?= $escBaseUrl ?>/#eventos">Eventos</a></li>
         <li><a href="<?= $escBaseUrl ?>/#programa">Programa</a></li>
 
         <li class="has-sub">

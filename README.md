@@ -1,10 +1,10 @@
-# Gaming Week by CCC 2027
+# Gaming Week 2027
 
-Portal web y sistema de gestión de programa, aforo, inscripciones, lista de espera y torneos para el evento **Gaming Week by CCC 2027** (TFG de Desarrollo de Aplicaciones Web).
+Portal web y sistema de gestión de programa, aforo, inscripciones, lista de espera y torneos para el evento **Gaming Week 2027** (TFG de Desarrollo de Aplicaciones Web).
 
 ## Funcionalidades principales
 
-- **Portada y catálogo del evento:** cuenta atrás en tiempo real hasta el inicio (`EVENT_START` en `includes/config.php`), sección de actividades filtrable por temática y tipo, programa por días con pestañas y vista adaptada a móvil, ficha de ponentes y sección **Cómo llegar** con mapa de la sede.
+- **Portada y catálogo del evento:** cuenta atrás en tiempo real hasta el inicio (`EVENT_START` en `includes/config.php`), sección de eventos filtrable por temática y tipo, programa por días con pestañas y vista adaptada a móvil, ficha de ponentes y sección **Cómo llegar** con mapa de la sede.
 - **Autenticación y gestión de perfil:** registro, inicio y cierre de sesión, edición de datos personales y contraseña, y baja definitiva de cuenta con limpieza de registros en `gw_operaciones` y promoción automática de lista de espera.
 - **Inscripciones, aforo y torneos:** reserva y cancelación transaccional (`FOR UPDATE`) con código de acceso único (`GW-XX-XXXXXX`), lista de espera con promoción FIFO automática al liberar plazas, verificación de edad mínima **PEGI**, requerimiento de *nickname* (y nombre de equipo en torneos 5v5), consulta de cuadros de torneos y estado de check-in.
 - **Privacidad y cookies (RGPD):** banner de consentimiento y panel de preferencias persistido en `localStorage`, carga condicional del iframe de Google Maps solo tras aceptación y páginas legales (`legal/avisoLegal.php` y `legal/privacidad.php`).
@@ -111,7 +111,7 @@ Todos los endpoints viven en `api/` y devuelven respuestas JSON uniformes (`incl
   - Configuración y núcleo backend: `config.php`, `config.local.example.php`, `db.php`, `db_helpers.php`, `http.php`, `security.php`.
   - Parciales HTML compartidos: `layout_head.php`, `layout_scripts.php`, `header.php`, `footer.php`, `modals.php`, `cookies.php`.
   - `.htaccess` de bloqueo directo.
-- `sections/`: secciones modulares de portada (`inicio.php`, `actividades.php`, `programa.php`, `torneos.php`, `ponentes.php`, `como-llegar.php`) y `.htaccess` de bloqueo directo.
+- `sections/`: secciones modulares de portada (`inicio.php`, `eventos.php`, `programa.php`, `torneos.php`, `ponentes.php`, `como-llegar.php`) y `.htaccess` de bloqueo directo.
 - `legal/`: páginas legales (`avisoLegal.php`, `privacidad.php`).
 - `css/`, `js/`, `assets/`: hojas de estilo modulares, scripts cliente Vanilla JS, fuentes locales `Barlow` y recursos gráficos optimizados (`.webp` / `.png`).
 - `sql/`: esquemas DDL puros (`gw_usuarios.sql`, `gw_programa.sql`, `gw_operaciones.sql`), script maestro `init.sql`, datos de demostración `seed_demo.sql` y `.htaccess` de bloqueo directo.

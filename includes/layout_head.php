@@ -12,7 +12,7 @@ iniciarSesionSegura();
 
 $rawBaseUrl   = (string) ($baseUrl ?? '');
 $escBaseUrl   = e($rawBaseUrl);
-$escTitle     = e((string) ($pageTitle ?? (SITE_TITLE ?? 'Gaming Week by CCC 2027')));
+$escTitle     = e((string) ($pageTitle ?? (SITE_TITLE ?? 'Gaming Week 2027')));
 $escCsrf      = e(getCsrfToken());
 $preloadFonts = [
     'assets/fonts/Barlow/BarlowCondensed-ExtraBold.ttf',

@@ -187,13 +187,6 @@ textarea {
   font-style: normal;
   color: var(--red);
 }
-.brand b small {
-  font-size: 0.56em;
-  font-weight: 600;
-  color: var(--muted);
-  letter-spacing: 0.6px;
-  margin-left: 2px;
-}
 .eyebrow {
   color: var(--teal);
   letter-spacing: 4px;
@@ -210,22 +203,21 @@ h1 span {
   display: block;
   color: var(--red);
 }
-h1 .hero-byline {
-  display: block;
-  font-size: clamp(18px, 2.8vh, 32px);
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: rgba(255, 255, 255, 0.82);
-  margin-top: 8px;
-}
 .dates {
   font-size: clamp(34px, 4.5vw, 56px);
   font-weight: 600;
   letter-spacing: 0.5px;
   color: var(--yellow);
-  margin: 14px 0 22px;
+  margin: 14px 0 6px;
   line-height: 1;
+}
+.hero-hours {
+  font-size: clamp(20px, 2.6vw, 28px);
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.88);
+  margin: 0 0 20px;
+  line-height: 1.1;
 }
 .cd {
   display: flex;
@@ -273,7 +265,7 @@ h1 .hero-byline {
   gap: 24px;
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
-  align-items: baseline;
+  align-items: center;
 }
 .row small {
   width: 76px;
@@ -459,6 +451,7 @@ h1 .hero-byline {
   .eyebrow,
   h1,
   .dates,
+  .hero-hours,
   .cd-l {
     text-align: center;
   }
@@ -522,7 +515,7 @@ h1 .hero-byline {
   .stage {
     display: flex;
     flex-direction: column;
-    min-height: 100svh;
+    min-height: calc(100svh - 64px);
     padding-top: 0;
   }
   .bg img {
@@ -566,8 +559,8 @@ h1 .hero-byline {
     max-width: var(--container-max);
     margin-inline: auto;
     display: flex;
-    align-items: flex-start;
-    padding: clamp(28px, 6vh, 64px) var(--container-pad) clamp(16px, 3vh, 40px);
+    align-items: center;
+    padding: clamp(24px, 4vh, 48px) var(--container-pad);
   }
   h1 {
     font-size: clamp(60px, 14.5vh, 140px);
@@ -575,7 +568,11 @@ h1 .hero-byline {
   }
   .dates {
     font-size: clamp(28px, 5.2vh, 50px);
-    margin: clamp(6px, 1.4vh, 14px) 0 clamp(10px, 2vh, 20px);
+    margin: clamp(6px, 1.4vh, 14px) 0 clamp(4px, 0.8vh, 8px);
+  }
+  .hero-hours {
+    font-size: clamp(18px, 2.8vh, 26px);
+    margin: 0 0 clamp(10px, 2vh, 18px);
   }
   .cd {
     margin-bottom: clamp(12px, 2.4vh, 24px);
@@ -586,8 +583,12 @@ h1 .hero-byline {
   .cd strong {
     font-size: clamp(30px, 5.4vh, 44px);
   }
+  .rows {
+    width: fit-content;
+    max-width: 560px;
+  }
   .row {
-    padding: clamp(7px, 1.3vh, 13px) 0;
+    padding: clamp(7px, 1.3vh, 13px) clamp(36px, 3.5vw, 56px) clamp(7px, 1.3vh, 13px) 0;
   }
   .row span {
     font-size: clamp(16px, 2.2vh, 20px);

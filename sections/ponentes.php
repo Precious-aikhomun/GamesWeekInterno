@@ -67,7 +67,7 @@ if (!function_exists('etiquetaActividadPonente')) {
       <div class="section-eyebrow">Invitados confirmados · CCC Madrid</div>
       <h2 class="section-title">Ponentes</h2>
       <p class="section-subtitle">
-        Profesionales del desarrollo, diseño, audio y publicación indie que compartirán su experiencia en Gaming Week by CCC 2027.
+        Profesionales del desarrollo, diseño, audio y publicación indie que compartirán su experiencia en Gaming Week 2027.
       </p>
     </div>
   </div>

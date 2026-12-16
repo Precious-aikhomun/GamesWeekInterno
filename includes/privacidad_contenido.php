@@ -8,14 +8,14 @@ if (!defined('GW_APP')) {
 
     <h2>1. Responsable del tratamiento</h2>
     <p>
-      En cumplimiento del Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD), te informamos de que los datos personales recabados a través del portal de <strong>Gaming Week by CCC 2027</strong> serán tratados por el equipo organizador vinculado al <strong>Centro de Formación Profesional CCC</strong> (Calle de San Sotero, 3, 28037 Madrid, España).
+      En cumplimiento del Reglamento (UE) 2016/679 (RGPD) y la Ley Orgánica 3/2018 (LOPDGDD), te informamos de que los datos personales recabados a través del portal de <strong>Gaming Week 2027</strong> serán tratados por el equipo organizador vinculado al <strong>Centro de Formación Profesional CCC</strong> (Calle de San Sotero, 3, 28037 Madrid, España).
     </p>
 
     <h2>2. Datos tratados y finalidad</h2>
     <p>Tratamos exclusivamente los datos necesarios para gestionar tu participación en el evento:</p>
     <ul>
       <li><strong>Registro y cuenta de usuario:</strong> nombre, apellidos, correo electrónico, fecha de nacimiento, teléfono opcional, Gamer Tag / nickname opcional y contraseña cifrada para autenticar tu sesión y verificar requisitos de edad (PEGI) en torneos.</li>
-      <li><strong>Avisos de lanzamiento (opcional):</strong> si marcas expresamente la casilla correspondiente, utilizaremos tu correo electrónico para avisarte cuando se abra la web oficial de Gaming Week by CCC 2027 y puedas inscribirte en actividades y torneos.</li>
+      <li><strong>Avisos de lanzamiento (opcional):</strong> si marcas expresamente la casilla correspondiente, utilizaremos tu correo electrónico para avisarte cuando se abra la web oficial de Gaming Week 2027 y puedas inscribirte en actividades y torneos.</li>
       <li><strong>Inscripciones y torneos:</strong> actividades seleccionadas, estado de plaza o lista de espera, código de acceso, Gamer Tag / nickname y nombre de equipo cuando corresponda.</li>
       <li><strong>Seguridad técnica:</strong> dirección IP y registro temporal de intentos de acceso para prevenir abusos y accesos no autorizados.</li>
     </ul>
@@ -29,7 +29,7 @@ if (!defined('GW_APP')) {
 
     <h2>4. Conservación y destinatarios</h2>
     <p>
-      Tus datos se conservarán mientras mantengas activa tu cuenta o mientras sea necesario para la organización de Gaming Week by CCC 2027, y podrás eliminar tu cuenta y sus inscripciones asociadas en cualquier momento desde el apartado <em>Mi perfil</em> una vez lanzada la web oficial. No cedemos tus datos a terceros con fines comerciales.
+      Tus datos se conservarán mientras mantengas activa tu cuenta o mientras sea necesario para la organización de Gaming Week 2027, y podrás eliminar tu cuenta y sus inscripciones asociadas en cualquier momento desde el apartado <em>Mi perfil</em> una vez lanzada la web oficial. No cedemos tus datos a terceros con fines comerciales.
     </p>
 
     <h2>5. Derechos de las personas interesadas</h2>

@@ -13,7 +13,7 @@ header('X-Robots-Tag: noindex, nofollow');
 $rawBaseUrl = (string) ($baseUrl ?? '');
 $origen     = normalizarOrigenQr(isset($_GET['origen']) && is_string($_GET['origen']) ? $_GET['origen'] : null);
 $volverHref = './' . ($origen !== null ? '?origen=' . rawurlencode($origen) : '');
-$pageTitle  = 'Política de Privacidad · ' . (defined('SITE_TITLE') ? SITE_TITLE : 'Gaming Week by CCC 2027');
+$pageTitle  = 'Política de Privacidad · ' . (defined('SITE_TITLE') ? SITE_TITLE : 'Gaming Week 2027');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -31,8 +31,8 @@ $pageTitle  = 'Política de Privacidad · ' . (defined('SITE_TITLE') ? SITE_TITL
 <body class="qr-page">
   <header class="qr-topbar">
     <div class="qr-topbar-inner">
-      <div class="brand" aria-label="Gaming Week by CCC 2027">
-        <img src="<?= e(assetUrl($rawBaseUrl, 'assets/img/logo.png')) ?>" alt="Gaming Week by CCC" width="144" height="30">
+      <div class="brand" aria-label="Gaming Week 2027">
+        <img src="<?= e(assetUrl($rawBaseUrl, 'assets/img/logo.png')) ?>" alt="Gaming Week" width="144" height="30">
       </div>
       <span class="qr-event-pill d">11–15 Ene 2027 · CCC Madrid</span>
     </div>
@@ -44,7 +44,7 @@ $pageTitle  = 'Política de Privacidad · ' . (defined('SITE_TITLE') ? SITE_TITL
   </main>
 
   <footer class="qr-footer">
-    <p>© 2027 Gaming Week by CCC · Centro de Formación Profesional CCC (Madrid)</p>
+    <p>© 2027 Gaming Week · Centro de Formación Profesional CCC (Madrid)</p>
   </footer>
 </body>
 </html>

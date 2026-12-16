@@ -6,13 +6,14 @@ if (!defined('GW_APP')) {
 /* Sección de inicio: portada con cuenta regresiva */
 ?>
 <div class="stage">
-<div class="bg" aria-hidden="true"><img src="<?= e(assetUrl($baseUrl ?? '', 'assets/img/gamer.webp')) ?>" alt="" data-alt="Jugador con gafas de realidad virtual y sudadera Gaming Week by CCC" width="1920" height="1258" fetchpriority="high" decoding="async"></div>
+<div class="bg" aria-hidden="true"><img src="<?= e(assetUrl($baseUrl ?? '', 'assets/img/gamer.webp')) ?>" alt="" data-alt="Jugador con gafas de realidad virtual y sudadera Gaming Week" width="1920" height="1258" fetchpriority="high" decoding="async"></div>
 <div id="inicio" class="hero">
   <section>
     <div class="eyebrow d">CCC Madrid presenta</div>
-    <h1 class="d">Gaming<span>Week</span><small class="hero-byline">by CCC</small></h1>
-    <div class="mpic"><img src="<?= e(assetUrl($baseUrl ?? '', 'assets/img/gamer.webp')) ?>" alt="Jugador con gafas de realidad virtual y sudadera Gaming Week by CCC" width="1920" height="1258" fetchpriority="high" decoding="async"></div>
-    <div class="dates d">18–22 Ene 2027</div>
+    <h1 class="d">Gaming<span>Week</span></h1>
+    <div class="mpic"><img src="<?= e(assetUrl($baseUrl ?? '', 'assets/img/gamer.webp')) ?>" alt="Jugador con gafas de realidad virtual y sudadera Gaming Week" width="1920" height="1258" fetchpriority="high" decoding="async"></div>
+    <div class="dates d">18–22 Enero 2027</div>
+    <div class="hero-hours d">12:00 – 17:00</div>
     <div class="cd-l d" id="cd-label">Cuenta atrás</div>
     <div class="cd" id="cd" data-target="<?= e(EVENT_START) ?>" role="timer" aria-live="off" aria-labelledby="cd-label">
       <div><strong class="d" id="dd">--</strong><small>Días</small></div>

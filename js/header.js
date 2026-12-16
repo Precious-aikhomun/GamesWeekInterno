@@ -168,4 +168,35 @@
       }, { passive: true });
     }
   }
+
+  // Ocultar solo el texto del título del header mientras el h1 grande de #inicio sea visible
+  var siteHeader = document.querySelector('.site-header');
+  var heroTitle = document.querySelector('#inicio h1');
+  if (siteHeader && heroTitle) {
+    var setHeroTitleVisible = function (isVisible) {
+      siteHeader.classList.toggle('is-hero-title-visible', isVisible);
+    };
+
+    var checkHeroTitleVisibility = function () {
+      var headerHeight = siteHeader.offsetHeight || 64;
+      var rect = heroTitle.getBoundingClientRect();
+      setHeroTitleVisible(rect.bottom > headerHeight && rect.top < window.innerHeight);
+    };
+
+    checkHeroTitleVisibility();
+
+    if ('IntersectionObserver' in window) {
+      var heroTitleObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          setHeroTitleVisible(entry.isIntersecting);
+        });
+      }, {
+        rootMargin: '-' + (siteHeader.offsetHeight || 64) + 'px 0px 0px 0px',
+        threshold: 0,
+      });
+      heroTitleObserver.observe(heroTitle);
+    } else {
+      window.addEventListener('scroll', checkHeroTitleVisibility, { passive: true });
+    }
+  }
 })();

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // registro-qr/index.php
-// Página aislada de registro previo vía QR para Gaming Week by CCC 2027.
+// Página aislada de registro previo vía QR para Gaming Week 2027.
 
 define('GW_APP', true);
 require_once __DIR__ . '/../includes/db_captacion.php';
@@ -15,7 +15,7 @@ $rawBaseUrl     = (string) ($baseUrl ?? '');
 $csrfToken      = getCsrfToken();
 $origen         = normalizarOrigenQr(isset($_GET['origen']) && is_string($_GET['origen']) ? $_GET['origen'] : null);
 $privacidadHref = 'privacidad.php' . ($origen !== null ? '?origen=' . rawurlencode($origen) : '');
-$pageTitle      = 'Registro previo · ' . (defined('SITE_TITLE') ? SITE_TITLE : 'Gaming Week by CCC 2027');
+$pageTitle      = 'Registro previo · ' . (defined('SITE_TITLE') ? SITE_TITLE : 'Gaming Week 2027');
 
 releaseSessionLock();
 
@@ -46,7 +46,7 @@ function renderRedesSocialesQr(): string
         [
             'id'    => 'spotify',
             'label' => 'Spotify',
-            'handle'=> 'Gaming Week by CCC',
+            'handle'=> 'Gaming Week',
             'url'   => 'https://open.spotify.com/user/313jvqusstkemb5y4oc5e3zeczru',
             'svg'   => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7.6 9.8c2.9-.8 6.2-.5 8.8.9M8.3 12.8c2.3-.6 5-.4 7.1.8M9 15.6c1.8-.4 3.8-.2 5.4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
         ],
@@ -85,8 +85,8 @@ function renderRedesSocialesQr(): string
 <body class="qr-page">
   <header class="qr-topbar">
     <div class="qr-topbar-inner">
-      <div class="brand" aria-label="Gaming Week by CCC 2027">
-        <img src="<?= e(assetUrl($rawBaseUrl, 'assets/img/logo.png')) ?>" alt="Gaming Week by CCC" width="144" height="30">
+      <div class="brand" aria-label="Gaming Week 2027">
+        <img src="<?= e(assetUrl($rawBaseUrl, 'assets/img/logo.png')) ?>" alt="Gaming Week" width="144" height="30">
       </div>
       <span class="qr-event-pill d">11–15 Ene 2027 · CCC Madrid</span>
     </div>
@@ -95,7 +95,7 @@ function renderRedesSocialesQr(): string
   <main id="contenido-principal" class="qr-main">
     <section class="qr-hero" aria-labelledby="qr-hero-title">
       <p class="eyebrow d">CCC Madrid presenta</p>
-      <h1 id="qr-hero-title" class="d">Gaming<span>Week</span><small class="qr-hero-byline">by CCC · 2027</small></h1>
+      <h1 id="qr-hero-title" class="d">Gaming<span>Week</span><small class="qr-hero-byline">2027</small></h1>
       <p class="qr-lead">
         Crea ya tu cuenta oficial antes del estreno de la web. En cuanto lancemos el portal completo podrás iniciar sesión directamente y apuntarte a torneos, charlas y talleres sin volver a registrarte.
       </p>
@@ -171,7 +171,7 @@ function renderRedesSocialesQr(): string
           <div class="qr-checks">
             <label class="qr-checkbox">
               <input type="checkbox" id="qr-acepta-privacidad" name="acepta_privacidad" required>
-              <span>He leído y acepto la <a href="<?= e($privacidadHref) ?>" target="_blank" rel="noopener">Política de Privacidad<span class="sr-only"> (abre en nueva pestaña)</span></a> para crear mi cuenta en Gaming Week by CCC 2027. *</span>
+              <span>He leído y acepto la <a href="<?= e($privacidadHref) ?>" target="_blank" rel="noopener">Política de Privacidad<span class="sr-only"> (abre en nueva pestaña)</span></a> para crear mi cuenta en Gaming Week 2027. *</span>
             </label>
 
             <label class="qr-checkbox">
@@ -182,7 +182,7 @@ function renderRedesSocialesQr(): string
 
           <div id="qr-error" class="qr-alert qr-alert--error" role="alert" aria-live="polite" hidden></div>
 
-          <button type="submit" id="btn-submit-qr" class="qr-submit-btn">Crear mi cuenta para Gaming Week by CCC</button>
+          <button type="submit" id="btn-submit-qr" class="qr-submit-btn">Crear mi cuenta para Gaming Week</button>
         </form>
       </div>
 
@@ -193,7 +193,7 @@ function renderRedesSocialesQr(): string
         <p class="qr-confirm-sub" id="qr-confirm-sub"></p>
 
         <div class="qr-event-box">
-          <h3 class="d">Nos vemos en Gaming Week by CCC 2027</h3>
+          <h3 class="d">Nos vemos en Gaming Week 2027</h3>
           <ul>
             <li><strong>Cuándo:</strong> 11–15 de enero de 2027</li>
             <li><strong>Dónde:</strong> <?= e(defined('SEDE_NOMBRE') ? SEDE_NOMBRE : 'Centro de Formación Profesional CCC') ?> · <?= e(defined('SEDE_CALLE') ? SEDE_CALLE : 'Calle de San Sotero, 3') ?>, <?= e(defined('SEDE_CIUDAD') ? SEDE_CIUDAD : '28037 Madrid') ?></li>
@@ -221,7 +221,7 @@ function renderRedesSocialesQr(): string
     <p class="qr-footer-legal">
       <a href="<?= e($privacidadHref) ?>">Política de Privacidad</a>
       <span aria-hidden="true">·</span>
-      <span>© 2027 Gaming Week by CCC</span>
+      <span>© 2027 Gaming Week</span>
     </p>
   </footer>
 </body>

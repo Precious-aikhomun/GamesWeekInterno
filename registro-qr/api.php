@@ -109,7 +109,7 @@ try {
     if ($honeypot !== '') {
         jsonResponse([
             'success'                  => true,
-            'mensaje'                  => '¡Tu cuenta para Gaming Week by CCC 2027 ya está creada!',
+            'mensaje'                  => '¡Tu cuenta para Gaming Week 2027 ya está creada!',
             'nombre'                   => '',
             'acepta_aviso_lanzamiento' => false,
             'csrf_token'               => rotateCsrfToken(),
@@ -170,7 +170,7 @@ try {
     } catch (PDOException $e) {
         if (isDuplicateKeyException($e)) {
             jsonError(
-                'Ya tenemos un registro con este correo para Gaming Week by CCC 2027. No necesitas volver a registrarte; podrás iniciar sesión con tu cuenta en cuanto lancemos la web oficial.',
+                'Ya tenemos un registro con este correo para Gaming Week 2027. No necesitas volver a registrarte; podrás iniciar sesión con tu cuenta en cuanto lancemos la web oficial.',
                 409,
                 [
                     'duplicado'  => true,
@@ -185,7 +185,7 @@ try {
 
     jsonResponse([
         'success'                  => true,
-        'mensaje'                  => '¡Tu cuenta para Gaming Week by CCC 2027 ya está creada!',
+        'mensaje'                  => '¡Tu cuenta para Gaming Week 2027 ya está creada!',
         'nombre'                   => $perfil['nombre'],
         'acepta_aviso_lanzamiento' => $aceptaAviso === 1,
         'csrf_token'               => $nuevoCsrf,

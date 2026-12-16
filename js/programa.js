@@ -512,7 +512,7 @@
     }
     if (gridContainer) {
       gridContainer.innerHTML =
-        '<div class="programa-empty gw-loading-state"><span class="gw-spinner" aria-hidden="true"></span><span>Cargando programación oficial de Gaming Week by CCC 2027...</span></div>';
+        '<div class="programa-empty gw-loading-state"><span class="gw-spinner" aria-hidden="true"></span><span>Cargando programación oficial de Gaming Week 2027...</span></div>';
     }
   }
 

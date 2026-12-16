@@ -202,7 +202,7 @@
             isDuplicate: false,
             badgeText: 'Registro completado',
             titleText: '¡Tu cuenta ya está lista!',
-            mainText: saludoNombre + 'Hemos guardado tu cuenta para Gaming Week by CCC 2027.',
+            mainText: saludoNombre + 'Hemos guardado tu cuenta para Gaming Week 2027.',
             subText: subTexto
           });
           return;
@@ -213,7 +213,7 @@
             isDuplicate: true,
             badgeText: 'Cuenta ya registrada',
             titleText: '¡Ya estabas registrado!',
-            mainText: payload.error || 'Ya tenemos un registro con este correo para Gaming Week by CCC 2027.',
+            mainText: payload.error || 'Ya tenemos un registro con este correo para Gaming Week 2027.',
             subText: 'No necesitas volver a registrarte. Cuando lancemos la web oficial podrás iniciar sesión con tu cuenta.'
           });
           return;

@@ -1,14 +1,18 @@
-// js/actividades.js
+// js/eventos.js
 (() => {
   'use strict';
 
   const MAPA_HASH_FILTRO = Object.freeze({
     '#eventos-destacados': 'destacados',
+    '#eventos-dia-indie': 'dia_indie',
+    '#actividades-dia-indie': 'dia_indie',
+  });
+
+  const MAPA_HASH_SECCION = Object.freeze({
     '#eventos-ponentes': 'ponentes',
     '#eventos-torneos': 'torneos',
-    '#eventos-dia-indie': 'dia_indie',
     '#actividades-torneos': 'torneos',
-    '#actividades-dia-indie': 'dia_indie',
+    '#actividades-clasificacion': 'clasificacion',
   });
 
   const dom = {
@@ -130,7 +134,7 @@
 
   function mostrarCargando() {
     dom.estado.classList.add('gw-loading-state');
-    dom.estado.innerHTML = '<span class="gw-spinner" aria-hidden="true"></span><span>Cargando eventos destacados...</span>';
+    dom.estado.innerHTML = '<span class="gw-spinner" aria-hidden="true"></span><span>Cargando eventos...</span>';
     dom.estado.hidden = false;
     dom.grid.hidden = true;
   }
@@ -287,8 +291,9 @@
   }
 
   function sincronizarConHash() {
-    if (window.location.hash === '#actividades-clasificacion') {
-      document.getElementById('clasificacion')?.scrollIntoView({ behavior: scrollBehavior() });
+    const seccionId = MAPA_HASH_SECCION[window.location.hash];
+    if (seccionId) {
+      document.getElementById(seccionId)?.scrollIntoView({ behavior: scrollBehavior() });
       return;
     }
     const filtroDesdeHash = MAPA_HASH_FILTRO[window.location.hash];
@@ -311,10 +316,11 @@
   document.addEventListener('click', (event) => {
     const enlace = event.target.closest('a[href*="#actividades-"], a[href*="#eventos-"]');
     if (!enlace) return;
-    if (enlace.hash === '#actividades-clasificacion') {
+    const seccionId = MAPA_HASH_SECCION[enlace.hash];
+    if (seccionId) {
       event.preventDefault();
-      window.history.replaceState(null, '', '#clasificacion');
-      document.getElementById('clasificacion')?.scrollIntoView({ behavior: scrollBehavior() });
+      window.history.replaceState(null, '', '#' + seccionId);
+      document.getElementById(seccionId)?.scrollIntoView({ behavior: scrollBehavior() });
       return;
     }
     const filtro = MAPA_HASH_FILTRO[enlace.hash];

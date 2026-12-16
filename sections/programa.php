@@ -33,6 +33,6 @@ if (!defined('GW_APP')) {
   <div class="inline-feedback is-hidden" id="programa-feedback" role="status" aria-live="polite"></div>
 
   <div id="programa-grid" role="tabpanel">
-    <div class="programa-empty gw-loading-state"><span class="gw-spinner" aria-hidden="true"></span><span>Cargando programación oficial de Gaming Week by CCC 2027...</span></div>
+    <div class="programa-empty gw-loading-state"><span class="gw-spinner" aria-hidden="true"></span><span>Cargando programación oficial de Gaming Week 2027...</span></div>
   </div>
 </section>
